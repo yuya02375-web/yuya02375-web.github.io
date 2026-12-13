@@ -1810,6 +1810,38 @@ function orderNote(mv, r, L0, A0, BL) {
   }
   return null;
 }
+// Why the engine's move comes first, when only the order differs and nothing that move does at once
+// says why. The order changes the opponent's best answer: what the answer to the move played does. Or
+// the answer is the same, and then the engine's move first leaves time for a move it wants before the
+// one played; or the move played first keeps the engine's move off for now; or either order comes to
+// the very same position, and the gap is no more than the engine's reading (nog says so). d: the gap in
+// the mover's winning chances, in percent.
+function orderWhy(mv, r, L0, A0, BL, d, nog) {
+  const plain = 'どちらを先に指しても、大きな違いはありません。', gap = d >= 1 ? 'この違いが、勝率の小さな差になっています。' : '';
+  const rX = L0 && L0.pv[0] === r.bestUci ? L0.pv[1] : null, rY = A0 ? A0.pv[0] : null;
+  if (!rX || !rY) return plain;
+  const RX = pvLinks(mv.before, L0.pv, 2, 'before', 1), RY = pvLinks(mv.after, A0.pv, 1, 'after');
+  if (rX !== rY) {
+    const fy = describeMove(mv.after, rY, mv);
+    return `ただ、順番が変わると、相手の応手も変わります。この手が先だと、相手には ${RY} があります${fy.length ? `（${esc(sentence(fy))}手）` : ''}。${BL} が先なら、相手の一番の手は ${RX} です。` + gap;
+  }
+  // the same answer either way: the two orders side by side, after the answer and the other move
+  const at = c => c.fen().split(' ').slice(0, 3).join(' '), x = new Chess(mv.before), y = new Chess(mv.after);
+  uciMove(x, r.bestUci);
+  const xr = uciMove(x, rX), fx = x.fen();
+  uciMove(y, rY);
+  if (!uciMove(y, r.bestUci)) {
+    const bm = uciMove(new Chess(mv.before), r.bestUci), blk = bm && (bm.to === mv.to || between(bm.from, bm.to).includes(mv.to));
+    return `この手を先に指すと、相手の ${RY} のあと、すぐには ${BL} を指せません${blk ? `（${mv.to} に${PNJ[mv.piece]}が来て、${PNJ[bm.piece]}の${bm.to === mv.to ? '行き先' : '通り道'}をふさぐため）` : ''}。` + gap;
+  }
+  if (!xr || !uciMove(x, mv.uci) || at(x) !== at(y)) return plain;
+  const x2 = L0.pv[2];
+  if (x2 && x2 !== mv.uci) {
+    const f2 = describeMove(fx, x2, xr);
+    return `どちらの順番でも、相手の応手は ${RX} です。でも ${BL} が先なら、この手を後回しにして、先に ${pvLinks(mv.before, L0.pv, 3, 'before', 2)} を指せます${f2.length ? `（${esc(sentence(f2))}手）` : ''}。` + gap;
+  }
+  return `どちらの順番でも、相手の応手は ${RX} で、そのあともう一方の手を指せば、まったく同じ局面になります。` + nog;
+}
 // What the other move does that the move played does not, in a sentence; '' when the two read the same.
 // Phrases are compared without their squares (中央の d5 を押さえる is 中央の e5 を押さえる again).
 function unlike(mv, bf, BL, prev) {
@@ -2491,10 +2523,13 @@ function closeCall(mv, r, BL, L0, A0, prev, cm) {
   }
   // what the other move does at once (stops, attacks, takes, saves): a reason to play it first
   const ow = bf.filter(p => /防ぐ|狙|ピン|両取り|チェック|串刺し|を取る|取り返す|逃がす|助ける|守る|圧力|迫る|成る|マスをあけて/.test(p[1]));
-  if (n) t += `${pvLinks(f, L0.pv, n, 'before')} と ${pvLinks(f, pl, n, 'before')} は、手の順番が違うだけで同じ局面になります。` + (ow.length ? `${BL} を先に指すのは、${esc(sentence(ow))}ためです。` : '');
+  // the two lines come to one position: why the engine still puts its move first
+  const nog = eP === eB ? `実際の差はありません。${BL} が上なのは、エンジンの候補の順番でそうなっただけです。`
+    : `実際の差はほとんどありません。エンジンは手ごとに別々に読むので、同じ局面に行く手でも数字が少しずれることがあり、${BL} が上になったのはそのためです。`;
+  if (n) t += `${pvLinks(f, L0.pv, n, 'before')} と ${pvLinks(f, pl, n, 'before')} は、手の順番が違うだけで同じ局面になります。` + (ow.length ? `${BL} を先に指すのは、${esc(sentence(ow))}ためです。` : nog);
   else if (r.bestUci) {
     const first = ow.length ? `${BL} を先に指すのは、${esc(sentence(ow))}ためです。` : '';
-    if (on) t += on.t + (rr ? rr + (rr.includes('と指される読み') ? first : '') : first || 'どちらを先に指しても、大きな違いはありません。');
+    if (on) t += on.t + (rr ? rr + (rr.includes('と指される読み') ? first : '') : first || orderWhy(mv, r, L0, A0, BL, d, nog));
     else t += rr + gr + (xd || mb || (none && bf.length ? `${BL} は${sp(esc(sentence(bf)))}手です。` : ''));
     t += tacticNote(f, r.bestUci);
     if (L0 && L0.pv[0] === r.bestUci && !(on && on.own)) t += lineStory(f, L0.pv, 'before', 1, mv.color, L0.s, null, f, `${BL} のあとは `);
