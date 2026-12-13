@@ -59,6 +59,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 .btn.big:disabled{box-shadow:0 5px 0 var(--accd)}
 #bSnd .sx,#bSnd[aria-pressed=false] .sw,#bCine .sx,#bCine[aria-pressed=false] .sw{display:none}
 #bSnd[aria-pressed=false] .sx,#bCine[aria-pressed=false] .sx{display:inline}
+#bPen[aria-pressed=true]{background:var(--acc);color:#fff;box-shadow:0 3px 0 var(--accd)}
 /* the board's colour: a swatch of its own squares, with the list of colours lying unseen over it */
 .btn.swatch{position:relative}
 .swatch .sl{fill:var(--lt)}
@@ -67,6 +68,8 @@ button,select,input,textarea{font:inherit;color:inherit}
 .swatch:has(select:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
 /* on narrower screens the link button says only 連携, so the header's buttons still fit their rows */
 @media(max-width:799px){.lw{display:none}}
+/* and on a phone held upright the load button says 読み込む, so the buttons keep to two rows */
+@media(max-width:419px){.lw2{display:none}}
 /* the claude.ai link cannot reach other sites: what needs them (.net) is hidden there, and words meant only
    for the link (.lnk) are hidden elsewhere; words for this PC only (.pc) and for GitHub Pages only (.web) likewise */
 [data-link] .net,:root:not([data-link]) .lnk,[data-web] .pc,:root:not([data-web]) .web{display:none!important}
@@ -149,6 +152,9 @@ select{min-height:40px;border:1px solid var(--edge2);border-radius:6px;backgroun
 .noimg .av piece::after{font-size:28px}
 .noimg .cap piece::after{font-size:14px}
 .arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;transition:opacity .2s}
+/* what the player draws: the marked squares lie under the pieces, the arrows (#draw, an .arrows) over them */
+.marks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;transition:opacity .2s}
+.board.pen{cursor:crosshair}
 
 /* verdict icons: small ones in lists, the one pinned to the moved piece's corner, the one in the card */
 .bd{display:inline-grid;place-items:center;flex:none;width:20px;height:20px;border-radius:50%;background:var(--c);color:#fff;font-family:var(--num);font-size:11.5px;font-weight:800;line-height:1;letter-spacing:-.06em;text-shadow:0 1px 0 rgba(0,0,0,.18)}
@@ -196,7 +202,7 @@ select{min-height:40px;border:1px solid var(--edge2);border-radius:6px;backgroun
    (.rig), on the screen. */
 .board.cine{overflow:hidden;background:#0b0b0d}
 .board.cine .cam{will-change:translate,rotate,scale}
-.board.cine .arrows{opacity:0}
+.board.cine .arrows,.board.cine .marks{opacity:0}
 .board.cine .sq{transition:background-color .2s}
 .board.cine .sq.lm::before{opacity:0}
 .board.cine .bdg{box-shadow:0 0 0 calc(var(--sqpx,60px)*.035) #fff,0 0 calc(var(--sqpx,60px)*.3) var(--c)}
@@ -700,11 +706,12 @@ input[type=text]{min-height:44px}
   <div class="logo cg-wrap" aria-hidden="true"><piece class="knight white" data-g="♞"></piece></div>
   <h1>チェス解析ボード</h1>
   <button class="btn ic" id="bFlip" type="button" aria-label="盤を反転" title="盤を反転（F キー）"><svg viewBox="0 0 24 24"><path d="M7.5 19V5M7.5 5 4 8.5M7.5 5 11 8.5M16.5 5v14m0 0L13 15.5m3.5 3.5 3.5-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button class="btn ic" id="bPen" type="button" aria-pressed="false" aria-label="矢印と印を描く" title="描く（オンのあいだは、左クリックやタップで矢印とマスの印を描きます。右クリックなら、オフでも描けます）"><svg viewBox="0 0 24 24"><path d="M4 20l1.1-4.4L15.3 5.4a2 2 0 0 1 2.8 0l.5.5a2 2 0 0 1 0 2.8L8.4 18.9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M13.4 7.3l3.3 3.3" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
   <span class="btn ic swatch" id="bThemeW" title="盤の色"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="sd" x="4" y="4" width="16" height="16" rx="3"/><path class="sl" d="M4 7a3 3 0 0 1 3-3h5v8H4zM12 12h8v5a3 3 0 0 1-3 3h-5z"/></svg><select id="bTheme" aria-label="盤の色"><option value="green">グリーン</option><option value="midnight">ミッドナイト</option><option value="wood">木目</option><option value="amethyst">アメジスト</option><option value="gray">グレー</option></select></span>
   <button class="btn ic" id="bCine" type="button" aria-pressed="true" aria-label="演出" title="すごい手の演出のオン・オフ"><svg viewBox="0 0 24 24"><path class="sw" d="M10 3.2l1.8 5 5 1.8-5 1.8-1.8 5-1.8-5-5-1.8 5-1.8zM18 13.6l.9 2.5 2.5.9-2.5.9-.9 2.5-.9-2.5-2.5-.9 2.5-.9z" fill="currentColor"/><path class="sx" d="M10 3.2l1.8 5 5 1.8-5 1.8-1.8 5-1.8-5-5-1.8 5-1.8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path class="sx" d="M4 20 20 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   <button class="btn ic" id="bSnd" type="button" aria-pressed="true" aria-label="効果音" title="効果音のオン・オフ"><svg viewBox="0 0 24 24"><path d="M3.5 9.5h4l5-4v13l-5-4h-4z" fill="currentColor"/><path class="sw" d="M16 9a4.5 4.5 0 0 1 0 6M18.8 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="sx" d="M16.5 9.5l5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   <button class="btn net" id="bMine" type="button"><span class="lw">Chess.com・Lichess </span>連携</button>
-  <button class="btn pri" id="bLoad" type="button">棋譜を読み込む</button>
+  <button class="btn pri" id="bLoad" type="button" aria-label="棋譜を読み込む"><span class="lw2">棋譜を</span>読み込む</button>
 </header>
 <main class="grid">
   <section class="left" aria-label="盤面">
@@ -715,10 +722,12 @@ input[type=text]{min-height:44px}
         <div class="rig" id="rig">
           <div class="cam" id="cam">
             <div class="sqs" id="sqs"></div>
+            <svg class="marks" id="marks" viewBox="0 0 8 8" aria-hidden="true"></svg>
             <div class="glo" id="glo" aria-hidden="true"></div>
             <div class="pcs" id="pcs"></div>
             <div class="cin" id="cin" aria-hidden="true"></div>
             <svg class="arrows" id="arrows" viewBox="0 0 8 8" aria-hidden="true"></svg>
+            <svg class="arrows" id="draw" viewBox="0 0 8 8" aria-hidden="true"></svg>
             <div class="bdg" id="bdg" hidden></div>
             <div class="fx" id="fx" aria-hidden="true"></div>
           </div>
@@ -2871,7 +2880,7 @@ function loadText(text, opt) {
   stopAuto(); quiz = null; cineStop();
   game = buildGame(d);
   game.sample = !!opt.sample;
-  br = null; sel = null; targets = new Set();
+  br = null; sel = null; targets = new Set(); marks.clear();
   cur = Math.max(0, Math.min(opt.ply || 0, game.moves.length));
   if (opt.flip != null) flipped = opt.flip;
   store.set('ca.pgn', opt.sample ? '' : text);
@@ -2883,7 +2892,7 @@ function loadText(text, opt) {
 function newFree() {
   stopAuto(); quiz = null; cineStop();
   game = buildGame({start: START, moves: [], headers: {}, free: true});
-  br = null; cur = 0; sel = null; targets = new Set();
+  br = null; cur = 0; sel = null; targets = new Set(); marks.clear();
   store.set('ca.pgn', '');
   reviewStart();
   go(null);
@@ -4161,7 +4170,7 @@ function drawBoard(anim) {
       }
     }
   }
-  drawBadge(); drawArrows();
+  drawBadge(); drawArrows(); drawMarks();
 }
 // An arrow in board units (a square is 1), drawn the way chess sites draw them: a thick
 // see-through shaft and a wide head. A knight's move goes along its long leg first, then turns.
@@ -4253,9 +4262,65 @@ function askPromo(from, to, color) {
   box.hidden = false;
   box.onclick = e => { const b = e.target.closest('button'); if (!b) return; box.hidden = true; play(from, to, b.dataset.p); };
 }
-board.addEventListener('pointerdown', e => {
-  if (e.button !== 0 || e.target.closest('.promo')) return;
+// What the player draws on the board, as chess sites have it: with the right button (or the left one,
+// a finger on a phone, while 描く is on) a click marks a square and a drag draws an arrow; the same mark
+// or arrow again takes it away. Shift, Ctrl and Alt draw in other colours. Each position keeps its own
+// drawings, until a plain left click on the board or another game clears them.
+const MK_SQ = ['#eb6150', '#7fb33a', '#3d8fdc', '#f0c419'], MK_AR = ['#ffaa00', '#7fb33a', '#3d8fdc', '#f0c419'];
+const marks = new Map();   // FEN → {sq: square → colour, ar: from+to → colour}
+let pen = false, dr = null, drEnd = 0;   // dr: the drawing under way
+function drawMarks() {
+  const m = marks.get(curNode().fen);
+  let s = '', a = '';
+  if (m) {
+    for (const [q, c] of m.sq) { const xy = sq2xy(q); s += `<rect x="${xy.x}" y="${xy.y}" width="1" height="1" fill="${MK_SQ[c]}" opacity=".8"/>`; }
+    for (const [u, c] of m.ar) a += arrowSvg(u, MK_AR[c], 0.2, 0.85);
+  }
+  if (dr && dr.to !== dr.from) a += arrowSvg(dr.from + dr.to, MK_AR[dr.c], 0.2, 0.6);
+  if ($('marks').dataset.h !== s) { $('marks').dataset.h = s; $('marks').innerHTML = s; }
+  if ($('draw').dataset.h !== a) { $('draw').dataset.h = a; $('draw').innerHTML = a; }
+}
+function markStart(e) {
+  const s = evSq(e);
+  if (!s) return;
+  e.preventDefault();
   stopAuto(); cineStop();
+  dr = {from: s, to: s, id: e.pointerId, c: e.shiftKey ? 1 : e.ctrlKey ? 2 : e.altKey ? 3 : 0};
+  try { board.setPointerCapture(e.pointerId); } catch (err) {}
+}
+function markEnd(e) {
+  const d = dr, s = evSq(e);
+  dr = null; drEnd = performance.now();
+  if (s) {   // let go off the board, it draws nothing
+    const f = curNode().fen, m = marks.get(f) || {sq: new Map(), ar: new Map()};
+    const map = s === d.from ? m.sq : m.ar, k = s === d.from ? s : d.from + s;
+    if (map.get(k) === d.c) map.delete(k); else map.set(k, d.c);
+    if (m.sq.size || m.ar.size) marks.set(f, m); else marks.delete(f);
+  }
+  drawMarks();
+}
+board.addEventListener('pointermove', e => {
+  if (!dr || e.pointerId !== dr.id) return;
+  const s = evSq(e) || dr.from;
+  if (s !== dr.to) { dr.to = s; drawMarks(); }
+});
+board.addEventListener('pointerup', e => { if (dr && e.pointerId === dr.id) markEnd(e); });
+board.addEventListener('pointercancel', () => { if (dr) { dr = null; drawMarks(); } });
+// No menu on the board, nor where a drawing was let go: on Windows it opens after the button is up.
+board.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('contextmenu', e => { if (dr || performance.now() - drEnd < 400) e.preventDefault(); });
+$('bPen').onclick = () => {
+  pen = !pen;
+  $('bPen').setAttribute('aria-pressed', String(pen));
+  board.classList.toggle('pen', pen);
+  if (pen && sel) { clearSel(); drawBoard(); }
+};
+board.addEventListener('pointerdown', e => {
+  if (e.target.closest('.promo')) return;
+  if (e.button === 2 || (pen && e.button === 0)) { markStart(e); return; }
+  if (e.button !== 0) return;
+  stopAuto(); cineStop();
+  if (marks.delete(curNode().fen)) drawMarks();
   if (!$('promo').hidden) { $('promo').hidden = true; clearSel(); drawBoard(); return; }
   const s = evSq(e);
   if (!s) return;
