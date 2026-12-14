@@ -182,28 +182,31 @@ select{min-height:40px;border:1px solid var(--edge2);border-radius:6px;backgroun
 .pfx{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-events:none}
 .pfx.pg{position:fixed;z-index:70}
 
-/* The cut for a big moment, made the way chess edit videos make one. The board drops to black and
-   white (dark for a brilliant or a great move and for a mate, light for a blunder or a miss) so that
-   only the moment's colour glows. The camera whips in on the piece, rolled, and follows it as it lifts
-   and flies, glowing, split in colour and trailing afterimages, over squares that light up behind it in
-   neon; it comes down hard: a flash (red for a blunder or a miss), impact frames, lines bursting out of
-   the square, sparks and a shake; the word for it slams onto the screen, the squares that matter light
-   up (what the piece attacks, the reply that punishes it), and on a mated king a target locks on and
-   lightning strikes; then the camera whips back out and the colour comes back. cinePlay moves the
-   camera (.cam) with the translate, rotate and scale properties; the punch and the shake are the rig's
-   (.rig), on the screen. */
+/* The cut for a big moment, made the way chess edit videos make one: with the camera, time and colour
+   rather than with particles. Black bars close in over the frame and film grain runs over it; the board
+   drops to black and white (dark for a brilliant or a great move and for a mate, light for a blunder or
+   a miss). The camera whips in on the piece, rolled, and follows it on a speed ramp: the piece shoots
+   off, glowing and trailing afterimages, hangs in slow motion for most of its way over squares that
+   light up behind it in neon while the frame pushes in, and slams down. The frame freezes for a moment
+   on the landing (a zoom punch, a flash frame: red for a blunder or a miss; impact frames for those and
+   a mate), then shakes it off; the moment's colour floods the frame, the word slams on a beat later, the
+   squares that matter light up (what the piece attacks, the reply that punishes it), and on a mated king
+   a target locks on and lightning strikes. Then the camera whips back out, and the bars and the colour
+   go. cinePlay moves the camera (.cam) with the translate, rotate and scale properties; the push, the
+   punch and the shake are the rig's (.rig), on the screen. */
 .board.cine{overflow:hidden;background:#0b0b0d}
 .board.cine .cam{will-change:translate,rotate,scale}
 .board.cine .arrows,.board.cine .marks{opacity:0}
 .board.cine .sq{transition:background-color .2s}
 .board.cine .sq.lm::before{opacity:0}
 .board.cine .bdg{box-shadow:0 0 0 calc(var(--sqpx,60px)*.035) #fff,0 0 calc(var(--sqpx,60px)*.3) var(--c)}
+.board.cine.blo .bdg{translate:-50% 150%}
 .board.mono-d{--lt:#8f8f8f;--dk:#5f5f5f}
 .board.mono-l{--lt:#f7f7f7;--dk:#c6c6c6}
-.board.hit .rig{animation:hitk .5s linear both}
-.board.hit.imp-r .rig{animation:hitk .55s linear both,impr .21s step-end both}
-.board.hit.imp-i .rig{animation:hitk .55s linear both,impi .28s step-end both}
-@keyframes hitk{0%{transform:scale(1.13) translate(calc(var(--sh,1)*-1.5%),calc(var(--sh,1)*.9%))}10%{transform:scale(1.11) translate(calc(var(--sh,1)*1.5%),calc(var(--sh,1)*-1.1%))}21%{transform:scale(1.09) translate(calc(var(--sh,1)*-1.2%),calc(var(--sh,1)*-.8%))}33%{transform:scale(1.07) translate(calc(var(--sh,1)*.9%),calc(var(--sh,1)*.8%))}47%{transform:scale(1.05) translate(calc(var(--sh,1)*-.6%),calc(var(--sh,1)*-.5%))}63%{transform:scale(1.03) translate(calc(var(--sh,1)*.35%),calc(var(--sh,1)*.3%))}80%{transform:scale(1.012) translate(calc(var(--sh,1)*-.15%),0)}100%{transform:none}}
+.board.hit .rig{animation:hitk .6s linear both}
+.board.hit.imp-r .rig{animation:hitk .6s linear both,impr .21s step-end both}
+.board.hit.imp-i .rig{animation:hitk .6s linear both,impi .28s step-end both}
+@keyframes hitk{0%,13%{transform:scale(1.14)}17%{transform:scale(1.12) translate(calc(var(--sh,1)*-1.6%),calc(var(--sh,1)*1%))}26%{transform:scale(1.1) translate(calc(var(--sh,1)*1.5%),calc(var(--sh,1)*-1.1%))}36%{transform:scale(1.08) translate(calc(var(--sh,1)*-1.2%),calc(var(--sh,1)*-.8%))}48%{transform:scale(1.06) translate(calc(var(--sh,1)*.9%),calc(var(--sh,1)*.8%))}61%{transform:scale(1.04) translate(calc(var(--sh,1)*-.6%),calc(var(--sh,1)*-.5%))}74%{transform:scale(1.025) translate(calc(var(--sh,1)*.35%),calc(var(--sh,1)*.3%))}87%{transform:scale(1.01) translate(calc(var(--sh,1)*-.15%),0)}100%{transform:none}}
 @keyframes impr{0%{filter:grayscale(1) contrast(3) brightness(.85) sepia(1) saturate(14) hue-rotate(-50deg)}35%{filter:invert(1) grayscale(1) contrast(2.2)}70%{filter:grayscale(1) contrast(3) brightness(.85) sepia(1) saturate(14) hue-rotate(-50deg)}100%{filter:none}}
 @keyframes impi{0%{filter:invert(1) grayscale(1) contrast(2.2)}25%{filter:grayscale(1) contrast(3.5) brightness(1.3)}50%{filter:invert(1) grayscale(1) contrast(2.6)}75%,100%{filter:none}}
 /* on the board, under the pieces: the neon squares; over them, the target on a mated king */
@@ -227,8 +230,12 @@ select{min-height:40px;border:1px solid var(--edge2);border-radius:6px;backgroun
 .pcs piece.hero{z-index:4;filter:drop-shadow(0 0 calc(var(--sqpx,60px)*.05) #fff) drop-shadow(0 0 calc(var(--sqpx,60px)*.24) var(--cc,#fff))}
 .board.hit .pcs piece.hero{animation:split .34s steps(4,end)}
 @keyframes split{0%{filter:drop-shadow(calc(var(--sqpx,60px)*.1) 0 0 rgba(255,40,90,.85)) drop-shadow(calc(var(--sqpx,60px)*-.1) 0 0 rgba(0,225,255,.85))}50%{filter:drop-shadow(calc(var(--sqpx,60px)*-.06) 0 0 rgba(255,40,90,.7)) drop-shadow(calc(var(--sqpx,60px)*.06) 0 0 rgba(0,225,255,.7))}}
-/* on the screen, over the board: the vignette, the burst of lines, the heat (the particles and the lightning are drawn on #pfx) */
-.lum{position:absolute;inset:0;z-index:6;pointer-events:none}
+/* on the screen, over the board: the vignette, the grain, the burst of lines, the colour, the heat (the
+   flash, the shock wave and the lightning are drawn on #pfx). .lum is no stacking context of its own (it
+   comes after .cam, so it is over it), so that the colour and the grain blend with the board; the rig
+   keeps that blending in. */
+.board.cine .rig{isolation:isolate}
+.lum{position:absolute;inset:0;pointer-events:none}
 .lum i{position:absolute;display:block;pointer-events:none}
 .vig{inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 40%,rgba(0,0,0,.55));opacity:0;transition:opacity .3s}
 .board.mono-l .vig{background:radial-gradient(ellipse at 50% 50%,transparent 52%,rgba(0,0,0,.28))}
@@ -237,17 +244,34 @@ select{min-height:40px;border:1px solid var(--edge2);border-radius:6px;backgroun
 .burst{--bl:#fff;left:var(--fx,50%);top:var(--fy,50%);width:260%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:repeating-conic-gradient(from 2deg,var(--bl) 0 .5deg,transparent .5deg 6.1deg),repeating-conic-gradient(from 0deg,var(--bl) 0 .25deg,transparent .25deg 3.7deg);-webkit-mask:radial-gradient(circle,transparent 0 8%,#000 19%);mask:radial-gradient(circle,transparent 0 8%,#000 19%);opacity:0}
 .board.mono-l .burst{--bl:#0d0d0d}
 .board.hit .burst{animation:burst .5s cubic-bezier(.1,.7,.3,1) both}
-@keyframes burst{0%{opacity:0;transform:scale(.5)}12%{opacity:.9}100%{opacity:0;transform:scale(1.15) rotate(5deg)}}
+@keyframes burst{0%{opacity:0;transform:scale(.5)}12%{opacity:.5}100%{opacity:0;transform:scale(1.15) rotate(5deg)}}
 .heat{left:0;right:0;bottom:0;height:46%;background:linear-gradient(to top,rgba(255,50,0,.5),rgba(255,110,0,.15) 50%,transparent);opacity:0;animation:heat var(--life,1.6s) ease-out var(--dl,0ms) both}
 @keyframes heat{0%{opacity:0}12%{opacity:1}65%{opacity:.75}100%{opacity:0}}
+/* the moment's colour flooding the frame from the landing, and film grain */
+.tint{inset:0;background:var(--cc);mix-blend-mode:color;opacity:0}
+.board.lit .tint{animation:tint var(--life,1.6s) ease-out both}
+@keyframes tint{0%{opacity:.6}12%{opacity:.34}76%{opacity:.26}100%{opacity:0}}
+.grain{inset:-40%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");mix-blend-mode:overlay;opacity:0;transition:opacity .3s;animation:grain .45s steps(1,end) infinite}
+.board.in .grain{opacity:.16}
+.board.in.leave .grain{opacity:0}
+@keyframes grain{0%{translate:0 0}20%{translate:-6% 3%}40%{translate:4% -5%}60%{translate:-3% -2%}80%{translate:5% 4%}}
+/* the black bars, over everything but the word (as high as CAM_LB says: the camera frames what is
+   between them) */
+.lbx{position:absolute;inset:0;z-index:9;pointer-events:none;overflow:hidden;border-radius:inherit}
+.lbx::before,.lbx::after{content:"";position:absolute;left:0;right:0;height:9%;background:#000;transition:translate .3s cubic-bezier(.3,.7,.2,1)}
+.lbx::before{top:0;translate:0 -101%}
+.lbx::after{bottom:0;translate:0 101%}
+.board.in .lbx::before,.board.in .lbx::after{translate:0 0}
+.board.in.leave .lbx::before{translate:0 -101%}
+.board.in.leave .lbx::after{translate:0 101%}
 /* the flash, and the word slammed onto the screen (with a colour split as it lands) */
 .hitflash{position:absolute;inset:0;z-index:8;pointer-events:none;border-radius:inherit;opacity:0;background:radial-gradient(circle at var(--fx,50%) var(--fy,50%),#fff 0 16%,color-mix(in srgb,var(--cf,#fff) 85%,transparent) 50%,color-mix(in srgb,var(--cf,#fff) 55%,transparent))}
-.board.hit .hitflash{animation:bflash .34s ease-out both}
-@keyframes bflash{0%{opacity:.95}100%{opacity:0}}
+.board.hit .hitflash{animation:bflash .4s ease-out both}
+@keyframes bflash{0%,15%{opacity:.95}100%{opacity:0}}
 .ttl{position:absolute;inset:0;z-index:10;pointer-events:none;overflow:hidden;border-radius:inherit}
 .hed{position:absolute;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:calc(var(--hs,60px)*.1);rotate:-5deg;opacity:0}
-.hed.lo{bottom:8%}
-.hed.hi{top:8%}
+.hed.lo{bottom:12%}
+.hed.hi{top:12%}
 .hed b{position:relative;display:block;font:italic 400 var(--hs,60px)/.9 Impact,Haettenschweiler,"Arial Narrow Bold","Arial Black",sans-serif;letter-spacing:.012em;color:#fff;white-space:nowrap;text-shadow:.045em 0 #000,-.045em 0 #000,0 .045em #000,0 -.045em #000,.032em .032em #000,-.032em .032em #000,.032em -.032em #000,-.032em -.032em #000,0 .1em 0 rgba(0,0,0,.55),0 0 .22em var(--cc),0 0 .6em var(--cc)}
 .hed b::before,.hed b::after{content:attr(data-t);position:absolute;inset:0;text-shadow:none;mix-blend-mode:screen;opacity:0}
 .hed b::before{color:#ff1f5a}
@@ -256,9 +280,9 @@ select{min-height:40px;border:1px solid var(--edge2);border-radius:6px;backgroun
 .hed small em{font-style:normal;font-weight:700;opacity:.78}
 .hed .tcbd{display:grid;place-items:center;flex:none;width:1.3em;height:1.3em;border-radius:50%;background:var(--cb,var(--cc));font-family:var(--num);font-size:.92em;font-weight:800;letter-spacing:-.06em;line-height:1}
 .hed .tcbd svg{width:62%;height:62%}
-.board.lit .hed{animation:hlin .44s cubic-bezier(.2,1.35,.35,1) both}
-.board.lit .hed b::before{animation:spl1 .52s steps(6,end) .03s both}
-.board.lit .hed b::after{animation:spl2 .52s steps(6,end) .03s both}
+.board.lit .hed{animation:hlin .44s cubic-bezier(.2,1.35,.35,1) .16s both}
+.board.lit .hed b::before{animation:spl1 .52s steps(6,end) .19s both}
+.board.lit .hed b::after{animation:spl2 .52s steps(6,end) .19s both}
 @keyframes hlin{0%{opacity:0;transform:scale(2.6);filter:blur(6px)}32%{opacity:1;filter:none}100%{opacity:1;transform:none}}
 @keyframes spl1{0%{opacity:.95;transform:translate(-.07em,.02em)}33%{opacity:.85;transform:translate(.05em,-.025em)}66%{opacity:.5;transform:translate(-.03em,.01em)}100%{opacity:0;transform:none}}
 @keyframes spl2{0%{opacity:.95;transform:translate(.07em,-.02em)}33%{opacity:.85;transform:translate(-.05em,.025em)}66%{opacity:.5;transform:translate(.03em,-.01em)}100%{opacity:0;transform:none}}
@@ -719,6 +743,7 @@ input[type=text]{min-height:44px}
           <canvas class="pfx" id="pfx" aria-hidden="true"></canvas>
         </div>
         <div class="hitflash" id="hitflash" aria-hidden="true"></div>
+        <div class="lbx" id="lbx" aria-hidden="true"></div>
         <div class="ttl" id="ttl" aria-hidden="true"></div>
         <div class="promo" id="promo" hidden></div>
       </div>
@@ -3237,17 +3262,6 @@ const pfx = (() => {
         x.fillStyle = g; x.fillRect(p.x - R, p.y - R, 2 * R, 2 * R);
         break;
       }
-      case 'rays': {   // beams of light turning slowly about a point
-        const a = p.a * (u < 0.12 ? u / 0.12 : u > 0.6 ? (1 - u) / 0.4 : 1), g = x.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.R);
-        g.addColorStop(0, rgba(p.c, a)); g.addColorStop(0.35, rgba(p.c, a * 0.35)); g.addColorStop(1, rgba(p.c, 0));
-        x.fillStyle = g; x.beginPath();
-        for (let i = 0; i < p.n; i++) {
-          const t = p.a0 + p.spin * p.age + i * TAU / p.n, w = p.ws[i];
-          x.moveTo(p.x, p.y); x.lineTo(p.x + Math.cos(t - w) * p.R, p.y + Math.sin(t - w) * p.R); x.lineTo(p.x + Math.cos(t + w) * p.R, p.y + Math.sin(t + w) * p.R); x.closePath();
-        }
-        x.fill();
-        break;
-      }
       case 'flare': {   // a streak of light across the frame through a point, the way a wide lens makes one
         const a = p.a * (u < 0.08 ? u / 0.08 : Math.pow(1 - (u - 0.08) / 0.92, 1.6)), W = p.W * (0.8 + 0.4 * u), g = glow(p.c);
         x.globalAlpha = a; x.drawImage(g, p.x - W / 2, p.y - p.H / 2, W, p.H); x.drawImage(g, p.x - W * 0.3, p.y - p.H * 0.2, W * 0.6, p.H * 0.4);
@@ -3319,12 +3333,6 @@ const pfx = (() => {
       add(o.id || 'pfx', ps);
     },
     flash(P, c, o = {}) { add('pfx', [{k: 'flash', x: P.x, y: P.y, R: P.z * (o.R || 3), a: o.a || 0.9, life: o.life || 0.45, c, dl: o.dl || 0, nb: !!o.nb}]); },
-    // beams of light about P, turning slowly
-    rays(P, c, o = {}) {
-      const n = o.n || 12, ws = [];
-      for (let i = 0; i < n; i++) ws.push(rnd(0.03, 0.1));
-      add('pfx', [{k: 'rays', x: P.x, y: P.y, R: P.z * (o.R || 7), n, ws, a0: rnd(0, TAU), spin: o.spin || 0.35, a: o.a || 0.5, life: o.life || 1.4, c, dl: o.dl || 0}]);
-    },
     // a streak of light across the board through P
     flare(P, c, o = {}) { add('pfx', [{k: 'flare', x: P.x, y: P.y, W: size('pfx')[0] * (o.W || 1.8), H: P.z * (o.H || 0.45), a: o.a || 0.85, life: o.life || 0.9, c, dl: o.dl || 0}]); },
     // splinters flying out of P and falling, spinning; smoke (o.smoke puffs) rising from it
@@ -3339,18 +3347,6 @@ const pfx = (() => {
         const a = rnd(0, TAU), v = z * rnd(0.4, 1.4);
         ps.push({k: 'smoke', x: P.x, y: P.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - z * 0.5, dr: 1.2, life: rnd(0.9, 1.5), s: z * rnd(0.9, 1.6), a: rnd(0.25, 0.45), c: '#1c0709', nb: true, dl});
       }
-      add('pfx', ps);
-    },
-    // over the whole board: n glints coming and going, over span seconds from dl
-    stars(n, cols, dl = 0, span = 0.8) {
-      const [W, H] = size('pfx'), ps = [];
-      for (let i = 0; i < n; i++) ps.push({k: 'glint', x: rnd(0.05, 0.95) * W, y: rnd(0.06, 0.94) * H, vx: 0, vy: -W * 0.03, life: rnd(0.6, 1.1), s: W * rnd(0.04, 0.09), r: rnd(0, 1), vr: rnd(-1.5, 1.5), c: cols[i % cols.length], dl: dl + rnd(0, span)});
-      add('pfx', ps);
-    },
-    // embers rising from the foot of the board, swaying
-    embers(n, dl = 0, span = 0.8, nb = false) {
-      const [W, H] = size('pfx'), ps = [], cols = ['#ffb02e', '#ff6a1a', '#ffd76a'];
-      for (let i = 0; i < n; i++) ps.push({k: 'orb', x: rnd(0.03, 0.97) * W, y: H * rnd(0.92, 1.04), vx: 0, vy: -H * rnd(0.35, 0.8), dr: 0.5, sw: W * 0.3, sf: rnd(3, 7), ph: rnd(0, TAU), life: rnd(0.8, 1.5), s: W * rnd(0.02, 0.05), a: rnd(0.6, 1), tw: rnd(10, 25), c: cols[i % 3], dl: dl + rnd(0, span), nb});
       add('pfx', ps);
     },
     // lightning from above the board down to the point S (fractions of the board as seen), with two
@@ -3375,8 +3371,8 @@ const pfx = (() => {
       }
       add('pfxp', ps);
     },
-    // a ring and sparks round an element of the page (a rank stamped on the score)
-    pop(el, cols, n = 26) {
+    // a ring and n sparks round an element of the page (a rank stamped on the score)
+    pop(el, cols, n = 0) {
       const l = layer('pfxp');
       if (!l || !el) return;
       const r = el.getBoundingClientRect(), b = l.cv.getBoundingClientRect(), P = {x: r.left + r.width / 2 - b.left, y: r.top + r.height / 2 - b.top, z: r.width * 0.75};
@@ -3403,19 +3399,17 @@ const fx = {
   clear() { pfx.clear('pfx'); },
   burst(s, cols, n, o) { pfx.burst(pfx.at(s), cols, n, o); },
   ring(s, c, big) { pfx.ring(pfx.at(s), c, big); },
-  // a brilliant or a great move, a mate: a flash, shock waves, sparks, a streak of light across the board,
-  // and with rays beams of light turning
-  big(s, c, cols, rays) {
+  // a brilliant or a great move, a mate: a flash, a shock wave, a few sparks and a streak of light
+  big(s, c, cols) {
     const P = pfx.at(s);
-    pfx.flash(P, c, {R: 2.6, a: 0.85, life: 0.5}); pfx.ring(P, c, true); pfx.burst(P, cols, rays ? 40 : 28); pfx.flare(P, c, {a: 0.75, life: 0.8});
-    if (rays) pfx.rays(P, c, {a: 0.4, life: 1.3, R: 6});
+    pfx.flash(P, c, {R: 2.6, a: 0.85, life: 0.5}); pfx.ring(P, c); pfx.burst(P, cols, 10); pfx.flare(P, c, {a: 0.75, life: 0.8});
   },
-  // the best or an excellent move: a ring and a few sparks
-  good(s, c) { const P = pfx.at(s); pfx.ring(P, c); pfx.burst(P, [c, '#ffffff'], 8, {sp: 0.55, g: 1}); },
-  // a blunder: a red flash, a shock wave, splinters, smoke and sparks
+  // the best or an excellent move: a ring
+  good(s, c) { pfx.ring(pfx.at(s), c); },
+  // a blunder: a red flash, a shock wave, a few splinters
   bad(s, c) {
     const P = pfx.at(s);
-    pfx.flash(P, '#ff2d3f', {R: 3, a: 0.8, life: 0.5}); pfx.ring(P, c, true); pfx.shards(P, ['#ff4a4a', '#c21f2a', '#5a1418'], 16); pfx.burst(P, ['#ff5a3d', '#ffb02e'], 14, {sp: 0.8, nb: true});
+    pfx.flash(P, '#ff2d3f', {R: 3, a: 0.8, life: 0.5}); pfx.ring(P, c, true); pfx.shards(P, ['#ff4a4a', '#c21f2a', '#5a1418'], 6, {smoke: 2});
   },
   confetti(n) { if (!RM.matches) pfx.confetti(n); }
 };
@@ -3429,14 +3423,14 @@ function moveFx(mv, r) {
   const cn = cineNext && cineNext.mv === mv && performance.now() - cineNext.at < 200 ? cineNext : null;
   cineNext = null;
   const ck = cn ? cn.kind : cineKind(mv, r);
-  if (ck) { cinePlay(ck, mv, r, !!(cn && cn.slid)); return; }
+  if (ck) { cinePlay(ck, mv, r, !!(cn && cn.slid), cn && cn.an); return; }
   const vis = !RM.matches, cl = r.cls, c = CLS[cl].c, s = mv.to;
   if (vis) fx.clear();
   if (terminal(mv.after) === 'mate') {
-    if (vis) fx.big(kingSq(mv.after) || s, '#ffc933', ['#ffd54a', '#fff1a8', '#ffb020', '#ffffff'], true);
+    if (vis) fx.big(kingSq(mv.after) || s, '#ffc933', ['#ffd54a', '#fff1a8', '#ffb020', '#ffffff']);
     return;   // the move's own sound is already the mate chord
   }
-  if (cl === 'brilliant') { if (vis) fx.big(s, '#19e3d3', [c, '#7ff5ea', '#ffd54a', '#ffffff'], true); snd.play('brill', 0.1); }
+  if (cl === 'brilliant') { if (vis) fx.big(s, '#19e3d3', [c, '#7ff5ea', '#ffd54a', '#ffffff']); snd.play('brill', 0.1); }
   else if (cl === 'great') { if (vis) fx.big(s, '#4c9dff', [c, '#9cc2ff', '#ffffff']); snd.play('great', 0.1); }
   else if (cl === 'best' || cl === 'excellent') { if (vis) fx.good(s, c); }
   else if (cl === 'inaccuracy') { if (vis) fx.ring(s, c); }
@@ -3447,19 +3441,27 @@ function moveFx(mv, r) {
 // Brilliant and great moves, blunders, misses and mates get a short cut, made the way chess "edit"
 // videos make one (the cut's styles say what happens). Any step, click or new game cuts it off.
 // z: the zoom; rot: the camera's roll (degrees); pre: the camera whipping in before the piece sets off;
-// T: its flight; hold: from the landing to the camera's way back out (all in ms); tone: the board dark
-// (d) or light (l); w: the word slammed on; neon: the glow; flash: the flash's colour; sh: how hard the
-// landing shakes; boom: how loud it lands; sting: the sound after it; imp: impact frames, red (r) or
-// inverted (i); sparks (spk: their colours), stars, embers, shards, bolts: how many; flare: a streak of
-// light across the frame; rays: beams of light turning.
+// T: its flight (on the speed ramp, RAMP); hold: from the landing to the camera's way back out (all in
+// ms); tone: the board dark (d) or light (l); w: the word slammed on; neon: the glow, and the colour that
+// floods the frame; flash: the flash's colour; sh: how hard the landing shakes; boom: how loud it lands;
+// sting: the sound after it; imp: impact frames, red (r) or inverted (i); flare: a streak of light across
+// the frame; heat: a red heat rising; bolts: how many bolts of lightning strike a mated king.
 const CINE = {
-  brilliant: {z: 1.85, rot: -7, pre: 240, T: 520, hold: 1400, tone: 'd', w: 'BRILLIANT', neon: '#19e3d3', sh: 0.8, boom: 1, sting: 'brill', sparks: 20, spk: ['#19e3d3', '#9ffcf3', '#ffffff', '#ffd54a'], stars: 14, flare: 1, rays: 1},
-  great: {z: 1.7, rot: 6, pre: 220, T: 440, hold: 1200, tone: 'd', w: 'GREAT MOVE', neon: '#4c9dff', sh: 0.6, boom: 0.7, sting: 'great', sparks: 12, spk: ['#4c9dff', '#b8d6ff', '#ffffff'], stars: 8, flare: 1},
-  miss: {z: 1.7, rot: -6, pre: 220, T: 420, hold: 1200, tone: 'l', w: 'MISSED IT', neon: '#ff6a4d', flash: '#ff3b2f', sh: 1, boom: 0.75, sting: 'miss', imp: 'r', shards: 8},
-  blunder: {z: 1.8, rot: 8, pre: 240, T: 480, hold: 1350, tone: 'l', w: 'BLUNDER', neon: '#ff2d3f', flash: '#ff1f2f', sh: 1.5, boom: 1, sting: 'doom', imp: 'r', embers: 22, shards: 18},
-  mate: {z: 1.75, rot: -7, pre: 250, T: 540, hold: 1650, tone: 'd', w: 'CHECKMATE', neon: '#ffc933', sh: 1.2, boom: 1, sting: 'mateHit', imp: 'i', sparks: 24, spk: ['#ffd54a', '#fff1a8', '#ffb020', '#ffffff'], bolts: 3, flare: 1, rays: 1}
+  brilliant: {z: 1.85, rot: -7, pre: 240, T: 760, hold: 1400, tone: 'd', w: 'BRILLIANT', neon: '#19e3d3', sh: 0.8, boom: 1, sting: 'brill', flare: 1},
+  great: {z: 1.7, rot: 6, pre: 220, T: 660, hold: 1200, tone: 'd', w: 'GREAT MOVE', neon: '#4c9dff', sh: 0.6, boom: 0.7, sting: 'great', flare: 1},
+  miss: {z: 1.7, rot: -6, pre: 220, T: 640, hold: 1200, tone: 'l', w: 'MISSED IT', neon: '#ff6a4d', flash: '#ff3b2f', sh: 1, boom: 0.75, sting: 'miss', imp: 'r'},
+  blunder: {z: 1.8, rot: 8, pre: 240, T: 700, hold: 1350, tone: 'l', w: 'BLUNDER', neon: '#ff2d3f', flash: '#ff1f2f', sh: 1.5, boom: 1, sting: 'doom', imp: 'r', heat: 1},
+  mate: {z: 1.75, rot: -7, pre: 250, T: 780, hold: 1650, tone: 'd', w: 'CHECKMATE', neon: '#ffc933', sh: 1.2, boom: 1, sting: 'mateHit', imp: 'i', bolts: 3, flare: 1}
 };
-const cine = {on: true, t: [], raf: 0, kind: null, held: false};   // raf: the frame its clock waits for; held: redrawing put off while the cut played
+// The flight's speed ramp, timed the way edits time one: the piece shoots off, slows to slow motion for
+// most of its way, and slams down. For the fraction o of the flight's time, the fraction p of its way,
+// and the easing on to the next (a cubic Bezier; none: a steady speed). Where the parts meet their
+// speeds meet: it sets off at 6 times its average speed, glides at 0.45 times, and lands at 7.5 times.
+const RAMP = [[0, 0, [0.15, 0.5, 0.6, 0.9]], [0.25, 0.45, null], [0.85, 0.72, [0.4, 0.096, 0.9, 0.6]], [1, 1]];
+const rampEase = c => c ? `cubic-bezier(${c.join(',')})` : 'linear';
+// raf: the frame its clock waits for; an: its animations (the camera's, the rig's); held: redrawing put
+// off while the cut played
+const cine = {on: true, t: [], an: [], raf: 0, kind: null, held: false};
 let cineNext = null;   // the cut the move being stepped onto gets: set in go(), read by drawBoard and moveFx
 function cineKind(mv, r) {
   if (!cine.on || RM.matches || !mv) return null;
@@ -3470,12 +3472,13 @@ function cineKind(mv, r) {
 function cineStop(done) {
   cine.t.forEach(clearTimeout); cine.t = [];
   if (cine.raf) { cancelAnimationFrame(cine.raf); cine.raf = 0; }
+  cine.an.forEach(a => a.cancel()); cine.an = [];
   if (!cine.kind) return;
   cine.kind = null;
   if (done !== true) pfx.clear('pfx');
   const cam = $('cam');
   cam.style.transition = 'none'; cam.style.translate = ''; cam.style.rotate = ''; cam.style.scale = '';
-  board.classList.remove('cine', 'in', 'lit', 'hit', 'leave', 'mono-d', 'mono-l', 'imp-r', 'imp-i');
+  board.classList.remove('cine', 'in', 'lit', 'hit', 'leave', 'mono-d', 'mono-l', 'imp-r', 'imp-i', 'blo');
   for (const p of $('pcs').querySelectorAll('piece.trp')) {   // the pieces the cut moved: placed the usual way again
     p.getAnimations().forEach(a => a.cancel());
     if (!p.dataset.sq) { p.remove(); continue; }
@@ -3508,8 +3511,8 @@ function cineWarm() {
     + `<div class="glo"><i class="nq" style="${at(2, 2)}"></i><i class="nq to" style="${at(3, 3)}"></i><i class="nq red" style="${at(4, 4)}"></i><i class="nq grn" style="${at(5, 4)}"></i></div>`
     + `<div class="pcs"><piece class="white queen trp fly" style="${tr(2, 3)}"></piece><piece class="black king trp hero" style="${tr(4, 3)}"></piece><piece class="white knight trp ghost" style="${tr(3, 5)}"></piece></div>`
     + `<div class="cin"><i class="tgt" style="${at(4, 3)}"></i></div><div class="bdg big" style="--c:${CLS.brilliant.c};left:56%;top:44%">${CLS.brilliant.g}</div>`
-    + `</div><div class="lum"><i class="vig"></i><i class="burst"></i><i class="heat"></i></div></div>`
-    + `<div class="hitflash"></div><div class="ttl"><div class="hed lo"><b data-t="BRILLIANT">BRILLIANT</b><small><span class="tcbd">${CLS.brilliant.g}</span>${CLS.brilliant.l}<em>16. Qb8+</em></small></div></div>`;
+    + `</div><div class="lum"><i class="vig"></i><i class="grain"></i><i class="burst"></i><i class="tint"></i><i class="heat"></i></div></div>`
+    + `<div class="hitflash"></div><div class="lbx"></div><div class="ttl"><div class="hed lo"><b data-t="BRILLIANT">BRILLIANT</b><small><span class="tcbd">${CLS.brilliant.g}</span>${CLS.brilliant.l}<em>16. Qb8+</em></small></div></div>`;
   board.appendChild(h);
   pfx.warm();
   setTimeout(() => h.remove(), 900);
@@ -3519,7 +3522,6 @@ function cineWarm() {
 // zooms back, so that the board fills the frame all the way.
 const CAM_E = {
   whipIn: ['cubic-bezier(.5,0,.3,1)', 'cubic-bezier(.15,.8,.3,1)'],
-  track: ['cubic-bezier(.45,0,.55,1)', 'linear'],
   cut: ['cubic-bezier(.3,.7,.2,1)', 'cubic-bezier(.3,.7,.2,1)'],
   drift: ['cubic-bezier(.35,0,.65,1)', 'cubic-bezier(.35,0,.65,1)'],
   whipOut: ['cubic-bezier(.25,.6,.3,1)', 'cubic-bezier(.6,0,.85,.35)']
@@ -3531,7 +3533,8 @@ function camTo(v, dur, e) {
   cam.style.rotate = v.a.toFixed(2) + 'deg';
   cam.style.scale = v.z.toFixed(4);
 }
-function cinePlay(kind, mv, r, slid) {
+// fly: the animations of the piece's flight (flyPiece), started on the cut's clock
+function cinePlay(kind, mv, r, slid, fly) {
   cineStop();
   const K = CINE[kind], mate = kind === 'mate', C = mate ? {c: '#f5b82e', g: '#', l: 'チェックメイト'} : CLS[kind];
   const pre = slid ? K.pre : 0, T = slid ? K.T : 0, I = slid ? pre + T : 260;   // I: the landing
@@ -3555,9 +3558,10 @@ function cinePlay(kind, mv, r, slid) {
   $('glo').innerHTML = g;
   const strike = I + (re ? 420 : 90);   // when the lightning strikes the king
   $('cin').innerHTML = KP ? `<i class="tgt" style="${at(KP)};--dl:${strike - 40}ms;--life:${K.hold - (strike - I) + 200}ms"></i>` : '';
-  // On the screen: the vignette, the lines bursting out of the landing, and for a blunder the heat
-  // coming up. The particles and the lightning are drawn on the canvas when the piece lands (cineHit).
-  $('lum').innerHTML = '<i class="vig"></i><i class="burst"></i>' + (K.embers ? `<i class="heat" style="--dl:${I}ms"></i>` : '');
+  // On the screen: the vignette, the grain, the lines bursting out of the landing, the colour flooding
+  // the frame, and for a blunder the heat coming up. The flash, the shock wave, the streak of light and
+  // the lightning are drawn on the canvas when the piece lands (cineHit).
+  $('lum').innerHTML = '<i class="vig"></i><i class="grain"></i><i class="burst"></i><i class="tint"></i>' + (K.heat ? `<i class="heat" style="--dl:${I}ms"></i>` : '');
   // The word, away from the square in focus, as big as fits.
   $('ttl').innerHTML = `<div class="hed ${SH[1] < 0.5 ? 'lo' : 'hi'}"><b data-t="${K.w}">${K.w}</b><small><span class="tcbd">${C.g}</span>${C.l}<em>${esc(moveNo(mv.before))} ${figSan(mv.san)}</em></small></div>`;
   const W = board.clientWidth;
@@ -3567,16 +3571,18 @@ function cinePlay(kind, mv, r, slid) {
   cine.kind = kind;
   if (slid) $('bdg').classList.add('wait');
   board.classList.add('cine', K.tone === 'l' ? 'mono-l' : 'mono-d');
+  // the badge on the square's top corner would be under the top bar: on its bottom corner instead
+  if (SB[1] - VB.z / 16 < CAM_LB + 0.08) board.classList.add('blo');
   void board.offsetWidth;
   board.classList.add('in');
-  camTo(VA, slid ? pre : I, CAM_E.whipIn);
+  if (!slid) camTo(VA, I, CAM_E.whipIn);
   // The cut's clock starts with the first frame that shows it, which is when the camera and the piece
   // start moving: the work that follows a step (the card, the lists) can hold that frame back, and a
   // clock started before it would run ahead of them, the flash and the boom coming before the piece lands.
   cine.raf = requestAnimationFrame(() => {
     cine.raf = 0;
     snd.play('whip');
-    if (slid) { snd.play('riser', 0, (pre + T) / 1000); cine.t.push(setTimeout(() => camTo(VB, T, CAM_E.track), pre)); }
+    if (slid) { snd.play('riser', 0, (pre + T) / 1000); camFly(VA, VB, pre, T, fly || []); }
     cine.t.push(setTimeout(() => {   // the landing
       const b = $('bdg');
       b.classList.remove('wait', 'pop', 'hop', 'big'); void b.offsetWidth; b.classList.add('big');
@@ -3585,10 +3591,10 @@ function cinePlay(kind, mv, r, slid) {
       const pz = $('pcs').querySelector(`piece[data-sq="${mv.to}"]`);
       if (pz) {
         tpPiece(pz); pz.classList.remove('fly'); pz.classList.add('hero');
-        pz.animate([{transform: 'scale(1.32,.74)'}, {transform: 'scale(.9,1.12)', offset: 0.42}, {transform: 'none'}], {duration: 260, easing: 'cubic-bezier(.2,.8,.3,1)'});
+        pz.animate([{transform: 'scale(1.32,.74)'}, {transform: 'scale(1.32,.74)', offset: 0.22}, {transform: 'scale(.9,1.12)', offset: 0.55}, {transform: 'none'}], {duration: 340, easing: 'cubic-bezier(.2,.8,.3,1)'});
       }
       const cp = $('pcs').querySelector('piece.gone');   // the piece taken is blown away
-      if (cp) cp.animate([{transform: 'none', opacity: 1}, {transform: 'scale(1.9) rotate(28deg)', opacity: 0}], {duration: 280, easing: 'ease-out', fill: 'forwards'});
+      if (cp) cp.animate([{transform: 'none', opacity: 1}, {transform: 'scale(1.9) rotate(28deg)', opacity: 0}], {duration: 280, delay: 80, easing: 'ease-out', fill: 'both'});
       fx.clear();
       cineHit(K, pfx.frame(SB, VB.z), KP && pfx.frame(SH, VH.z), (strike - I) / 1000, re);
       snd.play('impact', 0, K.boom);
@@ -3596,39 +3602,47 @@ function cinePlay(kind, mv, r, slid) {
       if (KP) snd.play('zap', (strike - I) / 1000);   // with the lightning
       cine.t.push(setTimeout(() => board.classList.remove('hit', 'imp-r', 'imp-i'), 600));
       if (re) cine.t.push(setTimeout(() => camTo(VH, 300, CAM_E.cut), 110));
-      const d0 = re ? 430 : 40;
+      const d0 = re ? 430 : 90;   // till then the frame is held still (the hit stop)
       cine.t.push(setTimeout(() => camTo(camDrift(VH, focus), K.hold - d0, CAM_E.drift), d0));
       cine.t.push(setTimeout(() => {   // the way back out
         board.classList.add('leave'); board.classList.remove('mono-d', 'mono-l');
         camTo(CAM_ID, 320, CAM_E.whipOut);
+        if (slid) cine.an.push($('rig').animate([{scale: 1.06}, {scale: 1}], {duration: 320, easing: CAM_E.whipOut[1], fill: 'forwards'}));
         snd.play('whipOut');
         cine.t.push(setTimeout(() => cineStop(true), 340));
       }, K.hold));
     }, I));
   });
 }
-// What the canvas draws as the piece of a cut lands: a flash, two shock waves, sparks (twice the cut's
-// count, with glints and soft lights among them), a streak of light across the frame, beams of light
-// turning, stars over the frame, splinters and smoke, embers rising, and on a mated king (PK) the
-// lightning and sparks, sd seconds later. P and PK are where the camera shows the two squares when it
-// gets there (pfx.frame), worked out from its views rather than read off the screen while it moves. re:
-// the camera cuts to the king just after the landing, and the landing's own light would be left behind,
-// so it is kept short. On a light board (a blunder, a miss) the flash, the rings and the embers are
-// painted on rather than added as light, so that they show.
+// What the canvas draws as the piece of a cut lands: a flash, one shock wave, a streak of light across
+// the frame, and on a mated king (PK) the lightning, sd seconds later; no more (the cut is made with the
+// camera, time and colour). P and PK are where the camera shows the two squares when it gets there
+// (pfx.frame), worked out from its views rather than read off the screen while it moves. re: the camera
+// cuts to the king just after the landing, and the landing's own light would be left behind, so it is
+// kept short. On a light board (a blunder, a miss) the flash and the ring are painted on rather than
+// added as light, so that they show.
 function cineHit(K, P, PK, sd, re) {
   const nb = K.tone === 'l';
   pfx.flash(P, K.flash || K.neon, {R: 3.4, a: 1, life: re ? 0.25 : 0.5, nb});
-  pfx.ring(P, K.neon, !re, {nb});
-  if (K.sparks && !re) pfx.burst(P, K.spk, K.sparks * 2);
+  pfx.ring(P, K.neon, false, {nb});
   if (K.flare) pfx.flare(re ? PK : P, K.neon, {a: 0.9, life: 1, dl: re ? sd : 0});
-  if (K.rays) pfx.rays(re ? PK : P, K.neon, {a: 0.45, life: K.hold / 1000 - (re ? sd : 0), R: 9, n: 14, dl: re ? sd : 0});
-  if (K.stars) pfx.stars(K.stars, ['#ffffff', K.neon], 0.05, 0.75);
-  if (K.shards) pfx.shards(P, ['#ff3b3b', '#b3161f', '#3a0d10'], K.shards, {smoke: K.embers ? 8 : 3});
-  if (K.embers) pfx.embers(K.embers, 0, 0.8, nb);
-  if (PK) {
-    for (let i = 0; i < (K.bolts || 0); i++) pfx.bolt([PK.x / PK.W, PK.y / PK.H], K.neon, sd + i * 0.15);
-    pfx.burst(PK, K.spk || [K.neon, '#ffffff'], 22, {dl: sd});
-  }
+  if (PK) for (let i = 0; i < (K.bolts || 0); i++) pfx.bolt([PK.x / PK.W, PK.y / PK.H], K.neon, sd + i * 0.15);
+}
+// The camera of a cut whose piece flies: it whips in on the piece over pre ms (its zoom faster than its
+// travel and roll, as camTo's whipIn does it), then follows it on the flight's speed ramp for T ms, so
+// that the piece keeps its place in the frame, and is left on VB; meanwhile the rig pushes in on the
+// landing, through the slow motion. Animations rather than transitions, started on one clock with the
+// piece's (fly), so that the ramp's parts start exactly when the piece's do.
+function camFly(VA, VB, pre, T, fly) {
+  const cam = $('cam'), tot = pre + T, f = pre / tot, rot = VA.a.toFixed(2) + 'deg';
+  const tr = p => [0, 1].map(k => ((VA.t[k] + (VB.t[k] - VA.t[k]) * p) * 100).toFixed(3) + '%').join(' ');
+  camTo(VB, 0);
+  const path = RAMP.map(([o, p, c], j) => Object.assign({offset: f + (1 - f) * o, translate: tr(p), rotate: rot}, j < RAMP.length - 1 ? {easing: rampEase(c)} : {}));
+  cine.an.push(cam.animate([{translate: '0% 0%', rotate: '0deg', easing: CAM_E.whipIn[0]}, ...path], {duration: tot}));
+  cine.an.push(cam.animate([{scale: 1, easing: CAM_E.whipIn[1]}, {scale: VA.z, offset: f}, {scale: VB.z}], {duration: tot}));
+  cine.an.push($('rig').animate([{scale: 1}, {scale: 1, offset: (pre + T * RAMP[1][0]) / tot, easing: 'cubic-bezier(.35,0,.75,1)'}, {scale: 1.06}], {duration: tot, fill: 'forwards'}));
+  const t0 = document.timeline.currentTime;
+  if (t0 != null) for (const a of [...fly, ...cine.an]) a.startTime = t0;
 }
 // The squares a sliding piece passes over, from the one it starts on (not the one it lands on), in
 // board display coordinates. A knight jumps: only its start.
@@ -3639,37 +3653,47 @@ function slidePath(mv) {
   return out;
 }
 // When (a fraction of its flight's time) the piece of a cut has gone the fraction f of its way: the
-// inverse of its easing, cubic-bezier(.62, .02, .86, .52).
+// inverse of the speed ramp (RAMP), part by part.
 function flyAt(f) {
   const bz = (p1, p2, s) => 3 * (1 - s) * (1 - s) * s * p1 + 3 * (1 - s) * s * s * p2 + s * s * s;
+  let j = 0;
+  while (j + 2 < RAMP.length && f > RAMP[j + 1][1]) j++;
+  const [o0, p0, c] = RAMP[j], [o1, p1] = RAMP[j + 1], g = Math.max(0, Math.min(1, (f - p0) / (p1 - p0)));
+  if (!c) return o0 + (o1 - o0) * g;
   let lo = 0, hi = 1;
-  for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (bz(0.02, 0.52, m) < f) lo = m; else hi = m; }
-  return bz(0.62, 0.86, (lo + hi) / 2);
+  for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (bz(c[1], c[3], m) < g) lo = m; else hi = m; }
+  return o0 + (o1 - o0) * bz(c[0], c[2], (lo + hi) / 2);
 }
 // The cut's camera, flat: a zoom z and a roll a (degrees) about the board's middle, and a translate t
 // (in board widths) that brings the board point V to the middle of the frame. The frame, seen on the
-// board, is a square of side 1/z turned by -a; it lies inside the board (so no edge of the board shows)
-// while V keeps half that square's width and height (h) from every edge.
-const D2R = Math.PI / 180, CAM_ID = {V: [0.5, 0.5], z: 1, a: 0, t: [0, 0]};
+// board, is a square of side 1/z turned by -a. The black bars (.lbx) cover CAM_LB of it at its top and
+// at its bottom; what is between them lies inside the board (so no edge of the board shows, and what the
+// camera shows past an edge the bars hide) while V keeps camExt's half width and half height from the
+// board's edges.
+const D2R = Math.PI / 180, CAM_ID = {V: [0.5, 0.5], z: 1, a: 0, t: [0, 0]}, CAM_LB = 0.09;
+const camExt = (z, a) => {
+  const c = Math.abs(Math.cos(a * D2R)), s = Math.abs(Math.sin(a * D2R)), v = 1 - 2 * CAM_LB;
+  return [(c + s * v) / (2 * z), (s + c * v) / (2 * z)];
+};
 function camView(V, z, a) {
   const c = Math.cos(a * D2R), s = Math.sin(a * D2R), dx = V[0] - 0.5, dy = V[1] - 0.5;
   return {V, z, a, t: [-z * (dx * c - dy * s), -z * (dx * s + dy * c)]};
 }
 const camH = (z, a) => (Math.abs(Math.cos(a * D2R)) + Math.abs(Math.sin(a * D2R))) / (2 * z);
 // Where the board point q is seen in the view v (fractions of the frame), and whether the square round
-// it is in the frame (a tenth of it may go past the edge).
+// it is in the frame, between the bars (a tenth of it may go past the edge, or under a bar).
 function camSee(v, q) {
   const c = Math.cos(v.a * D2R), s = Math.sin(v.a * D2R), dx = q[0] - v.V[0], dy = q[1] - v.V[1];
   return [0.5 + v.z * (dx * c - dy * s), 0.5 + v.z * (dx * s + dy * c)];
 }
 function camHas(v, q) {
   const [x, y] = camSee(v, q), m = v.z * camH(1, v.a) / 8 - v.z / 80;
-  return Math.abs(x - 0.5) + m <= 0.5 + 1e-9 && Math.abs(y - 0.5) + m <= 0.5 + 1e-9;
+  return Math.abs(x - 0.5) + m <= 0.5 + 1e-9 && Math.abs(y - 0.5) + m <= 0.5 - CAM_LB + 1e-9;
 }
 // The view that puts the squares in keep (their centres) as near the middle as the board allows, or
 // null if one of them is out of the frame.
 function camFit(keep, z, a) {
-  const h = camH(z, a), V = [0, 1].map(k => Math.min(1 - h, Math.max(h, (Math.min(...keep.map(q => q[k])) + Math.max(...keep.map(q => q[k]))) / 2)));
+  const e = camExt(z, a), V = [0, 1].map(k => Math.min(1 - e[k], Math.max(e[k], (Math.min(...keep.map(q => q[k])) + Math.max(...keep.map(q => q[k]))) / 2)));
   const v = camView(V, z, a);
   return keep.every(q => camHas(v, q)) ? v : null;
 }
@@ -3686,8 +3710,8 @@ function camPlan(z0, a0, sets) {
 // (both ease alike), so the camera keeps that point in the middle all the way and no edge shows.
 function camDrift(v, q) {
   for (const k of [1.055, 1.025]) {
-    const z = v.z * k, h = camH(z, v.a);
-    if (v.V.every(u => u >= h - 1e-9 && u <= 1 - h + 1e-9)) { const w = camView(v.V, z, v.a); if (camHas(w, q)) return w; }
+    const z = v.z * k, e = camExt(z, v.a);
+    if (v.V.every((u, i) => u >= e[i] - 1e-9 && u <= 1 - e[i] + 1e-9)) { const w = camView(v.V, z, v.a); if (camHas(w, q)) return w; }
   }
   return v;
 }
@@ -3709,10 +3733,11 @@ function cineMarks(kind, mv, r) {
     : attacksFrom(m, mv.to).filter(s => m[s] && m[s].c !== me.c && CVAL[m[s].t] >= 4);
   return sq.sort((a, b) => CVAL[m[b].t] - CVAL[m[a].t]).slice(0, 4).map(s => ({s, c: 'red'}));
 }
-// The piece of a cut: it waits while the camera whips in, lifts (bigger, leaning into its way) and flies
-// to its square, glowing and split in colour, afterimages behind it (copies without data-sq, so that
-// nothing takes them for the piece), and comes down hard at the end. The piece it takes stays on its
-// square till then.
+// The piece of a cut: it waits while the camera whips in, lifts (bigger, leaning into its way) as it
+// shoots off, hangs in slow motion and slams down on its square (the speed ramp, RAMP), glowing and split
+// in colour, afterimages behind it (copies without data-sq, so that nothing takes them for the piece:
+// far apart as it shoots off, close in the slow motion). The piece it takes stays on its square till then.
+// Its animations are returned, for the cut to start them on its clock (camFly).
 function flyPiece(el, a, b, K, mv) {
   const pre = K.pre, T = K.T, tot = pre + T, lean = (b.x - a.x || -1) > 0 ? 1 : -1, all = [el];
   if (mv.captured) {
@@ -3729,15 +3754,18 @@ function flyPiece(el, a, b, K, mv) {
     el.before(g); all.push(g);
   }
   el.getBoundingClientRect();
-  const lift = [{transform: 'none'}, {transform: 'none', offset: pre / tot}, {transform: `scale(1.6) rotate(${-9 * lean}deg)`, offset: (pre + T * 0.38) / tot},
-    {transform: `scale(1.5) rotate(${-6 * lean}deg)`, offset: (pre + T * 0.84) / tot}, {transform: 'none'}];
+  const at = p => `${(a.x + (b.x - a.x) * p) * 100}% ${(a.y + (b.y - a.y) * p) * 100}%`, of = o => (pre + T * o) / tot;
+  const path = RAMP.map(([o, p, c], j) => Object.assign({offset: o, translate: at(p)}, j < RAMP.length - 1 ? {easing: rampEase(c)} : {}));
+  const lift = [{transform: 'none'}, {transform: 'none', offset: of(0)}, {transform: `scale(1.6) rotate(${-9 * lean}deg)`, offset: of(RAMP[1][0])},
+    {transform: `scale(1.5) rotate(${-6 * lean}deg)`, offset: of(RAMP[2][0])}, {transform: 'none'}];
+  const an = [];
   all.forEach((e, k) => {
     e.classList.add('fly');
-    e.style.transition = `translate ${T}ms cubic-bezier(.62,.02,.86,.52) ${pre + k * 34}ms`;
-    e.style.translate = `${b.x * 100}% ${b.y * 100}%`;
-    e.animate(lift, {duration: tot, delay: k * 34, easing: 'linear'});
+    e.style.transition = 'none'; e.style.translate = at(1);
+    an.push(e.animate(path, {duration: T, delay: pre + k * 34, fill: 'backwards'}), e.animate(lift, {duration: tot, delay: k * 34, easing: 'linear'}));
   });
   setTimeout(() => all.slice(1).forEach(g => g.remove()), tot + 260);
+  return an;
 }
 // A piece placed with translate instead of transform (at q, else on its own square), so that transform
 // is free to lift it, squash it or blow it away. cineStop places it the usual way again.
@@ -3746,16 +3774,16 @@ function tpPiece(el, q) {
   el.classList.remove('anim'); el.classList.add('trp');
   el.style.transition = 'none'; el.style.transform = 'none'; el.style.translate = `${q.x * 100}% ${q.y * 100}%`;
 }
-// Sounds are made with Web Audio and a worker; there are no sound files. Each one is worked out once, in
-// the background, into a buffer: what has to be worked out sample by sample (the wood of the board and the
-// pieces, metal, a cymbal, harp strings, and the levelling) in a worker of its own (sDSP), the rest
-// (bells, booms, whooshes, a riser, pads, thunder) in an OfflineAudioContext, where it is all layered and
-// put in a room: FM bells and electric pianos, supersaw and brass chords, drums, echoes. Every sound is levelled to one loudness, so that vol alone says how loud it plays. The
-// pieces' sounds come in a few variants (where on the board, how hard), and no variant plays twice in a
-// row. Playing a sound then only starts its buffer, and sends some of it into one hall that all the
-// sounds share. Making the sounds needs no click, so it starts when the page opens, at quiet moments;
-// browsers let a page play sound only after the first click or key press, so that one only switches the
-// output on, and the sounds are ready by then.
+// Sounds are layered from recordings (snd/*.mp3: real chess pieces put down on a wooden board, and an
+// orchestra's drums, cymbals, harp, bells and brass; see SMP), with a little that is easier made (a sub
+// boom under a hit, thunder, a room). Each sound is put together once, in the background, into a buffer,
+// in an OfflineAudioContext, and levelled there to one loudness (in a worker of its own, sDSP), so that
+// vol alone says how loud it plays. The pieces' sounds come in a few variants (a different recording of
+// the piece each), and no variant plays twice in a row. Playing a sound then only starts its buffer, and
+// sends some of it into one hall that all the sounds share. Loading the recordings and making the sounds
+// needs no click, so it starts when the page opens, at quiet moments; browsers let a page play sound only
+// after the first click or key press, so that one only switches the output on, and the sounds are ready
+// by then.
 const SR = 48000;   // the rate the sounds are made at, and the rate they play at
 // The hall's echo can be made before there is anything to play it (a buffer belongs to no context).
 const sBufCtx = {sampleRate: SR, createBuffer: (c, n, sr) => new AudioBuffer({numberOfChannels: c, length: n, sampleRate: sr})};
@@ -3776,13 +3804,14 @@ const snd = {
       this.build();
     } catch (e) {}
   },
-  // Every sound once, then the pieces' other variants: one after another, each at a quiet moment
-  // (sQuiet), so that what the player sees always comes first: a cut never shares its frames with the
-  // making of a sound.
+  // The recordings, then every sound once, then the pieces' other variants: one after another, each at
+  // a quiet moment (sQuiet), so that what the player sees always comes first: a cut never shares its
+  // frames with the making of a sound. Once every sound is made, the recordings are let go.
   async build() {
     if (this.building || this.done || !window.OfflineAudioContext) return;
     this.building = true;
     await sQuiet(1200);
+    await sLoadSamples();
     try { sRoom(this.ctx || sBufCtx, 'hall'); } catch (e) {}
     const names = Object.keys(SOUNDS), order = names.map(n => [n, 1]).concat(names.filter(n => SOUNDS[n].vars > 1).map(n => [n, SOUNDS[n].vars]));
     for (const [name, want] of order) {
@@ -3798,6 +3827,7 @@ const snd = {
     }
     this.building = false;
     this.done = names.every(n => (this.buf[n] || []).length >= (SOUNDS[n].vars || 1));
+    if (this.done) for (const n of SMP) delete sSmp[n];
   },
   // a sound asked for while it was being made plays now, unless that is too late
   flush() {
@@ -3813,6 +3843,8 @@ const snd = {
   // A sound wanted now (the one that answers the click switching sound on): made at once if need be.
   async ready(name) {
     if (this.has(name) || !window.OfflineAudioContext) return;
+    await sLoadSamples();
+    if (this.has(name)) return;
     try { const b = await sRender(SOUNDS[name], SR, 0), have = this.buf[name] || (this.buf[name] = []); if (!have[0]) have[0] = b; } catch (e) {}
   },
   // o: {vol}, and for a sound with a peak (the riser) {len}: it then peaks len seconds after delay.
@@ -3906,14 +3938,11 @@ function sRoom(x, name) {
   for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] *= s; }
   return sCache[key] = b;
 }
-// What is worked out sample by sample: the wood of the board and the pieces, metal, strings, and the
-// levelling of a finished sound. This one function is all of it, so that a worker can be made from its
-// source (sJob); every job takes its options (o.sr: the rate; o.seed) and gives [left, right].
+// What is worked out sample by sample: the levelling of a finished sound. It is a function of its own, so
+// that a worker can be made from its source (sJob); a job takes its options (o.sr: the rate) and gives
+// [left, right].
 function sDSP() {
   'use strict';
-  // a seeded random generator (mulberry32), so that a variant comes out the same every time
-  const rng = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-  const chans = n => [new Float32Array(n), new Float32Array(n)];
   // [left, right] scaled so that its peak is p
   const peakTo = (c, p) => {
     let m = 0;
@@ -3921,110 +3950,6 @@ function sDSP() {
     if (m) for (const d of c) for (let i = 0; i < d.length; i++) d[i] *= p / m;
     return c;
   };
-  // A mode: a resonator ringing at f and dying away with the time constant tau (s), driven by e[e0..e1),
-  // added into the channels L and R at the gains gl and gr; it stops once it has died away (-80 dB).
-  // Its answer to a pulse of area 1 rings at about 1.
-  function ring(L, R, e, e0, e1, f, tau, gl, gr, sr) {
-    const th = 2 * Math.PI * f / sr;
-    if (th >= 3 || !(gl || gr)) return;
-    const r = Math.exp(-1 / (tau * sr)), a1 = 2 * r * Math.cos(th), a2 = -r * r, b = Math.sin(th), end = Math.min(L.length, e1 + Math.ceil(tau * sr * 9.2));
-    let y1 = 0, y2 = 0, i = e0;
-    for (; i < e1; i++) { const y = b * e[i] + a1 * y1 + a2 * y2; L[i] += gl * y; R[i] += gr * y; y2 = y1; y1 = y; }
-    for (; i < end; i++) { const y = a1 * y1 + a2 * y2; L[i] += gl * y; R[i] += gr * y; y2 = y1; y1 = y; }
-  }
-  // A piece put down on the board, or knocked against another. The contact: a pulse tc seconds long
-  // (a shorter one is harder, and reaches higher modes), roughened by grit (the surfaces' noise); with the
-  // chance bounce, a second, smaller one as the piece settles. The board: an orthotropic plate (wood is
-  // stiffer along the grain), its modes up to 7.5 kHz, each as loud as the plate moves where the piece
-  // lands and as well as it radiates (a plate radiates its modes under fc poorly), dying away at the
-  // damping of wood (q at 1 kHz; the lower modes are damped more, where the board rests on the table
-  // and on its felt, so that it knocks rather than booms). The piece (piece: how loud): a few modes of
-  // its own from pf, high and short (pq). Under it, the table's thump; over it, the click of the
-  // contact itself.
-  function wood(o) {
-    const sr = o.sr, R = rng(o.seed), n = Math.ceil(o.len * sr), e = new Float32Array(n), [L, Rt] = chans(n);
-    let e0 = n, e1 = 0;
-    const hit = (t, tc, a) => {
-      const i0 = Math.round(t * sr), m = Math.max(2, Math.round(tc * sr)), h = a * Math.PI / (2 * m);
-      for (let i = 0; i < m && i0 + i < n; i++) e[i0 + i] += h * Math.sin(Math.PI * (i + 0.5) / m) * (1 + o.grit * (2 * R() - 1));
-      e0 = Math.min(e0, i0); e1 = Math.max(e1, Math.min(n, i0 + m));
-    };
-    hit(0.001, o.tc, 1);
-    if (R() < (o.bounce || 0)) hit(0.007 + 0.01 * R(), o.tc * 0.7, 0.08 + 0.2 * R());
-    const B = 0.93, RY = 0.1, RH = 0.3, base = Math.sqrt(1 + 2 * RH / (B * B) + RY / B ** 4), px = 0.08 + 0.84 * R(), py = 0.08 + 0.84 * R(), board = o.board == null ? 1 : o.board;
-    if (board) for (let m = 1; m <= 8; m++) for (let j = 1; j <= 14; j++) {
-      const f = o.f0 * Math.sqrt(m ** 4 + 2 * RH * m * m * j * j / (B * B) + RY * j ** 4 / B ** 4) / base * (1 + (R() - 0.5) * 0.03);
-      if (f > 7500) continue;
-      const g = board * Math.sin(m * Math.PI * px) * Math.sin(j * Math.PI * py) * Math.pow(Math.min(1, f / (o.fc || 1200)), 1.5) * (0.6 + 0.8 * R()), q = o.q * (0.7 + 0.6 * R()) * Math.pow(f / 1000, o.qx == null ? 0.6 : o.qx), s = 0.85 + 0.3 * R();
-      ring(L, Rt, e, e0, e1, f, q / (Math.PI * f), g * s, g * (2 - s), sr);
-    }
-    if (o.piece) [1, 1.52, 2.18, 2.71, 3.44, 4.1].forEach((r, j) => {
-      const f = o.pf * r * (1 + (R() - 0.5) * 0.06), g = o.piece * (0.5 + R()) / (1 + j * 0.45), q = o.pq * (0.7 + 0.6 * R()), s = 0.8 + 0.4 * R();
-      if (f < sr * 0.42) ring(L, Rt, e, e0, e1, f, q / (Math.PI * f), g * s, g * (2 - s), sr);
-    });
-    peakTo([L, Rt], 1);
-    if (o.thump) {
-      const T = chans(n);
-      ring(T[0], T[1], e, e0, e1, 90 + 50 * R(), 0.008, 1, 1, sr);
-      peakTo(T, o.thump);
-      for (let i = 0; i < n; i++) { L[i] += T[0][i]; Rt[i] += T[1][i]; }
-    }
-    if (o.body) {   // the board's hollow over the table: a low, short knock that gives the piece its weight
-      const T = chans(n);
-      ring(T[0], T[1], e, e0, e1, 220 + 90 * R(), 0.014, 1, 0.92, sr);
-      ring(T[0], T[1], e, e0, e1, 420 + 110 * R(), 0.008, 0.55, 0.6, sr);
-      peakTo(T, o.body);
-      for (let i = 0; i < n; i++) { L[i] += T[0][i]; Rt[i] += T[1][i]; }
-    }
-    if (o.click) {
-      let p = 0;
-      const i0 = Math.round(0.001 * sr), m = Math.min(n - i0, Math.round(0.006 * sr));
-      for (let i = 0; i < m; i++) { const w = 2 * R() - 1, h = (w - p) * 0.5 * o.click * Math.exp(-i / (0.0005 * sr)); p = w; L[i0 + i] += h; Rt[i0 + i] += h * (0.7 + 0.6 * R()); }
-    }
-    return [L, Rt];
-  }
-  // Metal struck: n modes from f0 to fmax (the lowest four at a plate's ratios, the rest spread evenly,
-  // or unless lin bunched toward the bottom), each as loud as the tilt lets it (the higher, the softer)
-  // and with a sign of its own, ringing for q / (pi f) s; through a contact tc long. rev: backwards (a
-  // swell).
-  function metal(o) {
-    const sr = o.sr, R = rng(o.seed), n = Math.ceil(o.len * sr), e = new Float32Array(n), [L, Rt] = chans(n), fmax = Math.min(o.fmax, sr * 0.45);
-    const m = Math.max(2, Math.round(o.tc * sr)), h = Math.PI / (2 * m);
-    for (let i = 0; i < m && i + 2 < n; i++) e[i + 2] = h * Math.sin(Math.PI * (i + 0.5) / m) * (1 + 0.4 * (2 * R() - 1));
-    for (let j = 0; j < o.n; j++) {
-      const f = j < 4 ? o.f0 * [1, 1.47, 2.09, 2.68][j] * (1 + (R() - 0.5) * 0.02) : o.f0 + (fmax - o.f0) * Math.pow(R(), o.lin ? 1 : 1.8);
-      const a = (R() < 0.5 ? -1 : 1) * (0.3 + 0.7 * R()) * Math.pow(f / o.f0, -o.tilt), q = o.qlo + (o.qhi - o.qlo) * R(), p = (R() - 0.5) * 0.9;
-      ring(L, Rt, e, 2, Math.min(n, m + 2), f, q / (Math.PI * f), a * (1 - p), a * (1 + p), sr);
-    }
-    peakTo([L, Rt], 1);
-    if (o.rev) { L.reverse(); Rt.reverse(); }
-    return [L, Rt];
-  }
-  // Strings plucked (Karplus-Strong): each note [t, f, v, pan] is a burst of noise (bright: how bright
-  // the pluck), less of what the point where it is plucked (pos) cannot move, going round a loop one
-  // period long that takes a little of it and of its highs each time round, so that it dies away by
-  // 60 dB over t60 s (higher notes sooner); an allpass tunes the loop to the fraction of a sample.
-  function pluck(o) {
-    const sr = o.sr, R = rng(o.seed), n = Math.ceil(o.len * sr), [L, Rt] = chans(n);
-    for (const [t, f, v, pan] of o.notes) {
-      const i0 = Math.round(t * sr);
-      if (i0 >= n) continue;
-      const P = sr / f, N = Math.max(2, Math.floor(P - 1)), d = P - 0.5 - N, c = (1 - d) / (1 + d), t60 = (o.t60 || 3) * Math.min(1, Math.sqrt(262 / f)), rho = Math.pow(10, -3 / (t60 * f));
-      const buf = new Float32Array(N), ex = new Float32Array(N), bp = Math.max(1, Math.round(N * (o.pos || 0.13)));
-      let lp = 0, mean = 0;
-      for (let i = 0; i < N; i++) { lp += (o.bright || 0.5) * (2 * R() - 1 - lp); ex[i] = lp; }
-      for (let i = 0; i < N; i++) { buf[i] = ex[i] - (i >= bp ? ex[i - bp] : 0); mean += buf[i] / N; }
-      for (let i = 0; i < N; i++) buf[i] -= mean;
-      const gl = v * Math.cos((pan + 1) * Math.PI / 4), gr = v * Math.sin((pan + 1) * Math.PI / 4), end = Math.min(n, i0 + Math.ceil(t60 * sr));
-      let k = 0, prev = 0, ax = 0, ay = 0;
-      for (let i = i0; i < end; i++) {
-        const s = buf[k], lo = rho * 0.5 * (s + prev), y = c * lo + ax - c * ay;
-        prev = s; ax = lo; ay = y; buf[k] = y; k = k + 1 === N ? 0 : k + 1;
-        L[i] += gl * s; Rt[i] += gr * s;
-      }
-    }
-    return peakTo([L, Rt], 1);
-  }
   // A finished sound levelled to one loudness: its loudest 200 ms, as mean square after a weighting
   // roughly like the ear's (one-pole filters, at half the rate: the lows under 100 Hz count less, and
   // the presence range from 1.5 kHz 4 dB more), at -18 dB, but never with a peak above 0.89; and its
@@ -4047,7 +3972,7 @@ function sDSP() {
     for (const d of o.ch) { for (let i = 0; i < n; i++) d[i] *= g; for (let i = 0; i < f; i++) d[n - 1 - i] *= i / f; }
     return o.ch;
   }
-  return {wood, metal, pluck, level};
+  return {level};
 }
 // sJob(fn, o): a promise of what sDSP's fn gives for o, worked out in the worker (made from sDSP's own
 // source when it is first needed), or here where no worker can be made.
@@ -4075,15 +4000,82 @@ const sJob = (() => {
     });
   };
 })();
-// The random numbers of the sounds made here, seeded like sDSP's, so that a variant comes out the same.
+// The random numbers of a sound's variants, seeded, so that a variant comes out the same every time
+// (mulberry32).
 const sRand = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+// The recordings (snd/NAME.mp3), each cut beforehand to where it starts, to a length, and to one peak.
+// Wooden chess pieces: p1 to p7 one piece put down on a board, again and again (no two alike), knock two
+// pieces knocked together; click, cap and slide another set's piece put down, a capture and a piece
+// slid. An orchestra: the bass drum (bd, bd2), the timpani (on F2, C3 and G3 as tuned here), a crash
+// cymbal and a cymbal swelling, a gong, a bell tree, the glockenspiel (C7, G6), a snare, a log drum,
+// the vibraphone (F4), a zap, the harp (C5, E5, G5, and a glissando up and one down), the cellos
+// trembling (C), the tuba (F2), a trombone (F3), the horn (C4), a trumpet (G4 short, twice; D5 short;
+// G4 held). Two whooshes of a stick through the air. Where they come from: README.
+const SMP = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'knock', 'click', 'cap', 'slide', 'bd', 'bd2', 'timpL', 'timp', 'timpH', 'crash', 'swell', 'gong', 'btree', 'glockC', 'glockG', 'snare', 'log', 'vib', 'zap', 'gup', 'gdown', 'harpC', 'harpE', 'harpG', 'cello', 'tuba', 'tbn', 'horn', 'tpt1', 'tpt2', 'tptD', 'tptL', 'whoosh', 'swosh'];
+// How far a recording is off the note it stands for, as a rate (measured): the harp's E and G, the
+// glockenspiel and the trumpet a little sharp or flat, the timpani and the vibraphone tuned to a note.
+const TUNE = {harpE: 1.0065, harpG: 1.0025, glockC: 0.991, glockG: 0.993, tpt1: 0.995, tpt2: 0.995, tptL: 0.995, tptD: 0.987, horn: 1.006, timpL: 0.965, timp: 0.921, vib: 1.024};
+const sSmp = {};
+let sSmpLoad = null;
+// Loads and decodes them all, once, at the sounds' rate. One that cannot be loaded (or a page opened
+// from a file, where nothing can be) is left out, and the sounds are made without it.
+function sLoadSamples() {
+  if (sSmpLoad) return sSmpLoad;
+  let x = null;
+  try { x = new OfflineAudioContext(1, 1, SR); } catch (e) {}
+  return sSmpLoad = !x || !window.fetch ? Promise.resolve() : Promise.all(SMP.map(async n => {
+    try {
+      const r = await fetch('snd/' + n + '.mp3');
+      if (!r.ok) return;
+      const data = await r.arrayBuffer();
+      const b = await new Promise((ok, no) => { const p = x.decodeAudioData(data, ok, no); if (p && p.catch) p.catch(no); });
+      sSmp[n] = sTrim(b);
+    } catch (e) {}
+  }));
+}
+// A recording as decoded, from where it starts: the silence a decoder puts before it is cut, and so is
+// any noise before its attack (when all that comes before it is under -40 dB). _at: when its attack
+// comes (s; where it first reaches a tenth of its peak); _pk: the middle of its loudest 50 ms (where a
+// swell peaks).
+function sTrim(b) {
+  const sr = b.sampleRate, n = b.length, ch = [];
+  for (let c = 0; c < b.numberOfChannels; c++) ch.push(b.getChannelData(c));
+  let pk = 0;
+  for (const d of ch) for (let i = 0; i < n; i++) { const a = Math.abs(d[i]); if (a > pk) pk = a; }
+  const first = th => { let j = n; for (const d of ch) for (let i = 0; i < j; i++) if (Math.abs(d[i]) > th) { j = i; break; } return j; };
+  const ia = first(pk * 0.1), pre = Math.max(0, ia - Math.round(0.002 * sr));
+  let i0 = Math.min(first(pk * 0.0018), pre), before = 0;   // -55 dB
+  for (const d of ch) for (let i = i0; i < pre; i++) before = Math.max(before, Math.abs(d[i]));
+  i0 = before < pk * 0.01 ? pre : Math.max(0, i0 - Math.round(0.0005 * sr));
+  const m = Math.max(1, n - i0), out = new AudioBuffer({numberOfChannels: ch.length, length: m, sampleRate: sr});
+  ch.forEach((d, c) => out.copyToChannel(d.subarray(i0, i0 + m), c));
+  const W = Math.min(m, Math.round(0.05 * sr)), hop = Math.round(0.005 * sr), cum = new Float64Array(m + 1);
+  for (let i = 0; i < m; i++) { let s = 0; for (const d of ch) s += d[i0 + i] * d[i0 + i]; cum[i + 1] = cum[i] + s; }
+  let best = -1, at = 0;
+  for (let j = 0; j + W <= m; j += hop) { const s = cum[j + W] - cum[j]; if (s > best) { best = s; at = j; } }
+  out._at = Math.max(0, ia - i0) / sr; out._pk = (at + W / 2) / sr;
+  return out;
+}
+// The first len seconds of the recording b, backwards (a cymbal swelling into its own strike), faded in
+// over its first 60 ms; made once.
+function sRev(b, len) {
+  const key = 'rev' + len;
+  if (b[key]) return b[key];
+  const sr = b.sampleRate, n = Math.max(1, Math.min(b.length, Math.round(len * sr))), f = Math.round(0.06 * sr), out = new AudioBuffer({numberOfChannels: b.numberOfChannels, length: n, sampleRate: sr});
+  for (let c = 0; c < b.numberOfChannels; c++) {
+    const d = b.getChannelData(c).slice(0, n).reverse();
+    for (let i = 0; i < f && i < n; i++) d[i] *= i / f;
+    out.copyToChannel(d, c);
+  }
+  return b[key] = out;
+}
 // What a sound is put together with, in the OfflineAudioContext x, for its variant i. S.room: [a room of
 // ROOMS made with the sound, how much of it]. (No compressor: a fresh one blunts the first 50 ms of
 // whatever goes through it, which is where a hit is. A sound with glue is made denser after it is
 // rendered, by sDSP's level.)
 function sKit(x, S, i) {
   const R = sRand(S.seed * 7919 + i * 104729 + 1), end = x.destination;
-  let verb = null, jobs = 0;
+  let verb = null;
   if (S.room) {
     verb = x.createConvolver(); verb.normalize = false; verb.buffer = sRoom(x, S.room[0]);
     const g = x.createGain(); g.gain.value = S.room[1];
@@ -4131,15 +4123,33 @@ function sKit(x, S, i) {
     // to the end; if the sound has a room of its own, wet of it into the room, and if it has echoes, e of
     // it into them
     out(n, wet, e) { n.connect(end); if (verb && wet) n.connect(k.gain(wet)).connect(verb); if (ein && e) n.connect(k.gain(e)).connect(ein); return n; },
-    // a layer worked out sample by sample ([left, right], from a job), from t, v loud
-    add(ch, t, v = 1, wet = 0) {
-      const b = x.createBuffer(2, ch[0].length, x.sampleRate), s = x.createBufferSource();
-      b.copyToChannel(ch[0], 0); b.copyToChannel(ch[1], 1);
-      s.buffer = b; s.start(t);
-      return k.out(k.line(s, k.gain(v)), wet);
-    },
-    // a job for the worker (sDSP's fn), at this context's rate, with a seed of its own
-    job: (fn, o) => sJob(fn, Object.assign({sr: x.sampleRate, seed: S.seed * 7919 + i * 104729 + ++jobs * 15485863}, o))
+    // The recording name, its attack at t (with start, its beginning at t). o: v (how loud), st
+    // (semitones up from the note it stands for) and rate, pan, hp and lp (filters; lp may be an
+    // envelope, as env takes it, from t), drive, dur (cut dur seconds after t, faded over fade), rev (its
+    // first rev seconds, backwards, from t), wet and echo (as out takes them). Nothing if the recording
+    // could not be loaded.
+    smp(name, t, o = {}) {
+      const b0 = sSmp[name];
+      if (!b0) return null;
+      const b = o.rev ? sRev(b0, o.rev) : b0, s = x.createBufferSource(), v = o.v == null ? 1 : o.v, g = k.gain(v), nodes = [s];
+      const rate = (TUNE[name] || 1) * (o.rate || 1) * Math.pow(2, (o.st || 0) / 12);
+      let at = o.start || o.rev ? t : t - b0._at / rate, off = 0;
+      if (at < 0) { off = -at * rate; at = 0; }
+      s.buffer = b; s.playbackRate.value = rate;
+      if (o.hp) nodes.push(k.filt('highpass', o.hp, 0.7));
+      if (o.lp) {
+        const env = Array.isArray(o.lp), f = k.filt('lowpass', env ? o.lp[0][1] : o.lp, 0.7);
+        if (env) k.env(f.frequency, Math.max(0, t), o.lp);
+        nodes.push(f);
+      }
+      if (o.drive) nodes.push(k.drive(o.drive));
+      nodes.push(g);
+      if (o.pan) nodes.push(k.pan(o.pan));
+      k.out(k.line(...nodes), o.wet, o.echo);
+      s.start(at, off);
+      if (o.dur) { const f = o.fade || 0.03, e = Math.max(at, t + o.dur); g.gain.setValueAtTime(v, Math.max(at, e - f)); g.gain.linearRampToValueAtTime(0, e); s.stop(e + 0.01); }
+      return s;
+    }
   };
   return k;
 }
@@ -4151,108 +4161,10 @@ async function sRender(S, sr, i = 0) {
   b.copyToChannel(ch[0], 0); b.copyToChannel(ch[1], 1);
   return b;
 }
-// The instruments played in the OfflineAudioContext. t: when (s); v: how loud or how hard; pan: -1
-// (left) to 1 (right); wet: how much of it goes to the sound's own room, if it has one.
-const sHz = n => 440 * Math.pow(2, (n - 69) / 12);   // a note (MIDI) in Hz
-// An FM voice, the way struck bells and electric pianos are often made: a sine at the note (the carrier)
-// whose frequency a second sine (the modulator, at ratio times the note) swings back and forth. At the
-// strike the swing is wide (i0 times the modulator's frequency), so that the tone is bright and rich in
-// partials (at a ratio of 3.5 they lie between the harmonics, as a bell's do); it narrows to i1 with the
-// time constant itau, so that the tone goes purer as it rings, as a real one does. beat: a twin a little
-// higher, beating slowly against it; att: the attack (s); len: how long it rings (to about -40 dB); echo:
-// how much of it goes into the sound's echoes. The swing is kept narrow enough that no partial passes
-// 18 kHz.
-function sFM(k, t, f, v = 0.5, len = 1.5, pan = 0, o = {}) {
-  const r = o.ratio || 3.5, att = o.att || 0.0015, it = o.itau || len * 0.12, end = t + len * 1.5 + 0.05;
-  const top = Math.max(0, 18000 / (f * r) - 1 - 1 / r), i0 = Math.min(o.i0 == null ? 3 : o.i0, top), i1 = Math.min(o.i1 || 0, i0);
-  const p = k.out(k.pan(pan), o.wet == null ? 0.4 : o.wet, o.echo);
-  for (const [d, a] of o.beat ? [[0, 1], [o.beat, 0.5]] : [[0, 1]]) {
-    const hz = f * (1 + d), c = k.osc('sine', hz, t, end);
-    if (i0 > 0) {
-      const m = k.osc('sine', hz * r, t, end), mg = k.gain(0);
-      k.env(mg.gain, t, [[0, i0 * hz * r], [att, i1 * hz * r, it]]);
-      k.line(m, mg, c.frequency);
-    }
-    k.line(c, k.amp(t, [[0, 0], [att, v * a], [att, 0, len / 4.6]]), p);
-  }
-}
-// A marimba's note (FM: the bar's partials at 1 and 4 times the note, the upper one gone in a moment) with
-// the knock of its mallet on the wooden bar.
-async function sMarimba(k, t, n, v, len, pan) {
-  sFM(k, t, sHz(n), v, len, pan, {ratio: 4, i0: 1.4, itau: 0.025, wet: 0.3});
-  k.add(await k.job('wood', {len: 0.15, f0: 300, q: 25, pf: 2000, pq: 40, grit: 0.2, click: 0.05, tc: 0.0005, board: 1, piece: 0.2, thump: 0}), t, v * 0.35, 0.2);
-}
-// Glitter: n little glassy pings over len seconds on the notes ns (MIDI; some an octave up), all over from
-// left to right, and into the echoes.
-function sGlitter(k, t, len, n, v = 0.08, ns = [96, 98, 100, 103, 105], wet = 0.6) {
-  for (let j = 0; j < n; j++) {
-    const at = t + len * Math.pow(k.rnd(), 1.4), f = sHz(ns[Math.floor(k.rnd() * ns.length)] + (k.rnd() < 0.3 ? 12 : 0));
-    sFM(k, at, f, v * (0.4 + 0.6 * k.rnd()), 0.35 + 0.5 * k.rnd(), k.rnd() * 1.8 - 0.9, {ratio: 3.5, i0: 1.2, itau: 0.04, wet, echo: 0.35});
-  }
-}
-// A supersaw: for each note seven saws spread over det cents, each from a phase of its own and placed
-// across the stereo field (wide), the lows under hp taken out, through a lowpass that opens at cut0 and
-// closes toward cut1 with the time constant ctau (bright at the hit, warmer as it holds). Its loudness
-// rises over att, falls toward sus with the time constant dtau, and dies away from 65% of len. bend: the
-// cents the notes slide by over len (down, for a chord that sinks).
-function sSaw(k, t, fs, len, v = 0.4, o = {}) {
-  const det = o.det || 20, att = o.att || 0.005, end = t + len + 0.05, c0 = o.cut0 || 9000, lp = k.filt('lowpass', c0, o.q || 0.8);
-  k.env(lp.frequency, t, [[0, c0], [att, o.cut1 || 1800, o.ctau || 0.3]]);
-  const g = k.out(k.amp(t, [[0, 0], [att, v], [att, v * (o.sus == null ? 0.5 : o.sus), o.dtau || 0.2], [len * 0.65, 0, len * 0.09]]), o.wet == null ? 0.45 : o.wet, o.echo);
-  k.line(lp, k.filt('highpass', o.hp || 120, 0.7), g);
-  for (const hz of fs) for (const s of [-1, -0.64, -0.3, 0, 0.3, 0.64, 1]) {
-    const f = hz * Math.pow(2, s * det / 1200), x = k.osc('sawtooth', f, Math.max(0, t - 0.03 * k.rnd()), end);
-    if (o.bend) k.env(x.frequency, t, [[0, f], [len, f * Math.pow(2, o.bend / 1200), 'x']]);
-    k.line(x, k.gain((s ? 0.75 : 1) / Math.sqrt(7 * fs.length)), k.pan(s * (o.wide == null ? 0.8 : o.wide)), lp);
-  }
-}
-// Brass: for each note three saws a few cents apart, scooping up into the note, through a lowpass that
-// opens as the note swells (the louder, the brighter: the way brass speaks) and settles, and that closes
-// as the note is let go, len seconds after t.
-function sBrass(k, t, fs, len, v = 0.4, o = {}) {
-  const cut = o.cut || 5000, end = t + len + 0.3, lp = k.filt('lowpass', 500, 1.1), pan = o.pan || 0;
-  k.env(lp.frequency, t, [[0, 500], [0.05, cut, 'x'], [0.05, cut * 0.45, 0.15], [len, 500, 0.05]]);
-  const g = k.out(k.amp(t, [[0, 0], [0.035, v], [0.035, v * 0.75, 0.12], [len, 0, 0.05]]), o.wet == null ? 0.35 : o.wet);
-  k.line(lp, k.filt('highpass', 110, 0.7), g);
-  for (const hz of fs) for (const s of [-1, 0, 1]) {
-    const f = hz * Math.pow(2, s * 7 / 1200), x = k.osc('sawtooth', f, Math.max(0, t - 0.01 * k.rnd()), end);
-    k.env(x.frequency, t, [[0, f * 0.96], [0.045, f, 'x']]);
-    k.line(x, k.gain(0.6 / Math.sqrt(3 * fs.length)), k.pan(Math.max(-1, Math.min(1, s * 0.45 + pan))), lp);
-  }
-}
-// A clap: three bursts of noise through a band, a hundredth of a second apart (hands never meet all at
-// once), then its tail.
-function sClap(k, t, v = 1, f = 1300, wet = 0.4) {
-  const b = k.filt('bandpass', f, 1.1);
-  k.out(k.line(b, k.filt('highpass', 600, 0.7), k.gain(v)), wet);
-  [0, 0.011, 0.022].forEach((d, j) => k.line(k.noise(t + d, t + d + 0.03), k.amp(t + d, [[0, 0], [0.0006, j === 2 ? 1 : 0.7], [0.0006, 0, 0.0035]]), b));
-  k.line(k.noise(t + 0.022, t + 0.5), k.amp(t + 0.022, [[0, 0], [0.001, 0.5], [0.001, 0, 0.075]]), b);
-}
-// A snare: its rattle (bright noise), the crack of its head, and the drum's tone falling a little.
-function sSnare(k, t, v = 1, wet = 0.4) {
-  k.out(k.line(k.noise(t, t + 0.4), k.filt('highpass', 1800, 0.7), k.amp(t, [[0, 0], [0.001, v * 0.7], [0.001, 0, 0.07]])), wet);
-  k.out(k.line(k.noise(t, t + 0.1), k.filt('bandpass', 900, 0.9), k.amp(t, [[0, 0], [0.0008, v], [0.0008, 0, 0.012]])), wet);
-  const o = k.osc('triangle', 230, t, t + 0.25);
-  k.env(o.frequency, t, [[0, 230], [0.04, 180, 'x']]);
-  k.out(k.line(o, k.amp(t, [[0, 0], [0.001, v * 0.6], [0.001, 0, 0.04]])), wet);
-}
-// Air: a breath of bright noise swelling over rise seconds and gone after len, wide.
-function sAir(k, t, rise, len, v = 0.1) {
-  for (const p of [-0.6, 0.6]) k.out(k.line(k.noise(t, t + len + 0.05), k.filt('highpass', 5000, 0.6), k.filt('lowpass', 13000, 0.5), k.amp(t, [[0, 0.0001], [rise, v, 'x'], [len, 0.0001, 'x']]), k.pan(p)), 0.4);
-}
-// A timpani struck with a felt mallet: the drum's modes (a membrane over a kettle: 1, 1.5, 1.98, 2.44,
-// 2.94 times the note), the pitch settling a little as it sounds, and the thud of the strike.
-function sTimp(k, t, f, v = 0.6, len = 2, pan = 0, wet = 0.4) {
-  const p = k.out(k.pan(pan), wet);
-  for (const [r, a, d] of [[1, 1, 1], [1.5, 0.5, 0.65], [1.98, 0.32, 0.5], [2.44, 0.2, 0.38], [2.94, 0.12, 0.3], [3.42, 0.06, 0.22]]) {
-    const hz = f * r, o = k.osc('sine', hz * 1.02, t, t + len * d * 1.6 + 0.05);
-    k.env(o.frequency, t, [[0, hz * 1.02], [0.3, hz, 'x']]);
-    k.line(o, k.amp(t, [[0, 0], [0.003, v * a], [0.003, 0, len * d / 4.6]]), p);
-  }
-  k.line(k.noise(t, t + 0.3), k.filt('lowpass', 500, 0.7), k.amp(t, [[0, 0], [0.002, v * 0.9], [0.002, 0, 0.03]]), p);
-}
-// A deep boom (an 808): a sine falling fast from f0, then slowly to f1, gone after len seconds; driven
-// so that small speakers play it too.
+// What is easier made than recorded, in the OfflineAudioContext. t: when (s); v: how loud; wet: how much
+// of it goes to the sound's own room, if it has one.
+// A deep boom (an 808) under a hit, for headphones: a sine falling fast from f0, then slowly to f1, gone
+// after len seconds; driven so that small speakers play some of it too.
 function sBoom(k, t, f0, f1, len, v = 1, drive = 3, wet = 0) {
   const o = k.osc('sine', f0, t, t + len + 0.05), m = Math.min(0.4, len * 0.5);
   k.env(o.frequency, t, [[0, f0], [Math.min(0.05, m / 2), f1 + (f0 - f1) * 0.35, 'x'], [m, f1, 'x'], [len, f1 * 0.92, 'x']]);
@@ -4263,233 +4175,198 @@ function sCrack(k, t, v = 1, f = 2400, tau = 0.015, wet = 0.3) {
   k.out(k.line(k.noise(t, t + tau * 9), k.filt('highpass', f, 0.7), k.amp(t, [[0, 0], [0.0006, v], [0.0006, 0, tau]])), wet);
   k.out(k.line(k.noise(t, t + tau * 14), k.filt('bandpass', f / 3, 0.8), k.amp(t, [[0, 0], [0.001, v * 0.8], [0.001, 0, tau * 1.6]])), wet);
 }
-// A whoosh: noise through bands sweeping from f0 to f1, at its loudest at the fraction at of its length,
-// passing from pan p0 to p1; a different noise on each side, so that it is wide; air above it, a
-// narrower band singing in it, and a low swell under it.
-function sSweep(k, t, len, f0, f1, v = 1, p0 = -0.6, p1 = 0.6, at = 0.6, wet = 0.25) {
-  const cl = p => Math.max(-1, Math.min(1, p));
-  for (const [m, q, a, d] of [[1, 1.3, 1, -0.35], [1.07, 1.3, 1, 0.35], [2.8, 0.9, 0.45, -0.35], [2.95, 0.9, 0.45, 0.35], [1.6, 7, 0.9, 0]]) {
-    const b = k.filt('bandpass', f0 * m, q), s = k.pan(cl(p0 + d));
-    k.env(b.frequency, t, [[0, f0 * m], [len, Math.min(16000, f1 * m), 'x']]);
-    k.env(s.pan, t, [[0, cl(p0 + d)], [len, cl(p1 + d)]]);
-    k.out(k.line(k.noise(t, t + len + 0.02), b, k.amp(t, [[0, 0.0001], [len * at, v * a, 'x'], [len, 0.0001, 'x']]), s), wet);
-  }
-  const lo = k.osc('sine', 50, t, t + len + 0.05);
-  k.env(lo.frequency, t, [[0, 50], [len, 90, 'x']]);
-  k.out(k.line(lo, k.amp(t, [[0, 0.0001], [len * at, v * 0.1, 'x'], [len, 0.0001, 'x']])), 0);
-}
-// A cymbal for sDSP's metal: many modes from 330 Hz to 14 kHz, evenly spread, bright and long.
-const sCym = len => ({len, n: 120, f0: 330, fmax: 14000, tilt: 0.25, qlo: 220, qhi: 1300, tc: 0.00012, lin: true});
-// A riser that peaks, and stops dead, peak seconds after t: noise sweeping up through a band, a cluster
-// of tones gliding up an octave and a half as their filter opens, both through a gate that flutters
-// faster and faster; a cymbal swelling (one struck, played backwards) and a sub swelling under it.
-async function sRise(k, t, peak, v = 1) {
-  const T = t + peak, up = a => k.amp(t, [[0, 0.0001], [peak, a * v, 'x'], [peak + 0.012, 0.0001, 'x']]);
-  const gate = k.out(k.gain(0.75), 0.3), lfo = k.osc('square', 7, t, T + 0.05);
-  k.env(lfo.frequency, t, [[0, 7], [peak, 26, 'x']]);
-  k.line(lfo, k.filt('lowpass', 80, 0.5), k.gain(0.25), gate.gain);
-  const b = k.filt('bandpass', 280, 1.6);
-  k.env(b.frequency, t, [[0, 280], [peak, 7500, 'x']]);
-  k.line(k.noise(t, T + 0.05), b, up(1), gate);
-  const lp = k.filt('lowpass', 400, 2.5);
-  k.env(lp.frequency, t, [[0, 400], [peak, 9000, 'x']]);
-  k.line(lp, k.drive(1.4), up(0.5), gate);
-  for (const [hz, p] of [[110, -0.6], [110.6, 0.6], [165, -0.25], [165.8, 0.25], [220, 0], [330, -0.4], [331.2, 0.4]]) {
-    const o = k.osc('triangle', hz, t, T + 0.05);
-    k.env(o.frequency, t, [[0, hz], [peak, hz * 2.83, 'x']]);
-    k.line(o, k.gain(0.28), k.pan(p), lp);
-  }
-  const sub = k.osc('sine', 55, t, T + 0.05);
-  k.env(sub.frequency, t, [[0, 55], [peak, 82, 'x']]);
-  k.out(k.line(sub, up(0.25)), 0);
-  k.add(await k.job('metal', Object.assign(sCym(peak), {rev: true})), t, 0.55 * v, 0.3);
-}
-// A braam: low saws (the note and one a hair sharp, an octave down, a fifth and an octave up) driven
-// through a filter that bursts open and slowly closes; the last stop seconds slow down like a tape
-// stopping.
-function sBraam(k, t, f, len, v = 1, stop = 0.5, wet = 0.4) {
-  const lp = k.filt('lowpass', 150, 2.5);
-  k.env(lp.frequency, t, [[0, 150], [0.07, 2600, 'x'], [len, 800, 'x']]);
-  k.out(k.line(lp, k.drive(2.2), k.amp(t, [[0, 0], [0.025, v], [len - stop, v * 0.75], [len, 0]])), wet);
-  for (const [r, a, p] of [[1, 1, -0.35], [1.004, 1, 0.35], [0.5, 0.9, 0], [1.5, 0.5, -0.6], [2, 0.45, 0.6]]) {
-    const o = k.osc('sawtooth', f * r, t, t + len + 0.02);
-    k.env(o.frequency, t, [[0, f * r], [len - stop, f * r], [len, f * r * 0.3, 'x']]);
-    k.line(o, k.gain(a * 0.25), k.pan(p), lp);
-  }
-}
-// Thunder: unless soft, a lightning crack with electric crackle; then rumbles rolling on over len
-// seconds.
-function sThunder(k, t, len, v = 1, wet = 0.45, soft = false) {
-  if (!soft) {
-    sCrack(k, t, 1.4 * v, 1500, 0.045, wet);
-    sCrack(k, t + 0.035, 1 * v, 2600, 0.025, wet);
-    k.out(k.line(k.noise(t, t + 0.8), k.filt('bandpass', 900, 0.9), k.amp(t, [[0, 0], [0.004, 1.2 * v], [0.004, 0, 0.08]]), k.drive(2)), wet);   // its body
-    for (let i = 0; i < 26; i++) {
-      const at = t + k.rnd() * 0.35;
-      k.out(k.line(k.noise(at, at + 0.05), k.filt('highpass', 4000 + k.rnd() * 3500, 0.8), k.amp(at, [[0, 0], [0.0005, v * (0.5 + k.rnd() * 0.5)], [0.0005, 0, 0.002 + k.rnd() * 0.004]]), k.pan(k.rnd() * 1.6 - 0.8)), wet * 0.6);
-    }
+// Thunder: a lightning crack with electric crackle, then rumbles rolling on over len seconds.
+function sThunder(k, t, len, v = 1, wet = 0.45) {
+  sCrack(k, t, 1.4 * v, 1500, 0.045, wet);
+  sCrack(k, t + 0.035, 1 * v, 2600, 0.025, wet);
+  k.out(k.line(k.noise(t, t + 0.8), k.filt('bandpass', 900, 0.9), k.amp(t, [[0, 0], [0.004, 1.2 * v], [0.004, 0, 0.08]]), k.drive(2)), wet);   // its body
+  for (let i = 0; i < 26; i++) {
+    const at = t + k.rnd() * 0.35;
+    k.out(k.line(k.noise(at, at + 0.05), k.filt('highpass', 4000 + k.rnd() * 3500, 0.8), k.amp(at, [[0, 0], [0.0005, v * (0.5 + k.rnd() * 0.5)], [0.0005, 0, 0.002 + k.rnd() * 0.004]]), k.pan(k.rnd() * 1.6 - 0.8)), wet * 0.6);
   }
   for (let i = 0; i < 8; i++) {
     const at = t + 0.015 + len * 0.5 * Math.pow(k.rnd(), 1.6), pk = 0.03 + k.rnd() * 0.1;
     k.out(k.line(k.noise(at, t + len + 0.3), k.filt('lowpass', 120 + k.rnd() * 320, 0.7), k.amp(at, [[0, 0], [pk, v * (0.3 + k.rnd() * 0.3)], [pk, 0, 0.12 + k.rnd() * 0.25]]), k.pan(k.rnd() * 1.4 - 0.7)), wet);
   }
 }
-// A harp's glissando for sDSP's pluck: the notes ns (MIDI) over oct octaves and the top note, from t over
-// len seconds, from left to right, v loud.
-const sGliss = (ns, oct, t, len, v) => {
-  const all = [];
-  for (let o = 0; o < oct; o++) for (const n of ns) all.push(n + 12 * o);
-  all.push(ns[0] + 12 * oct);
-  return all.map((n, j) => [t + len * j / (all.length - 1), sHz(n), v * (0.75 + 0.25 * j / all.length), -0.6 + 1.2 * j / (all.length - 1)]);
+// Air: bright noise through a band sweeping from f0 to f1 and back, loudest peak seconds after t, gone
+// after len; over a whoosh recorded (a stick through the air, dark), the hiss of a fast one.
+function sAir(k, t, len, peak, f0, f1, v) {
+  const b = k.filt('bandpass', f0, 0.9);
+  k.env(b.frequency, t, [[0, f0], [peak, f1, 'x'], [len, f0, 'x']]);
+  k.out(k.line(k.noise(t, t + len + 0.02), k.filt('highpass', 1500, 0.7), b, k.amp(t, [[0, 0.0001], [peak, v, 'x'], [len, 0.0001, 'x']])));
+}
+// A piece put down: a recording of the piece (the body of the sound) with another set's crisp put-down
+// over it, highpassed (its snap), a moment later.
+const sPut = (k, p, t = 0, v = 1) => { k.smp(p, t, {v, wet: 1}); k.smp('click', t + 0.002, {v: 0.4 * v, hp: 1200, wet: 1}); };
+// The harp running up the C major chord from t, a note every dt seconds, from left to right; with top,
+// on to the C an octave up.
+const sArp = (k, t, dt, v, top, echo = 0.12) => {
+  ['harpC', 'harpE', 'harpG'].forEach((n, j) => k.smp(n, t + j * dt, {v, pan: (j - 1) * 0.4, echo}));
+  if (top) k.smp('harpC', t + 3 * dt, {v: v * 0.9, st: 12, pan: 0.45, echo: echo * 2.5});
 };
-// The board and the pieces (sDSP's wood): the board's lowest mode (Hz) and its damping, where the pieces'
-// own modes start and theirs, the grit of a contact and its click; the rest is how hard and where.
-const WOOD = {len: 0.5, f0: 172, q: 38, pf: 2400, pq: 60, grit: 0.25, click: 0.12};
-const sPut = (k, o) => k.job('wood', Object.assign({}, WOOD, o));
 // Every sound: len (s, of its buffer), vol (how loud it plays), vars (how many variants), vary (how far
 // its pitch may move from one time to the next), peak (when the riser peaks), room (its own, [one of
 // ROOMS, how much]), hall (how much of it is sent into the shared hall), glue (how hard it is clipped),
-// and the making (k: sKit's, i: which variant).
+// and the making (k: sKit's, i: which variant). The notes are of C major, but for a blunder (F minor)
+// and a miss (C minor).
 const SOUNDS = {
-  // the pieces: wood, several of each
-  move: {len: 0.6, vol: 1.43, vars: 6, vary: 0.02, room: ['box', 0.16], hall: 0.02, make: async k => k.add(await sPut(k, {tc: 0.00013, piece: 0.45, thump: 0.12, body: 0.28, bounce: 0.45}), 0.002, 1, 1)},
-  capture: {len: 0.65, vol: 1.15, vars: 5, vary: 0.02, room: ['box', 0.18], hall: 0.025, make: async k => {
-    // the capturing piece knocks the other, wood on wood, hard and bright; then it is put down, hard
-    k.add(await sPut(k, {len: 0.35, tc: 0.00008, board: 0.3, piece: 1.2, pf: 2300, pq: 80, grit: 0.4, thump: 0.05, click: 0.2}), 0.002, 0.75, 1);
-    k.add(await sPut(k, {tc: 0.0001, piece: 0.5, thump: 0.18, body: 0.32, bounce: 0.3}), 0.011 + 0.005 * k.rnd(), 1, 1);
+  // the pieces: a recording of a real one each time, a different one for each variant
+  move: {len: 0.45, vol: 0.92, vars: 6, vary: 0.03, room: ['box', 0.1], hall: 0.02, make: (k, i) => sPut(k, 'p' + (i + 1))},
+  capture: {len: 0.5, vol: 0.79, vars: 5, vary: 0.03, room: ['box', 0.12], hall: 0.025, make: (k, i) => {
+    // the capturing piece knocks the other off, wood on wood, and is put down hard
+    k.smp('knock', 0, {v: 0.6, wet: 1});
+    k.smp('cap', 0.003, {v: 0.75, wet: 1});
+    k.smp('p' + ((i + 3) % 7 + 1), 0.018 + 0.008 * k.rnd(), {v: 0.9, wet: 1});
   }},
-  check: {len: 1.2, vol: 1.17, vars: 3, vary: 0.015, room: ['box', 0.16], hall: 0.06, make: async k => {
-    k.add(await sPut(k, {tc: 0.00012, piece: 0.45, thump: 0.15, body: 0.28}), 0.002, 1, 1);
+  check: {len: 1.5, vol: 1.25, vars: 3, vary: 0.015, room: ['box', 0.1], hall: 0.06, make: (k, i) => {
+    sPut(k, 'p' + (i * 2 + 1));
     // and a small bell: the king is in check
-    sFM(k, 0.014, sHz(93), 0.2, 1.1, 0.15, {ratio: 3.5, i0: 1.6, itau: 0.07, beat: 0.0015, wet: 0.5});
-    sFM(k, 0.018, sHz(100), 0.06, 0.7, -0.2, {ratio: 3.5, i0: 0.8, itau: 0.05, wet: 0.5});
+    k.smp('glockG', 0.012, {v: 0.2, pan: 0.15});
+    k.smp('glockC', 0.016, {v: 0.06, pan: -0.2});
   }},
-  castle: {len: 0.8, vol: 1.31, vars: 3, vary: 0.02, room: ['box', 0.16], hall: 0.02, make: async k => {
-    k.add(await sPut(k, {tc: 0.00014, piece: 0.4, pf: 2200, thump: 0.14, body: 0.28}), 0.002, 1, 1);   // the king
-    k.add(await sPut(k, {tc: 0.00012, piece: 0.4, pf: 2700, thump: 0.12, body: 0.24}), 0.125 + 0.03 * k.rnd(), 0.85, 1);   // then the rook
+  castle: {len: 0.6, vol: 0.8, vars: 3, vary: 0.02, room: ['box', 0.1], hall: 0.02, make: (k, i) => {
+    sPut(k, 'p' + (i + 2));   // the king
+    k.smp('slide', 0.03, {v: 0.22, hp: 300, start: true, dur: 0.14, fade: 0.05});   // the rook drawn over
+    sPut(k, 'p' + (i + 4), 0.16 + 0.02 * k.rnd(), 0.85);   // and put down
   }},
-  promote: {len: 2.2, vol: 1.12, room: ['box', 0.16], hall: 0.12, echo: [0.12, 0.3], make: async k => {
-    k.add(await sPut(k, {tc: 0.00012, piece: 0.45, thump: 0.15, body: 0.28}), 0.002, 1, 1);
-    // glass bells running up a C major chord, the top one into the echoes; glitter
-    [84, 88, 91, 96].forEach((n, j) => sFM(k, 0.035 + j * 0.055, sHz(n), 0.26, 1.4, (j - 1.5) * 0.3, {ratio: 3.5, i0: 1.8, itau: 0.09, beat: 0.0015, wet: 0.5, echo: j === 3 ? 0.5 : 0.15}));
-    sGlitter(k, 0.2, 0.6, 8, 0.05);
+  promote: {len: 2.3, vol: 1.12, room: ['box', 0.1], hall: 0.12, echo: [0.12, 0.28], make: k => {
+    sPut(k, 'p5');
+    // the harp running up the chord into a bell, a glissando under it
+    k.smp('gup', 0.03, {v: 0.25, start: true});
+    sArp(k, 0.04, 0.05, 0.45, true);
+    k.smp('glockC', 0.19, {v: 0.3, pan: 0.2, echo: 0.4});
   }},
-  mate: {len: 3.4, vol: 1.98, room: ['box', 0.14], hall: 0.12, glue: 1.2, make: async k => {
-    k.add(await sPut(k, {len: 0.6, tc: 0.0001, f0: 160, piece: 0.6, pf: 2200, thump: 0.3, body: 0.36, click: 0.15}), 0.002, 1, 1);
-    sBoom(k, 0.003, 120, 42, 1.4, 0.18, 3);
-    // bells on a D major chord, and one high over them
-    [62, 69, 74].forEach((n, j) => sFM(k, 0.01 + j * 0.015, sHz(n), 0.42 - j * 0.08, 3.1, (j - 1) * 0.4, {ratio: 3.5, i0: 2.6, i1: 0.2, itau: 0.25, beat: 0.003, wet: 0.5}));
-    sFM(k, 0.02, sHz(86), 0.1, 1.8, 0.3, {ratio: 3.5, i0: 1.2, itau: 0.1, wet: 0.5});
+  mate: {len: 3, vol: 1.98, room: ['box', 0.1], hall: 0.12, glue: 1.2, make: k => {
+    // the piece put down hard; the timpani, a gong, the harp's chord, bells
+    k.smp('p7', 0, {wet: 1}); k.smp('knock', 0.001, {v: 0.5, wet: 1});
+    k.smp('timp', 0.004, {v: 0.7});
+    k.smp('gong', 0.004, {v: 0.3, lp: 2500});
+    ['harpC', 'harpE', 'harpG'].forEach((n, j) => k.smp(n, 0.01 + j * 0.012, {v: 0.4, pan: (j - 1) * 0.4}));
+    k.smp('glockC', 0.01, {v: 0.4, pan: 0.2});
+    k.smp('glockG', 0.03, {v: 0.25, pan: -0.25});
   }},
   // the cut: the camera whipping in, the riser while the piece flies, the landing, the sting after it,
   // the lightning on a mated king, the camera whipping back out
-  whip: {len: 0.6, vol: 1.47, hall: 0.08, make: k => sSweep(k, 0.003, 0.32, 450, 3600, 1, -0.7, 0.7, 0.62)},
-  riser: {len: 1, vol: 1.18, peak: 0.86, hall: 0.1, make: k => sRise(k, 0.004, 0.856)},
-  impact: {len: 2.4, vol: 1.48, hall: 0.12, glue: 1.5, make: async k => {
-    // the boom under it, for headphones, and its kick; the rest is what small speakers play
-    sBoom(k, 0.003, 150, 44, 1.9, 0.13, 6);
-    sBoom(k, 0.003, 190, 55, 0.35, 0.12, 3);
-    sCrack(k, 0.002, 1.6, 2000, 0.02);
-    sCrack(k, 0.002, 0.8, 5000, 0.006);   // its snap
-    sClap(k, 0.004, 0.8, 1400, 0.3);   // its clap
-    k.out(k.line(k.noise(0.002, 1.2), k.filt('bandpass', 1100, 0.5), k.amp(0.002, [[0, 0], [0.003, 1.8], [0.003, 0, 0.12]]), k.drive(1.8)));   // the body of the hit
-    k.out(k.line(k.noise(0.002, 0.6), k.filt('bandpass', 700, 1.4), k.amp(0.002, [[0, 0], [0.002, 2.5], [0.002, 0, 0.07]])));   // its smack
-    const p = k.osc('triangle', 300, 0.002, 0.5);   // its punch
-    k.env(p.frequency, 0.002, [[0, 300], [0.12, 110, 'x']]);
-    k.out(k.line(p, k.amp(0.002, [[0, 0], [0.002, 1.3], [0.002, 0, 0.07]]), k.drive(2.5)));
-    k.out(k.line(k.noise(0.002, 2.3), k.filt('lowpass', 380, 0.6), k.amp(0.002, [[0, 0], [0.012, 0.55], [0.012, 0, 0.45]])));   // its rumble dying away
-    k.add(await k.job('metal', {len: 1.8, n: 50, f0: 160, fmax: 4500, tilt: 0.6, qlo: 150, qhi: 700, tc: 0.0005}), 0.002, 0.8);   // and metal ringing in it
+  whip: {len: 0.45, vol: 1.47, hall: 0.08, make: k => { k.smp('whoosh', 0, {st: 4, hp: 250, start: true}); sAir(k, 0, 0.3, 0.055, 2200, 7500, 0.3); }},
+  riser: {len: 1.5, vol: 1.18, peak: 1.45, hall: 0.1, make: k => {
+    // a cymbal swelling and a cymbal played backwards, both cut dead at the peak; a sub swelling under them
+    const P = 1.45, s = sSmp.swell, c = sSmp.crash;
+    if (s) k.smp('swell', Math.max(0, P - s._pk), {start: true, dur: Math.min(P, s._pk) + 0.004, fade: 0.008});
+    if (c) { const r = 1.2, d = r - c._pk; k.smp('crash', P - d, {rev: r, v: 0.6, dur: d + 0.003, fade: 0.006}); }
+    const o = k.osc('sine', 40, P - 1.2, P + 0.03);
+    k.env(o.frequency, P - 1.2, [[0, 40], [1.2, 62, 'x']]);
+    k.out(k.line(o, k.amp(P - 1.2, [[0, 0.0001], [1.2, 0.3, 'x'], [1.212, 0.0001, 'x']])));
   }},
-  brill: {len: 3.6, vol: 2.35, hall: 0.2, echo: [0.17, 0.35], make: k => {
-    // a bright E major chord hit (a supersaw, the root under it), bells running up the chord into the
-    // echoes, a wide pad swelling, glass high over it, air, a low boom, glitter
-    sSaw(k, 0.008, [52, 64, 68, 71, 78].map(sHz), 2.8, 0.34, {cut0: 11000, cut1: 2200, ctau: 0.45, sus: 0.45, det: 22, wet: 0.5});
-    [76, 80, 83, 88, 92, 95].forEach((n, j) => sFM(k, 0.02 + j * 0.06, sHz(n), 0.3 - j * 0.025, 1.7, (j % 2 ? 1 : -1) * (0.25 + j * 0.1), {ratio: 3.5, i0: 2.2, itau: 0.12, beat: 0.0015, wet: 0.5, echo: 0.45}));
-    sSaw(k, 0.05, [52, 59, 64, 68, 71].map(sHz), 3.3, 0.15, {att: 0.35, cut0: 3500, cut1: 2600, ctau: 1, sus: 0.9, det: 14, wet: 0.7});
-    [100, 107].forEach((n, j) => sFM(k, 0.3 + j * 0.12, sHz(n), 0.08, 2.4, j ? 0.5 : -0.5, {ratio: 1.4, i0: 0.6, att: 0.25, wet: 0.7}));
-    sAir(k, 0, 0.35, 2.4, 0.12);
-    sBoom(k, 0.004, 82, 41, 1.4, 0.12, 3);
-    sGlitter(k, 0.25, 1.4, 16, 0.06, [100, 102, 104, 107]);
+  impact: {len: 2.5, vol: 1.48, hall: 0.12, glue: 1.3, make: k => {
+    // the bass drum, the timpani on C and on G, a crash, a snare's crack and a snare tuned down (the body
+    // of the hit, what small speakers play of it); and a boom under them
+    k.smp('bd', 0, {v: 1});
+    k.smp('timp', 0, {v: 0.65});
+    k.smp('timpH', 0, {v: 0.35});
+    k.smp('snare', 0, {v: 0.45, st: -7});
+    k.smp('crash', 0, {v: 0.55});
+    k.smp('snare', 0, {v: 0.5});
+    sBoom(k, 0.002, 150, 44, 1.6, 0.12, 4);
   }},
-  great: {len: 3, vol: 2.27, hall: 0.18, echo: [0.16, 0.32], make: k => {
-    // a B major chord struck on a supersaw and an electric piano, two chimes a fourth apart into the
-    // echoes, a low boom, a little glitter
-    sSaw(k, 0.008, [59, 71, 75, 78].map(sHz), 1.8, 0.24, {cut0: 8000, cut1: 1800, ctau: 0.3, sus: 0.35, det: 18});
-    [71, 75, 78, 83].forEach((n, j) => sFM(k, 0.01 + j * 0.012, sHz(n), 0.24, 2, (j - 1.5) * 0.35, {ratio: 1, i0: 1.6, i1: 0.15, itau: 0.18, beat: 0.002, wet: 0.45}));
-    sFM(k, 0.01, sHz(90), 0.3, 1.8, -0.3, {ratio: 3.5, i0: 2, itau: 0.1, beat: 0.0015, wet: 0.5, echo: 0.5});
-    sFM(k, 0.13, sHz(95), 0.3, 2, 0.3, {ratio: 3.5, i0: 2, itau: 0.1, beat: 0.0015, wet: 0.5, echo: 0.5});
-    sBoom(k, 0.004, 90, 46, 1, 0.08, 3);
-    sGlitter(k, 0.15, 0.9, 10, 0.05, [95, 97, 99, 102]);
+  brill: {len: 3.3, vol: 2.35, hall: 0.2, echo: [0.17, 0.3], make: k => {
+    // a bell tree and the harp's glissando shimmering up; the harp running up the chord into the
+    // glockenspiel; the horn and a trumpet holding the chord under them
+    k.smp('btree', 0, {v: 0.55, start: true});
+    k.smp('gup', 0, {v: 0.4, start: true});
+    sArp(k, 0.02, 0.06, 0.5, true, 0.15);
+    k.smp('glockG', 0.2, {v: 0.3, pan: -0.3, echo: 0.35});
+    k.smp('glockC', 0.26, {v: 0.4, pan: 0.3, echo: 0.45});
+    k.smp('horn', 0, {v: 0.4, pan: -0.2});
+    k.smp('tptL', 0.04, {v: 0.3, pan: 0.2});
   }},
-  doom: {len: 3.6, vol: 2.14, hall: 0.16, make: k => {
-    // a braam, a dark chord sinking under it, the floor dropping away, a rumble, and a bell tolling
-    sBraam(k, 0.004, 110, 2.3, 0.85, 0.65); sBraam(k, 0.004, 116.5, 2.3, 0.42, 0.65);
-    sSaw(k, 0.006, [45, 48, 51].map(sHz), 2.8, 0.2, {cut0: 2600, cut1: 700, ctau: 0.6, sus: 0.7, det: 26, bend: -120, hp: 60, wet: 0.4});
-    sBoom(k, 0.004, 70, 30, 2.8, 0.2, 5);
-    sThunder(k, 0.03, 2.4, 0.3, 0, true);
-    sFM(k, 0.004, sHz(52), 0.7, 3.3, 0, {ratio: 3.5, i0: 3, i1: 0.3, itau: 0.4, beat: 0.003, wet: 0.5});
+  great: {len: 2.8, vol: 2.27, hall: 0.18, echo: [0.16, 0.3], make: k => {
+    // two bells a fourth apart (G, then C), the harp with them, a bell tree, the horn holding C
+    k.smp('glockG', 0, {v: 0.45, pan: -0.25, echo: 0.4});
+    k.smp('harpG', 0, {v: 0.4, pan: -0.15});
+    k.smp('glockC', 0.13, {v: 0.5, pan: 0.25, echo: 0.45});
+    k.smp('harpC', 0.13, {v: 0.4, st: 12, pan: 0.15});
+    k.smp('btree', 0.02, {v: 0.25, start: true});
+    k.smp('horn', 0, {v: 0.3});
+  }},
+  doom: {len: 3.3, vol: 2.14, hall: 0.16, glue: 1.2, make: k => {
+    // a braam: the tuba, two trombones (F, A flat) and the horn (C), an F minor chord, driven, through a
+    // filter bursting open; the gong, the timpani and the bass drum; the cellos trembling; the floor
+    // dropping away
+    const lp = [[0, 400], [0.08, 5000, 'x'], [2.2, 1400, 'x']];
+    k.smp('tuba', 0, {v: 0.9, drive: 1.6, lp});
+    k.smp('tbn', 0, {v: 0.7, drive: 1.6, lp, pan: -0.25});
+    k.smp('tbn', 0, {v: 0.6, st: 3, drive: 1.6, lp, pan: 0.25});
+    k.smp('horn', 0, {v: 0.5, lp});
+    k.smp('gong', 0, {v: 0.5});
+    k.smp('timpL', 0, {v: 0.8});
+    k.smp('bd', 0, {v: 0.6});
+    k.smp('cello', 0.05, {v: 0.35});
+    sBoom(k, 0.004, 70, 30, 2.6, 0.18, 5);
   }},
   miss: {len: 3, vol: 2.25, hall: 0.15, make: k => {
-    // two low bells falling a tritone, the second with a boom and a dark chord under it; a sigh of air
-    // going down
-    sFM(k, 0.01, sHz(64), 0.45, 1.8, -0.15, {ratio: 3.5, i0: 2.5, itau: 0.2, beat: 0.003, wet: 0.5});
-    sFM(k, 0.3, sHz(58), 0.55, 2.5, 0.15, {ratio: 3.5, i0: 2.8, itau: 0.25, beat: 0.003, wet: 0.5});
-    sSaw(k, 0.3, [46, 53].map(sHz), 2.2, 0.12, {att: 0.08, cut0: 1800, cut1: 800, ctau: 0.5, sus: 0.8, det: 16, bend: -60});
-    sBoom(k, 0.3, 90, 45, 0.9, 0.15, 1.6);
-    sSweep(k, 0.02, 0.9, 2600, 500, 0.35, 0.5, -0.5, 0.25, 0.3);
+    // the harp sweeping down; G, E flat, C falling (C minor); the cellos under it, the timpani on G
+    k.smp('gdown', 0, {v: 0.4, start: true});
+    k.smp('harpG', 0.02, {v: 0.5, pan: 0.3});
+    k.smp('harpE', 0.2, {v: 0.5, st: -1});
+    k.smp('harpC', 0.38, {v: 0.55, pan: -0.3});
+    k.smp('cello', 0.3, {v: 0.3});
+    k.smp('timpH', 0.38, {v: 0.35});
   }},
-  mateHit: {len: 4, vol: 2.27, hall: 0.18, echo: [0.18, 0.33], make: async k => {
-    // the timpani and a cymbal; a D major chord hit; bells; a harp sweeping up; a pad; glitter
-    sTimp(k, 0.005, sHz(38), 0.75, 2.6);
-    k.add(await k.job('metal', sCym(3)), 0.004, 0.3, 0.4);
-    sSaw(k, 0.008, [50, 62, 66, 69, 74].map(sHz), 3, 0.3, {cut0: 10000, cut1: 2000, ctau: 0.5, sus: 0.5, det: 20, wet: 0.5});
-    [62, 69, 74].forEach((n, j) => sFM(k, 0.01 + j * 0.02, sHz(n), 0.3, 3.2, (j - 1) * 0.5, {ratio: 3.5, i0: 2.4, i1: 0.2, itau: 0.25, beat: 0.003, wet: 0.5}));
-    k.add(await k.job('pluck', {len: 2.6, t60: 2.2, bright: 0.55, notes: sGliss([62, 64, 66, 69, 71], 2, 0.02, 0.3, 0.4)}), 0, 0.55, 0.5);
-    sSaw(k, 0.05, [50, 57, 62, 66, 69].map(sHz), 3.5, 0.14, {att: 0.3, cut0: 3000, cut1: 2400, ctau: 1, sus: 0.9, det: 14, wet: 0.7});
-    sGlitter(k, 0.15, 1.6, 18, 0.06, [98, 100, 102, 105]);
+  mateHit: {len: 3.6, vol: 2.27, hall: 0.18, echo: [0.18, 0.3], make: k => {
+    // the brass on a C major chord (the tuba, a trombone, the horn, a trumpet), the harp sweeping up and
+    // running up the chord into a bell, a bell tree, the gong, the timpani on C
+    k.smp('tuba', 0, {v: 0.7, st: -5, drive: 1.3});
+    k.smp('tbn', 0, {v: 0.55, st: -1, pan: -0.25});
+    k.smp('horn', 0, {v: 0.5, pan: 0.2});
+    k.smp('tptL', 0, {v: 0.45, pan: 0.1});
+    k.smp('gup', 0, {v: 0.35, start: true});
+    sArp(k, 0.03, 0.06, 0.45, true, 0.15);
+    k.smp('glockC', 0.21, {v: 0.35, echo: 0.4});
+    k.smp('btree', 0.05, {v: 0.3, start: true});
+    k.smp('gong', 0, {v: 0.35});
+    k.smp('timp', 0, {v: 0.6});
   }},
-  zap: {len: 2.6, vol: 1.93, hall: 0.17, glue: 1.6, make: k => sThunder(k, 0.004, 1.6, 1)},
-  whipOut: {len: 0.5, vol: 1.4, hall: 0.08, make: k => sSweep(k, 0.003, 0.3, 3200, 420, 1, 0.7, -0.7, 0.3)},
+  zap: {len: 2.4, vol: 1.93, hall: 0.17, glue: 1.5, make: k => { sThunder(k, 0.004, 1.6, 1); k.smp('zap', 0.004, {v: 0.6}); }},
+  whipOut: {len: 0.35, vol: 1.45, hall: 0.08, make: k => { k.smp('swosh', 0, {rate: 1.1, hp: 150, start: true}); sAir(k, 0, 0.24, 0.045, 6500, 2200, 0.25); }},
   // a verdict that gets no cut
-  blunder: {len: 2.8, vol: 2.42, hall: 0.13, glue: 1.4, make: k => {
-    sBoom(k, 0.003, 120, 40, 1.4, 0.22, 5);
-    sFM(k, 0.004, sHz(52), 0.6, 2.5, 0, {ratio: 3.5, i0: 3, i1: 0.3, itau: 0.3, beat: 0.004, wet: 0.5});
-    sFM(k, 0.004, sHz(64), 0.25, 1.6, 0.2, {ratio: 3.5, i0: 2, itau: 0.15, beat: 0.003, wet: 0.5});
-    sBraam(k, 0.01, 110, 1.5, 0.5, 0.5);
+  blunder: {len: 2.6, vol: 2.42, hall: 0.13, glue: 1.3, make: k => {
+    // the bass drum and the timpani; the tuba and a trombone, driven, short; a gong
+    k.smp('bd', 0, {v: 0.9}); k.smp('timpL', 0, {v: 0.7});
+    k.smp('tuba', 0, {v: 0.7, drive: 1.5, dur: 1.1, fade: 0.4, lp: 3000});
+    k.smp('tbn', 0, {v: 0.55, drive: 1.5, dur: 1.1, fade: 0.4, lp: 3000});
+    k.smp('gong', 0, {v: 0.35});
   }},
-  mistake: {len: 1.4, vol: 1.1, hall: 0.12, make: async k => { await sMarimba(k, 0.01, 67, 0.5, 0.9, -0.1); await sMarimba(k, 0.17, 63, 0.55, 1.1, 0.1); }},
+  mistake: {len: 1.5, vol: 1.1, hall: 0.12, make: k => { k.smp('vib', 0, {st: 2, pan: -0.1}); k.smp('vib', 0.17, {st: -1, pan: 0.1}); }},
   // practice
-  correct: {len: 2.4, vol: 1.53, hall: 0.16, echo: [0.13, 0.3], make: k => {
-    // bells and an electric piano running up a G major chord, the top note into the echoes; a soft chord
-    // hit; glitter
-    [79, 83, 86, 91].forEach((n, j) => {
-      sFM(k, 0.01 + j * 0.065, sHz(n), 0.34, 1.5, (j - 1.5) * 0.3, {ratio: 3.5, i0: 1.8, itau: 0.1, beat: 0.0015, wet: 0.45, echo: j === 3 ? 0.5 : 0.15});
-      sFM(k, 0.01 + j * 0.065, sHz(n - 12), 0.26, 1, (j - 1.5) * 0.2, {ratio: 1, i0: 1.4, i1: 0.1, itau: 0.12, wet: 0.35});
-    });
-    sSaw(k, 0.2, [67, 71, 74, 79].map(sHz), 1.4, 0.13, {cut0: 7000, cut1: 1800, ctau: 0.3, sus: 0.35, det: 16});
-    sGlitter(k, 0.25, 0.8, 10, 0.05, [91, 93, 95, 98]);
+  correct: {len: 2.1, vol: 1.53, hall: 0.16, echo: [0.13, 0.28], make: k => {
+    sArp(k, 0, 0.06, 0.5, false);
+    k.smp('glockC', 0.18, {v: 0.4, echo: 0.4});
+    k.smp('btree', 0.02, {v: 0.25, start: true, dur: 1.2, fade: 0.5});
   }},
-  close: {len: 1.8, vol: 1.47, hall: 0.14, make: k => { sFM(k, 0.01, sHz(79), 0.5, 1.4, -0.2, {ratio: 4, i0: 0.9, itau: 0.08, beat: 0.0012}); sFM(k, 0.14, sHz(76), 0.45, 1.6, 0.2, {ratio: 4, i0: 0.9, itau: 0.08, beat: 0.0012}); }},
-  wrong: {len: 1, vol: 1.24, room: ['box', 0.15], hall: 0.03, make: async k => { await sMarimba(k, 0.01, 67, 0.6, 0.5, -0.1); await sMarimba(k, 0.16, 66, 0.6, 0.7, 0.1); }},
+  close: {len: 1.8, vol: 1.47, hall: 0.14, make: k => { k.smp('harpG', 0, {pan: -0.2}); k.smp('harpE', 0.14, {pan: 0.2}); }},
+  wrong: {len: 0.8, vol: 1.24, room: ['box', 0.12], hall: 0.03, make: k => { k.smp('log', 0, {pan: -0.1}); k.smp('log', 0.15, {rate: 0.89, pan: 0.1}); }},
   // the score
-  whoosh: {len: 1, vol: 1.31, hall: 0.1, make: k => sSweep(k, 0.003, 0.8, 250, 3400, 1, -0.8, 0.8, 0.55)},
-  stamp: {len: 1.1, vol: 1.7, room: ['box', 0.2], hall: 0.1, glue: 1.4, make: async k => {
-    // a heavy stamp coming down on a wooden desk, a boom and a clap under it
-    k.add(await sPut(k, {len: 0.7, tc: 0.00025, f0: 150, q: 26, piece: 0.25, pf: 1800, grit: 0.3, thump: 0.4, body: 0.4, click: 0.15}), 0.002, 1.2, 1);
-    sBoom(k, 0.003, 160, 50, 0.7, 0.1, 6); sCrack(k, 0.002, 1.3, 1500, 0.012, 0.3); sClap(k, 0.003, 0.6, 1200, 0.3);
-    k.out(k.line(k.noise(0.002, 0.4), k.filt('bandpass', 700, 1.3), k.amp(0.002, [[0, 0], [0.002, 2], [0.002, 0, 0.05]])), 0.3);
+  whoosh: {len: 0.65, vol: 1.31, hall: 0.1, make: k => k.smp('whoosh', 0, {rate: 0.75, hp: 120, start: true})},
+  stamp: {len: 1.1, vol: 1.7, room: ['box', 0.2], hall: 0.1, glue: 1.4, make: k => {
+    // a stamp coming down hard on a wooden desk: the bass drum, a snare's crack, wood knocking
+    k.smp('bd2', 0, {v: 0.8}); k.smp('snare', 0, {v: 0.6}); k.smp('knock', 0, {v: 1, wet: 1}); k.smp('p7', 0, {v: 0.6, wet: 1});
   }},
-  fanfare: {len: 3.8, vol: 1.68, hall: 0.18, echo: [0.15, 0.3], make: async k => {
-    // ta-ta: two quick brass chords with a snare and the timpani; then the chord: brass and a supersaw, a
-    // harp sweeping up into bells, the timpani, a cymbal, glitter
-    for (const at of [0.01, 0.15]) { sBrass(k, at, [67, 71, 74].map(sHz), 0.09, 0.3); sSnare(k, at, 0.3, 0.3); sTimp(k, at, sHz(43), 0.3, 0.5); }
-    k.add(await k.job('pluck', {len: 3.2, t60: 2.4, bright: 0.6, notes: sGliss([60, 62, 64, 65, 67, 69, 71], 2, 0.06, 0.24, 0.4)}), 0, 0.5, 0.5);
-    sBrass(k, 0.3, [60, 64, 67, 72].map(sHz), 2, 0.36, {cut: 5500});
-    sSaw(k, 0.3, [48, 60, 64, 67, 72].map(sHz), 2.8, 0.2, {cut0: 9000, cut1: 2000, ctau: 0.5, sus: 0.5});
-    sTimp(k, 0.3, sHz(36), 0.6, 2.2);
-    k.add(await k.job('metal', sCym(3)), 0.3, 0.28, 0.45);
-    [84, 88, 91, 96].forEach((n, j) => sFM(k, 0.3 + j * 0.05, sHz(n), 0.18, 2, (j - 1.5) * 0.4, {ratio: 3.5, i0: 1.8, itau: 0.12, wet: 0.5, echo: 0.35}));
-    sGlitter(k, 0.32, 1.4, 16, 0.05);
+  fanfare: {len: 3.5, vol: 1.68, hall: 0.18, echo: [0.15, 0.25], make: k => {
+    // ta-ta-ta on the trumpet (G), with the snare; then the chord: the trumpet on a high C and holding G,
+    // the horn, a trombone and the tuba under it (C major), the timpani on C, the bass drum, a crash, the
+    // harp sweeping up into it and running up the chord, a bell tree
+    [['tpt1', 0], ['tpt2', 0.13], ['tpt1', 0.26]].forEach(([n, t]) => { k.smp(n, t, {v: 0.6, dur: 0.12, fade: 0.04}); k.smp('snare', t, {v: 0.25}); });
+    const T = 0.42;
+    k.smp('tptD', T, {v: 0.6, st: -2});
+    k.smp('tptL', T, {v: 0.5, pan: 0.2});
+    k.smp('horn', T, {v: 0.45, pan: -0.2});
+    k.smp('tbn', T, {v: 0.4, st: -1, pan: -0.35});
+    k.smp('tuba', T, {v: 0.5, st: -5});
+    k.smp('timp', T, {v: 0.6}); k.smp('bd', T, {v: 0.5}); k.smp('crash', T, {v: 0.35});
+    k.smp('gup', T - 0.25, {v: 0.3, start: true});
+    sArp(k, T + 0.02, 0.06, 0.4, false);
+    k.smp('btree', T + 0.05, {v: 0.3, start: true});
   }}
 };
 Object.keys(SOUNDS).forEach((n, j) => { SOUNDS[n].seed = j + 1; });
@@ -4527,7 +4404,7 @@ function drawBoard(anim) {
     const el = $('pcs').querySelector(`piece[data-sq="${anim.to}"]`);
     if (el) {
       const a = sq2xy(anim.from), z = sq2xy(anim.to);
-      if (cineNext && cineNext.slid && cineNext.mv === anim) flyPiece(el, a, z, CINE[cineNext.kind], anim);   // a cut's flight
+      if (cineNext && cineNext.slid && cineNext.mv === anim) cineNext.an = flyPiece(el, a, z, CINE[cineNext.kind], anim);   // a cut's flight
       else {
         el.style.transform = `translate(${a.x * 100}%,${a.y * 100}%)`;
         el.getBoundingClientRect();
@@ -5111,8 +4988,9 @@ function autoScore(S) {
   const id = gameId(), done = scoredList();
   if (done.includes(id)) return;
   store.set('ca.scored', JSON.stringify(done.concat(id).slice(-40)));
-  const g = game;
-  setTimeout(() => { if (game === g && !quiz && $('ovl').hidden && $('score').hidden) openScore(); }, 700);
+  // not over a cut that is playing: after it
+  const g = game, open = () => { if (game === g && !quiz && $('ovl').hidden && $('score').hidden) { if (cine.kind) setTimeout(open, 400); else openScore(); } };
+  setTimeout(open, 700);
 }
 // The score reveal: the two cards come in, the rings fill as the numbers count up, then the ranks
 // are stamped on with a fanfare (and confetti for an S).
@@ -5160,9 +5038,9 @@ function openScore() {
   snd.play('whoosh');
   const big = (S.w && S.w.rank === 'S') || (S.b && S.b.rank === 'S');
   scoreT.push(setTimeout(() => { snd.play('stamp'); snd.play('fanfare', 0.1); if (big) fx.confetti(140); }, RM.matches ? 0 : 1350));
-  // as each rank's stamp comes down: a ring and sparks round it, gold for an S
+  // as each rank's stamp comes down: a ring round it, and a few sparks for an S (gold) or an A
   if (!RM.matches) scoreT.push(setTimeout(() => {
-    for (const c of ['w', 'b']) if (S[c]) pfx.pop($('scGrid').querySelector(`.scp.${c} .rk`), S[c].rank === 'S' ? ['#ffd54a', '#fff1a8', '#ffffff'] : S[c].rank === 'A' ? ['#81b64c', '#c8f08a', '#ffffff'] : ['#9fb4d8', '#ffffff'], S[c].rank === 'S' ? 34 : 18);
+    for (const c of ['w', 'b']) if (S[c]) pfx.pop($('scGrid').querySelector(`.scp.${c} .rk`), S[c].rank === 'S' ? ['#ffd54a', '#fff1a8', '#ffffff'] : S[c].rank === 'A' ? ['#81b64c', '#c8f08a', '#ffffff'] : ['#9fb4d8', '#ffffff'], S[c].rank === 'S' ? 14 : S[c].rank === 'A' ? 6 : 0);
   }, 1630));
   setTimeout(() => $('scClose').focus({preventScroll: true}), 0);
 }
