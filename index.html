@@ -386,11 +386,27 @@ select{min-height:40px;border:1px solid var(--edge2);border-radius:6px;backgroun
 .track .lost{background:repeating-linear-gradient(-45deg,#e0473f 0 6px,#a8261f 6px 12px)}
 .track .gain{background:var(--acc)}
 .why .tag{display:inline-block;margin-right:8px;padding:0 7px;border-radius:4px;background:var(--acc);color:#fff;font-size:12px;font-weight:800;line-height:1.8;vertical-align:1px}
-/* A move named in the card: pressing it shows the move on the board. */
-.mvl{display:inline;margin:0 1px;padding:0 4px;border:0;border-radius:4px;background:#ecebe8;font-weight:800;color:#312e2b;cursor:pointer;transition:background .12s}
+/* A move named in the card: pressing it shows the move on the board; with the mouse over it (or a tap
+   on a touch screen) a small board shows it by its name (the peek). */
+.mvl{display:inline;margin:0 1px;padding:0 4px;white-space:nowrap;border:0;border-radius:4px;background:#ecebe8;font-weight:800;color:#312e2b;cursor:pointer;transition:background .12s}
 .mvl:hover{background:#dcebc9}
 .det .mvl{margin:0 -2px;padding:0 2px;background:none;color:var(--ink2);font-weight:inherit;text-decoration:underline;text-decoration-color:rgba(255,255,255,.3);text-underline-offset:3px}
 .det .mvl:hover{background:rgba(255,255,255,.1)}
+.mvl.pk{background:#dcebc9}
+.det .mvl.pk{background:rgba(255,255,255,.1)}
+/* the peek: the position before the move, the move as an arrow, the move before it lit */
+.peek{--pb:232px;position:fixed;left:0;top:0;z-index:45;width:calc(var(--pb) + 16px);padding:8px;border-radius:10px;background:var(--panel3);box-shadow:0 12px 32px rgba(0,0,0,.6),0 0 0 1px var(--edge2);pointer-events:none;opacity:0;transform:translateY(5px) scale(.97);transform-origin:50% 100%;transition:opacity .12s,transform .12s}
+.peek.dn{transform:translateY(-5px) scale(.97);transform-origin:50% 0}
+.peek.sd{transform:translateX(6px) scale(.97);transform-origin:100% 50%}
+.peek.on{opacity:1;transform:none}
+.peek.tap{pointer-events:auto;cursor:pointer}
+@media(max-width:600px){.peek{--pb:min(62vw,236px)}}
+.pkb{--sqpx:calc(var(--pb)/8);position:relative;width:var(--pb);aspect-ratio:1;border-radius:4px;overflow:hidden;background:repeating-conic-gradient(var(--dk) 0 25%,var(--lt) 0 50%) 0 0/25% 25%}
+.pkb i{position:absolute;width:12.5%;height:12.5%;background:rgba(255,226,64,.5)}
+.pkb piece{position:absolute;width:12.5%;height:12.5%;background-size:cover;background-repeat:no-repeat}
+.pkb svg{position:absolute;inset:0;width:100%;height:100%}
+.pkc{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px;margin-top:7px;padding:0 2px;color:var(--ink);font-size:15px;font-weight:800;white-space:nowrap}
+.pkc small{color:var(--mute);font-size:12px;font-weight:600}
 /* くわしく: the engine's candidates, its lines told step by step, what differs from the best move */
 .dx{padding-top:12px;border-top:1px solid var(--edge)}
 .nh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
@@ -3007,7 +3023,7 @@ async function lichessStudy(g) {
 
 /* ---------- navigation ---------- */
 function go(anim) {
-  cineStop();
+  cineStop(); peekHide();
   const mv = curNode().move;
   if (mv) prioritize(mv.before);
   // A big moment the player has just stepped onto gets its cut (cinePlay): the piece then slides in
@@ -4806,7 +4822,7 @@ function drawCard() {
     cardKey = ck; cardHtml = h; cardLines = lines;
     el.classList.remove('enter', 'shake');
     el.innerHTML = h;
-    syncMore(); moreAnim = false;
+    syncMore(); moreAnim = false; peekSync();
     if (!RM.matches) {
       void el.offsetWidth;
       el.classList.add('enter');
@@ -4824,7 +4840,7 @@ function drawCard() {
     el.classList.remove('enter');
     const fb = el.contains(document.activeElement) ? [...el.querySelectorAll('button')].indexOf(document.activeElement) : -1, fa = fb >= 0 ? document.activeElement.dataset.a : null;
     el.innerHTML = h;
-    syncMore();
+    syncMore(); peekSync();
     if (fa) { const b = el.querySelectorAll('button')[fb]; if (b && b.dataset.a === fa) b.focus({preventScroll: true}); }
     const d = $('det');
     if (moreAnim && ui.more && d && !RM.matches) d.animate([{opacity: 0, transform: 'translateY(-6px)'}, {opacity: 1, transform: 'none'}], {duration: 220, easing: 'cubic-bezier(.2,.9,.25,1)'});
@@ -4996,6 +5012,7 @@ function autoScore(S) {
 // are stamped on with a fanfare (and confetti for an S).
 let scoreT = [];
 function openScore() {
+  peekHide();
   const cnt = tally(), W = revBusy() ? null : volWeights(), S = {w: scoreOf('w', W), b: scoreOf('b', W)};
   if (!S.w && !S.b) return;
   closeScore();
@@ -5268,12 +5285,140 @@ $('rEng').onclick = e => {
   const l = (cache.get(key(curNode().fen)) || {lines: []}).lines[+b.dataset.i];
   if (l && l.pv.length) playLine(false, l.pv);
 };
+// A move named in the card, previewed without laying its line on the board (the card names many, and
+// pressing each and coming back again is slow): with the mouse over the name, or the name focused from
+// the keyboard, a small board by it shows the position before the move, the move as an arrow and the
+// move before it lit; beside the review column when it stands by the board (the card's text stays in
+// view), else over or under the name. On a touch screen a tap on the name shows it (a second tap, or one
+// anywhere else, closes it), and a tap on it lays the line on the board; with a mouse, pressing the name
+// still does.
+const peek = {el: null, chip: null, key: '', tap: false, t: 0, touch: null};
+const peekOpen = () => !!peek.el && !peek.el.hidden;
+const peekChip = t => t && t.closest ? t.closest('.mvl[data-a="show"]') : null;
+// What a move name's preview shows: the position before its move (f), the move before that (last), the
+// move (u), its name and its number; null if its line does not play from here. The line starts where
+// pressing the name would lay it (layLine): before or after the move the card is about.
+function peekData(chip) {
+  const node = curNode(), before = chip.dataset.f === 'before';
+  if (before && !node.move) return null;
+  const pv = (chip.dataset.pv || '').split(' ').filter(Boolean), n = Math.max(1, +(chip.dataset.n || 1));
+  if (pv.length < n) return null;
+  const c = new Chess(before ? node.move.before : node.fen), p = before ? prevOf() : node.move;
+  let last = p ? p.from + p.to : null;
+  for (let i = 0; i < n - 1; i++) { const m = uciMove(c, pv[i]); if (!m) return null; last = m.from + m.to; }
+  const f = c.fen(), m = uciMove(c, pv[n - 1]);
+  return m ? {f, last, u: m.from + m.to, san: m.san, no: moveNo(f)} : null;
+}
+function peekHtml(d, tap) {
+  const at = q => { const v = sq2xy(q); return `left:${v.x * 12.5}%;top:${v.y * 12.5}%`; }, m = bmap(d.f);
+  let b = d.last ? `<i style="${at(d.last.slice(0, 2))}"></i><i style="${at(d.last.slice(2, 4))}"></i>` : '';
+  for (const q in m) b += `<piece class="${PN[m[q].t]} ${m[q].c === 'w' ? 'white' : 'black'}" data-g="${GL[m[q].t]}" style="${at(q)}"></piece>`;
+  b += `<svg viewBox="0 0 8 8" aria-hidden="true">${arrowSvg(d.u, '#ff8c1a', 0.2, 0.9)}</svg>`;
+  return `<div class="pkb cg-wrap" aria-hidden="true">${b}</div><div class="pkc"><span>${esc(d.no)} ${figSan(d.san)}</span>` +
+    (tap ? '<button class="btn sm pkgo" type="button">盤で開く</button>' : '<small>押すと盤で開きます</small>') + '</div>';
+}
+// The name as it stands in the card now: the card is drawn anew as the engine reports, the same names
+// in it as new elements.
+function peekLive(o) {
+  if (!o || o.isConnected) return o;
+  return [...$('card').querySelectorAll('.mvl[data-a="show"]')].find(b => b.dataset.f === o.dataset.f && b.dataset.pv === o.dataset.pv && b.dataset.n === o.dataset.n) || null;
+}
+function peekShow(chip, tap) {
+  clearTimeout(peek.t);
+  chip = peekLive(chip);
+  const d = chip && peekData(chip);
+  if (!d) { peekHide(); return; }
+  let el = peek.el;
+  if (!el) {
+    el = peek.el = document.createElement('div');
+    el.className = 'peek'; el.id = 'peek'; el.hidden = true;
+    el.addEventListener('click', () => {
+      const c = peek.chip;
+      if (!c || !peek.tap) return;
+      peekHide();
+      showLine(c.dataset.f === 'before', (c.dataset.pv || '').split(' ').filter(Boolean), +(c.dataset.n || 1));
+    });
+    document.body.appendChild(el);
+  }
+  const k = [d.f, d.u, d.last, tap, flipped].join('|');
+  if (k !== peek.key) { el.innerHTML = peekHtml(d, tap); peek.key = k; }
+  if (peek.chip && peek.chip !== chip) peek.chip.classList.remove('pk');
+  peek.chip = chip; peek.tap = tap;
+  chip.classList.add('pk');
+  el.classList.toggle('tap', tap);
+  const was = !el.hidden;
+  el.hidden = false;
+  peekPlace();
+  if (!peekOpen()) return;   // its name is out of sight
+  if (!was) { el.classList.remove('on'); void el.offsetWidth; }
+  el.classList.add('on');
+}
+// Beside the review column on the board's side when the two stand side by side, level with the name;
+// else over the name if it fits, else under it. Gone once the name is out of sight (scrolled away, or
+// under the board that stays at the top of a phone's screen).
+function peekPlace() {
+  const el = peek.el, c = peek.chip;
+  if (!peekOpen()) return;
+  const r = c && c.isConnected ? c.getClientRects()[0] : null;
+  const h = r ? document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) : null;
+  if (!h || !(c.contains(h) || h.closest('.peek'))) { peekHide(); return; }
+  const W = el.offsetWidth, H = el.offsetHeight, g = 8, sd = c.closest('.side'), p = sd && sd.getBoundingClientRect();
+  let x, y, k = '';
+  if (p && p.left - W - 3 * g >= g) { x = p.left - W - 2 * g; y = r.top + r.height / 2 - H / 2; k = 'sd'; }
+  else {
+    x = r.left + r.width / 2 - W / 2; y = r.top - H - g;
+    if (y < g && (r.bottom + g + H <= innerHeight - g || innerHeight - r.bottom > r.top)) { y = r.bottom + g; k = 'dn'; }
+  }
+  el.style.left = Math.round(Math.max(g, Math.min(innerWidth - W - g, x))) + 'px';
+  el.style.top = Math.round(Math.max(g, Math.min(innerHeight - H - g, y))) + 'px';
+  el.classList.toggle('dn', k === 'dn');
+  el.classList.toggle('sd', k === 'sd');
+}
+function peekHide() {
+  clearTimeout(peek.t);
+  if (peek.chip) peek.chip.classList.remove('pk');
+  peek.chip = null; peek.tap = false;
+  if (peekOpen()) { peek.el.classList.remove('on'); peek.el.hidden = true; }
+}
+// After the card is drawn again: the same name in it keeps the preview, else it goes.
+function peekSync() {
+  const o = peek.chip;
+  if (!peekOpen() || !o || o.isConnected) return;
+  const c = peekLive(o);
+  if (c) peekShow(c, peek.tap); else peekHide();
+}
+// a tap on a move name on a touch screen previews its move instead of laying the line on the board
+function peekTap(c) {
+  const t = peek.touch;
+  if (!t || t.c !== c || performance.now() - t.t > 1500) return false;
+  peek.touch = null;
+  if (peekOpen() && peek.chip === c && peek.tap) peekHide(); else peekShow(c, true);
+  return true;
+}
+document.addEventListener('pointerover', e => {
+  if (e.pointerType === 'touch') return;
+  const c = peekChip(e.target);
+  clearTimeout(peek.t);
+  if (c) { if (c !== peek.chip || peek.tap || !peekOpen()) peek.t = setTimeout(() => peekShow(c, false), peekOpen() ? 0 : 110); }
+  else if (peekOpen() && !peek.tap) peek.t = setTimeout(peekHide, 140);
+});
+document.addEventListener('pointerout', e => { if (e.pointerType !== 'touch' && !e.relatedTarget && peekOpen() && !peek.tap) peekHide(); });
+document.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'touch') peek.touch = {t: performance.now(), c: peekChip(e.target)};
+  if (peekOpen() && !e.target.closest('.peek') && peekChip(e.target) !== peek.chip) peekHide();
+}, true);
+// (once the focus has brought the name into view)
+document.addEventListener('focusin', e => { const c = peekChip(e.target); if (c && c.matches(':focus-visible')) requestAnimationFrame(() => { const a = peekChip(document.activeElement); if (a && peekLive(c) === a) peekShow(a, false); }); });
+// (the focus gone to another element: not lost with its name as the card is drawn anew)
+document.addEventListener('focusout', e => { if (peekOpen() && !peek.tap && e.target === peek.chip && e.relatedTarget) peekHide(); });
+addEventListener('scroll', e => { const t = e.target; if (peekOpen() && (t === document || t.contains(peek.chip))) peekPlace(); }, {capture: true, passive: true});
+addEventListener('resize', () => { if (peekOpen()) peekPlace(); });
 $('card').onclick = e => {
   const a = e.target.closest('[data-a]');
   if (a) {
     const k = a.dataset.a;
     if (k === 'line') { const l = cardLines[+a.dataset.i]; if (l) playLine(l.from === 'before', l.pv); }
-    else if (k === 'show') showLine(a.dataset.f === 'before', (a.dataset.pv || '').split(' ').filter(Boolean), +(a.dataset.n || 1));
+    else if (k === 'show') { if (!peekTap(a)) showLine(a.dataset.f === 'before', (a.dataset.pv || '').split(' ').filter(Boolean), +(a.dataset.n || 1)); }
     else if (k === 'main') toMain();
     else if (k === 'retry') startQuiz();
     else if (k === 'next') next();
@@ -5353,6 +5498,7 @@ document.addEventListener('keydown', e => {
   if (!$('score').hidden) { if (e.key === 'Escape') closeScore(); return; }
   if (!$('ovl').hidden) { if (e.key === 'Escape') closeDlg(); return; }
   if (e.target.closest('input,textarea,select') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'Escape' && peekOpen()) { e.preventDefault(); peekHide(); return; }
   // Esc closes the promotion picker if it is open, and otherwise goes back to the game's move.
   const onEsc = () => { if (!$('promo').hidden) { $('promo').hidden = true; clearSel(); drawBoard(); } else toMain(); };
   const k = {ArrowLeft: prev, ArrowRight: next, ArrowUp: first, ArrowDown: last, Home: first, End: last, Escape: onEsc, f: () => $('bFlip').click()}[e.key];
