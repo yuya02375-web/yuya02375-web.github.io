@@ -1596,12 +1596,21 @@ function hanging(fen) {
   return h;
 }
 // The same position with the other side to move, to ask what was already threatened (null when in check).
+// Kept per position: the explanations ask it of the same few positions many times.
+const nullMemo = new Map();
 function nullMove(fen) {
-  if (new Chess(fen).in_check()) return null;
-  const p = fen.split(' ');
-  p[1] = other(p[1]); p[3] = '-';
-  const f = p.join(' ');
-  return new Chess().validate_fen(f).valid ? f : null;
+  let f = nullMemo.get(fen);
+  if (f !== undefined) return f;
+  f = null;
+  if (!new Chess(fen).in_check()) {
+    const p = fen.split(' ');
+    p[1] = other(p[1]); p[3] = '-';
+    const g = p.join(' ');
+    if (new Chess().validate_fen(g).valid) f = g;
+  }
+  if (nullMemo.size >= 300) nullMemo.clear();
+  nullMemo.set(fen, f);
+  return f;
 }
 // Follow an engine line for eight plies, then on while captures or checks continue or a capture
 // is next (twelve at most), so a piece left hanging at the cut-off is still counted.
@@ -1814,8 +1823,14 @@ function withRoom(fs, rm) {
   return fs.filter(p => !(p[1].includes('通り道') && p[1].includes(nm) && !all.some(x => x !== nm && p[1].includes(x)))).concat([rm.pair]);
 }
 // What the engine's first choice uci does from f: its description, and what it makes room for in its line L0.
-function bestFacts(f, uci, prev, L0) {
+// mv: the move played from f; when it ran away from an attack and uci hits the attacker, that is said.
+function bestFacts(f, uci, prev, L0, mv) {
   const bf = uci ? describeMove(f, uci, prev) : [], rm = uci && bf.length < 3 && L0 && L0.pv[0] === uci ? roomFor(f, L0.pv) : null;
+  const ct = mv ? counterOf(mv, uci, prev) : null;
+  if (ct) {
+    const i = bf.findIndex(p => ct.by.some(q => p[1].endsWith(`（${q}）を狙う`)) && !p[1].includes('と'));
+    if (i >= 0) { const x = bf[i][1].slice(0, -3); bf[i] = [`${ct.pn}を逃がすかわりに、${x}を狙い返し`, `${ct.pn}を逃がすかわりに、${x}を狙い返す`]; }
+  }
   return {bf: withRoom(bf, rm), rm};
 }
 // Two moves of one plan: the move played comes later in the engine's line after its first choice, or
@@ -1883,6 +1898,125 @@ function roomier(mv, bUci) {
   const a = reach(mv.uci), b = reach(bUci), to = bUci.slice(2, 4);
   return a >= 0 && b >= a + 3 ? `${PNJ[mv.piece]}は ${to} のほうがよく働きます（動けるマスは ${mv.to} だと ${a}、${to} だと ${b}）。` : '';
 }
+// The piece on sq, when it stands pinned to its own king: the square of the enemy rook, bishop or queen
+// behind it on that line; null otherwise.
+function pinnerOf(B, sq) {
+  const P = B[sq];
+  if (!P || P.t === 'k') return null;
+  const K = Object.keys(B).find(s => B[s].t === 'k' && B[s].c === P.c);
+  if (!K) return null;
+  const fd = FILES.indexOf(sq[0]) - FILES.indexOf(K[0]), rd = +sq[1] - +K[1];
+  if (!(fd === 0 || rd === 0 || Math.abs(fd) === Math.abs(rd)) || between(K, sq).some(s => B[s])) return null;
+  const df = Math.sign(fd), dr = Math.sign(rd), diag = df !== 0 && dr !== 0;
+  for (let i = 1; i < 8; i++) {
+    const t = sqAt(FILES.indexOf(sq[0]) + df * i, +sq[1] - 1 + dr * i);
+    if (!t) return null;
+    if (B[t]) return B[t].c !== P.c && (B[t].t === 'q' || B[t].t === (diag ? 'b' : 'r')) ? t : null;
+  }
+  return null;
+}
+// The piece on sq, of the side that is not to move in f, cannot get away: the side to move takes it at a
+// profit now, and every move it has, were it its side's turn, would lose it (or as much) as well.
+function trapped(f, sq) {
+  const B = bmap(f), P = B[sq];
+  if (!P || P.t === 'k' || P.c === f.split(' ')[1] || !capsOf(f).some(y => y.to === sq && see(f, y) > 0)) return false;
+  const nx = nullMove(f);
+  if (!nx) return false;
+  for (const y of movesOf(nx)) {
+    if (y.from !== sq) continue;
+    const c = new Chess(nx);
+    c.move({from: y.from, to: y.to, promotion: y.promotion});
+    const g = c.fen(), lose = Math.max(0, ...capsOf(g).filter(z => z.to === y.to).map(z => see(g, z)));
+    if ((y.captured ? VAL[y.captured] : 0) >= lose) return false;
+  }
+  return true;
+}
+// Where the line pv from f takes the piece now on sq, followed as it moves: the index of the ply that
+// captures it, or -1 when it is still on the board after n plies.
+function takenAt(f, pv, sq, n) {
+  const me = (bmap(f)[sq] || {}).c, seq = me && pv ? walk(f, pv, 8).seq : [];
+  let at = sq;
+  for (let i = 0; i < n && i < seq.length; i++) {
+    const m = seq[i];
+    if (m.color !== me && m.to === at) return i;
+    if (m.color === me && m.from === at) at = m.to;
+  }
+  return -1;
+}
+// How a trapped piece on sq (in f, its side not to move) is held: pinned to its king, or with nowhere to go.
+function stuck(f, sq) {
+  const B = bmap(f), nx = nullMove(f), pin = nx && !movesOf(nx).some(y => y.from === sq) ? pinnerOf(B, sq) : null;
+  return pin ? `${pname(B, pin)}にピンされていて動けず` : '逃げ場がなく';
+}
+// A capture (not a recapture) whose piece then has nowhere to go, and which the engine's line pv (from
+// the position after mv) takes a little later: where, and what has changed hands by then, as sentences.
+// '' otherwise: when it is taken at once (a plain exchange), or the piece that takes it is taken back
+// on that square at once.
+function trapClause(mv, pv, prev) {
+  if (!mv.captured || 'pk'.includes(mv.piece) || mv.promotion || !pv || prev && prev.captured && prev.to === mv.to) return '';
+  const i = takenAt(mv.after, pv, mv.to, 6);
+  if (i < 1 || !trapped(mv.after, mv.to)) return '';
+  const w = walk(mv.after, pv, 8).seq, seq = w.slice(0, i + 1);
+  if (seq.length <= i || w[i + 1] && w[i + 1].captured && w[i + 1].to === w[i].to) return '';
+  return `${mv.to} の${PNJ[mv.piece]}は${stuck(mv.after, mv.to)}、${pvLinks(mv.after, pv, i + 1, 'after')} と取られます。差し引きでは、${netText([mv].concat(seq), mv.color)}。`;
+}
+// A piece that move u (from f) leaves where it was already attacked: why the other side cannot simply
+// take it, when the piece that takes then has nowhere to go and is taken back (for at most the exchange).
+// HTML, '' otherwise.
+function leftNote(f, u) {
+  const c = new Chess(f), m = u ? uciMove(c, u) : null;
+  if (!m) return '';
+  const f2 = c.fen(), nb = nullMove(f), was = new Set(nb ? hanging(nb).map(h => h.sq) : []);
+  for (const h of hanging(f2)) {
+    if (!was.has(h.sq) || h.sq === m.to) continue;
+    const x = capsOf(f2).filter(y => y.to === h.sq && !'pk'.includes(y.piece)).sort((a, b) => see(f2, b) - see(f2, a))[0];
+    if (!x || VAL[h.t] - VAL[x.piece] > 2) continue;
+    const g = new Chess(f2);
+    g.move({from: x.from, to: x.to, promotion: x.promotion});
+    if (!trapped(g.fen(), x.to)) continue;
+    const d = VAL[h.t] - VAL[x.piece], end = d > 0 ? `取り返せるので、${PNJ[h.t]}と${PNJ[x.piece]}の交換で済みます。` : d < 0 ? `取り返せるので、${SIDE[x.color]}のほうが損をします。` : '取り返せます。';
+    return `${h.sq} の${PNJ[h.t]}は狙われたままですが、${esc(moveNo(f2))} ${mvLink(x.san, 'before', [u, x.from + x.to + (x.promotion || '')], 2)} と取られても、${h.sq} の${PNJ[x.piece]}は${stuck(g.fen(), x.to)}${end}`;
+  }
+  return '';
+}
+// The move played took an attacked piece away; the best move b, from the same position, would hit the
+// piece that attacked it instead. {by: the attackers' squares, pn: the name of the piece moved}, or null.
+function counterOf(mv, b, prev) {
+  if (!b || mv.captured || mv.piece === 'k' || b.slice(0, 2) === mv.from) return null;
+  const nb = nullMove(mv.before);
+  if (!nb || !describeMove(mv.before, mv.uci, prev).some(p => p[1] === `狙われていた${PNJ[mv.piece]}を逃がす`)) return null;
+  const by = capsOf(nb).filter(y => y.to === mv.from && see(nb, y) > 0).map(y => y.from);
+  return by.length ? {by, pn: PNJ[mv.piece]} : null;
+}
+// The best move moves the same piece as mv, a capture that loses that piece again: without taking, and
+// the engine's line keeps the piece on the board; or taking, and the piece is taken back at once (a
+// trade). That, in a sentence; '' otherwise.
+function keepText(mv, r, L0, BL) {
+  if (!r.bestUci || r.bestUci.slice(0, 2) !== mv.from || !L0 || L0.pv[0] !== r.bestUci) return '';
+  const b = uciMove(new Chess(mv.before), r.bestUci), i = b ? takenAt(mv.before, L0.pv, mv.from, 6) : -1, pc = PNJ[mv.piece];
+  if (b && !b.captured && i < 0) return `${BL} なら、${PNJ[mv.captured]}は取れませんが、${pc}を失わずに済みます。`;
+  if (b && b.captured && i === 1) return `${BL} なら、${b.captured === mv.piece ? pc + 'どうしを交換する' : pc + 'を' + PNJ[b.captured] + 'と交換する'}形になります。`;
+  return '';
+}
+// What the other side's answer r0 to mv does, in a sentence that starts with head; then a piece of the
+// side that played mv it goes after that stands pinned to its king, so cannot step away. '' when it does
+// nothing nameable, or (sharp) when it neither attacks nor takes anything; also when all it does is take
+// the piece mv moved, a trade the words before it already tell.
+function replyNote(mv, r0, head, sharp) {
+  const u = r0.from + r0.to + (r0.promotion || ''), fy = describeMove(mv.after, u, mv);
+  if (!fy.length || r0.captured && r0.to === mv.to && fy.every(p => /を取(る|り返す)$/.test(p[1]))) return '';
+  if (sharp && !fy.some(p => /を狙|を取|ピン|チェック|串刺し|両取り|圧力/.test(p[1]))) return '';
+  const c = new Chess(mv.after);
+  uciMove(c, u);
+  const B = bmap(c.fen()), sqs = [...new Set(fy.filter(p => p[1].includes('狙')).flatMap(p => [...p[1].matchAll(/（([a-h][1-8])）/g)].map(x => x[1])))];
+  const said = esc(sentence(fy));
+  let t = `${head}${head.endsWith('、') ? said : sp(said)}手です。`;
+  for (const q of sqs) {
+    const pin = B[q] && B[q].c === mv.color ? pinnerOf(B, q) : null;
+    if (pin) { t += `${pname(B, q)}は${pname(B, pin)}にピンされていて、${c.moves({square: q}).length ? 'キングの前からどけません' : '動けません'}。`; break; }
+  }
+  return t;
+}
 // The engine's answer to the move played, when the engine's first choice would have stopped it: what
 // that reply does, in a sentence; '' when there is none.
 function replyReason(mv, r, A0, BL) {
@@ -1947,8 +2081,10 @@ function consequence(mv, sp) {
   if (promo) s += `相手のポーンが${PNJ[promo]}に成ります。`;
   return s;
 }
-// R: the opponent's reply r0, already written out as a link.
-function lossReason(mv, r0, R, sp) {
+// R: the opponent's reply r0, already written out as a link. pv: the engine's line after mv.
+function lossReason(mv, r0, R, sp, pv, prev) {
+  const tc = r0.to !== mv.to ? trapClause(mv, pv, prev) : '';
+  if (tc) return `${PNJ[mv.captured]}を取りましたが、${tc}`;
   const A = bmap(mv.after), mo = motif(mv.after, r0), B = mo.B;
   let head;
   if (r0.captured && r0.to === mv.to) head = `動かした${PNJ[mv.promotion || mv.piece]}が ${R} で取られます。`;
@@ -1993,8 +2129,9 @@ function swingText(mv, r) {
   return `${O}が少し指しやすくなります`;
 }
 // A weak move that loses no material: a known reason if there is one, then what differs from the best
-// line (cs, from compareLines), or else the opponent's answer R and how the game swings.
-function positional(mv, r, cs, BL, R, ex, netP) {
+// line (cs, from compareLines), or else the opponent's answer R (r0) with what it does, and how the
+// game swings. A difference of little weight (the bishop pair, a count of squares) is not the reason.
+function positional(mv, r, cs, BL, R, ex, netP, r0) {
   const me = mv.color, p = mv.before.split(' '), full = +p[5] || 1, B = bmap(mv.before);
   const ks = Object.keys(B).find(s => B[s].t === 'k' && B[s].c === me);
   let tip = '';
@@ -2002,10 +2139,11 @@ function positional(mv, r, cs, BL, R, ex, netP) {
   else if (mv.piece === 'q' && full <= 8) tip = '序盤のクイーンの早出は相手の駒に追われやすく、手損になりがちです。';
   else if (mv.piece === 'p' && ks && 'abcfgh'.includes(ks[0]) && (me === 'w' ? ks[1] <= '2' : ks[1] >= '7') && Math.abs(FILES.indexOf(ks[0]) - FILES.indexOf(mv.from[0])) <= 1) tip = 'キングの前のポーンを動かしたので、キングの守りが薄くなります。';
   const ev = `（${esc(fmt(white(r.bestS, mv.before)))} → ${esc(evalText(mv.after))}）`;
-  const top = cs.filter(x => !(tip && x.k === 'castle')).slice(0, 2);
+  const top = cs.filter(x => x.w >= 4 && !(tip && x.k === 'castle')).slice(0, 2);
   if (top.length) ex.revealsBest = true;
-  const said = top.length ? `${BL} の場合と比べて、${esc(sentence(top.map(x => [x.cont, x.plain])))}${ev}。`
-    : `${R ? `${SIDE[other(me)]}に ${R} と応じられて、` : ''}${esc(swingText(mv, r))}${ev}。`;
+  const O = SIDE[other(me)];
+  const said = top.length ? `${BL} の場合と比べて、${esc(sentence(top.map(x => [x.cont, x.plain])))}${ev}。` + (R && r0 ? replyNote(mv, r0, `${O}の応手は ${R} で、`, true) : '')
+    : `${R ? `${O}に ${R} と応じられて、` : ''}${esc(swingText(mv, r))}${ev}。` + (R && r0 ? replyNote(mv, r0, `${figSan(r0.san)} は`) : '');
   return tip ? tip + said : (netP > 0 ? '駒得にはなりますが、' : netP < 0 ? '' : '駒の損得はありませんが、') + said;
 }
 
@@ -2158,7 +2296,7 @@ function feats(fen) {
     F[c] = {
       act: mine.filter(s => 'nbrq'.includes(B[s].t)).reduce((n, s) => n + attacksFrom(B, s).filter(t => !B[t] || B[t].c !== c).length, 0),
       undev: mine.filter(s => s[1] === home && (B[s].t === 'n' ? 'bg' : B[s].t === 'b' ? 'cf' : '').includes(s[0])),
-      ks, castled: !!ks && ks[1] === home && 'abcgh'.includes(ks[0]),
+      ks, castled: !!ks && ks[1] === home && 'abcgh'.includes(ks[0]), mid: !!ks && 'def'.includes(ks[0]),
       rights: (c === 'w' ? /[KQ]/ : /[kq]/).test(cr),
       kz: ks ? [ks].concat(attacksFrom(B, ks)).reduce((n, s) => n + (att[o][s] || 0), 0) : 0,
       iso: P.filter(s => !P.some(t => Math.abs(fi(t) - fi(s)) === 1)),
@@ -2182,9 +2320,9 @@ function contrasts(mv, Q, P, pl) {
   const add = (k, w, cont, plain, detail) => out.push({k, w, cont, plain, detail});
   const list = a => a.join('・');
   // the kings' shelter
-  if (!p.castled && !p.rights && p.ks && (q.castled || q.rights)) add('castle', 9, 'キャスリングできなくなり', 'キャスリングできなくなります', `${pl}では${S}のキングが ${p.ks} に残り、もうキャスリングできません（最善の手順では${q.castled ? 'キャスリング済み' : 'まだキャスリングできます'}）。`);
-  else if (q.castled && !p.castled && p.ks) add('castle', 5, 'キャスリングが遅れ', 'キャスリングが遅れます', `最善の手順では${S}はキャスリングを済ませますが、${pl}ではキングが ${p.ks} のままです。`);
-  if (!qo.castled && !qo.rights && (po.castled || po.rights)) add('ocastle', 6, `${O}のキングを中央に足止めできず`, `${O}のキングを中央に足止めできません`, `最善の手順なら${O}はもうキャスリングできませんが、${pl}では${po.castled ? 'キャスリングを済ませます' : 'まだキャスリングできます'}。`);
+  if (!p.castled && !p.rights && p.mid && (q.castled || q.rights)) add('castle', 9, 'キャスリングできなくなり', 'キャスリングできなくなります', `${pl}では${S}のキングが ${p.ks} に残り、もうキャスリングできません（最善の手順では${q.castled ? 'キャスリング済み' : 'まだキャスリングできます'}）。`);
+  else if (q.castled && !p.castled && p.mid) add('castle', 5, 'キャスリングが遅れ', 'キャスリングが遅れます', `最善の手順では${S}はキャスリングを済ませますが、${pl}ではキングが ${p.ks} のままです。`);
+  if (!qo.castled && !qo.rights && qo.mid && (po.castled || po.rights)) add('ocastle', 6, `${O}のキングを中央に足止めできず`, `${O}のキングを中央に足止めできません`, `最善の手順なら${O}のキングは ${qo.ks} に残ってもうキャスリングできませんが、${pl}では${po.castled ? `キングが ${po.ks} に逃げています` : 'まだキャスリングできます'}。`);
   if (p.kz - q.kz >= 3) add('kz', 7, `${S}のキングが攻められやすくなり`, `${S}のキングが攻められやすくなります`, `${S}のキングとその周りのマスに${O}の駒が利いている数が、最善の手順の ${q.kz} から${pl}では ${p.kz} に増えます。`);
   if (qo.kz - po.kz >= 3) add('okz', 6, `${O}のキングへの圧力が弱まり`, `${O}のキングへの圧力が弱まります`, `${O}のキングとその周りのマスに${S}の駒が利いている数が、最善の手順の ${qo.kz} から${pl}では ${po.kz} に減ります。`);
   // a file opened toward a king
@@ -2318,7 +2456,7 @@ function detail(mv, r, prev, ex) {
     const eb = cache.get(key(mv.before));
     if (eb && eb.lines[0] && r.cls !== 'forced') ex.cands = candHtml(mv, r, prev, eb, cache.get(key(mv.after)));
     if (!ex.cmp && ex.cmpFor) ex.cmp = compareLines(mv, ex.cmpFor[0], ex.cmpFor[1]);
-    const cm = ex.cmp, pts = cm ? [cm.mat].concat(cm.cs.slice(0, 4).map(x => x.detail)).filter(Boolean) : [];
+    const cm = ex.cmp, pts = cm ? [cm.mat].concat((cm.mat || cm.cs.some(x => x.w >= 4) ? cm.cs : []).slice(0, 4).map(x => x.detail)).filter(Boolean) : [];
     if (pts.length) ex.diff = `<p class="s">最善手と${cm.pl}を、${Math.ceil(cm.n / 2)} 手ほど先の局面で比べると:</p><ul class="pts">${pts.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
     // A book move (or the move that leaves the book): the master games before it, and after it.
     if (mv.bookD && mv.bookD.tot && (r.book || mv.leftBook)) ex.bk = mastersHtml(mv, mv.bookD, 'before', r.bestUci, null);
@@ -2505,7 +2643,7 @@ function whyBest(mv, r, L0, L1, A0, o) {
     }
     else t = gap < 5 ? `2番目の候補 ${alt}（${ev}）より、${S}の勝率が ${g}% ほど高い手です。` : `ほかの手では形勢が悪くなります。2番目の候補 ${alt}（${ev}）でも、${S}の勝率が ${g}% 下がります。`;
     if (gap >= 1 && !o.brief && mine && mine.s.mate == null && s1.mate == null) {
-      const parts = altParts(mv, mine.pv, Lx.pv, gap < 5 ? 6 : 0, (mine.s.cp - s1.cp) / 100);
+      const parts = altParts(mv, mine.pv, Lx.pv, gap < 5 ? 6 : 4, (mine.s.cp - s1.cp) / 100);
       if (parts.length) t += `${alt} だと、${esc(sentence(parts))}。`;
     }
   }
@@ -2541,7 +2679,7 @@ function closeCall(mv, r, BL, L0, A0, prev, cm) {
   const pl = [mv.uci].concat(A0 ? A0.pv : []), n = L0 && A0 ? meetAt(f, L0.pv, pl) : 0, go = !n && r.bestUci && !(sB.mate > 0);
   const on = go ? orderNote(mv, r, L0, A0, BL) : null, rr = go ? replyReason(mv, r, A0, BL) : '';
   const gr = go && !on && !rr && d >= 1 ? goodReason(cm, BL, {minW: 6, mat: false}) : '';
-  const {bf, rm: brm} = bestFacts(f, r.bestUci, prev, L0), xd0 = !n && !on ? unlike(mv, bf, BL, prev) : '', xd = xd0 && brm && xd0.includes('マスをあけて') ? xd0 + brm.note : xd0;
+  const {bf, rm: brm} = bestFacts(f, r.bestUci, prev, L0, mv), xd0 = !n && !on ? unlike(mv, bf, BL, prev) : '', xd = xd0 && brm && xd0.includes('マスをあけて') ? xd0 + brm.note : xd0;
   const mb = go && !on && !rr && !gr && !xd ? roomier(mv, r.bestUci) : '', none = go && !on && !rr && !gr && !xd && !mb;
   if (!(sB.mate > 0)) {
     t += d >= 1 ? `${SIDE[mv.color]}の勝率で ${Math.round(d)}% ほどの、小さな差です。` : eP !== eB ? '差はほとんどありません。' : none ? `数字は同じで、エンジンの候補の順番で ${BL} が上になっただけです。` : '';
@@ -2557,7 +2695,7 @@ function closeCall(mv, r, BL, L0, A0, prev, cm) {
     const first = ow.length ? `${BL} を先に指すのは、${esc(sentence(ow))}ためです。` : '';
     if (on) t += on.t + (rr ? rr + (rr.includes('と指される読み') ? first : '') : first || orderWhy(mv, r, L0, A0, BL, d, nog));
     else t += rr + gr + (xd || mb || (none && bf.length ? `${BL} は${sp(esc(sentence(bf)))}手です。` : ''));
-    t += tacticNote(f, r.bestUci);
+    t += tacticNote(f, r.bestUci) + leftNote(f, r.bestUci);
     if (L0 && L0.pv[0] === r.bestUci && !(on && on.own)) t += lineStory(f, L0.pv, 'before', 1, mv.color, L0.s, null, f, `${BL} のあとは `);
   }
   return t;
@@ -2599,21 +2737,24 @@ function fillExplanation(ex, mv, r, prev, L0, A0, L1, term) {
     if (A0 && A0.s.mate > 0) why = A0.s.mate === 1 ? `次に ${R} でチェックメイトされます。` : `${R} から、${A0.s.mate} 手でチェックメイトされる筋に入りました。`;
     else if (L0.s.mate > 0 && A0 && A0.s.mate < 0) { why = `メイトまでの手数が延びました（最短は ${BL} から ${L0.s.mate} 手）。`; ex.revealsBest = true; }
     else if (L0.s.mate > 0) { why = `${BL} から ${L0.s.mate} 手でチェックメイトできました。`; ex.revealsBest = true; }
-    else if (r0 && netP <= -1 && netB - netP >= 1) why = lossReason(mv, r0, R, sp);
+    else if (r0 && netP <= -1 && netB - netP >= 1) why = lossReason(mv, r0, R, sp, A0 ? A0.pv : null, prev);
     else if (netB >= 1 && netB - netP >= 1) { why = gainReason(mv, sb, BL, netP, netB, ex.cmp ? ex.cmp.cs : []); ex.revealsBest = true; }
-    else why = positional(mv, r, ex.cmp ? ex.cmp.cs : [], BL, R, ex, netP);
+    else why = positional(mv, r, ex.cmp ? ex.cmp.cs : [], BL, R, ex, netP, r0);
     ex.why = (r.cls === 'miss' ? '勝ちにつながる手を逃しました。' : '') + why;
-    const facts = bestFacts(mv.before, r.bestUci, prev, L0).bf;
+    const facts = bestFacts(mv.before, r.bestUci, prev, L0, mv).bf;
     // \u0001 stands for the threat the best move stops; after escaping it becomes the move's chip.
     if (r0 && prevents(mv.before, r.bestUci, r0, mv)) facts.unshift(['\u0001 を防ぎ', '\u0001 を防ぐ']);
     const fx1 = facts.length ? esc(sentence(facts.slice(0, 3))).replace('\u0001', () => mvLink(r0.san, 'after', A0 ? A0.pv.slice(0, 10) : null)) : '';
-    ex.best = `${BL}（${esc(evB)}・${stateOf(r.wpBest)}）` + (fx1 ? `。${fx1}手でした。` : 'でした。') + tacticNote(mv.before, r.bestUci);
+    ex.best = `${BL}（${esc(evB)}・${stateOf(r.wpBest)}）` + (fx1 ? `。${fx1}手でした。` : 'でした。') + tacticNote(mv.before, r.bestUci) + leftNote(mv.before, r.bestUci);
     if (A0 && r0) ex.lines.push({pv: A0.pv, from: 'after', s: A0.s, title: `${game.moves.includes(mv) ? '本譜 ' : ''}${figSan(mv.san)} のあと（${O}の最善の応手）`});
     ex.lines.push(bestLine());
   } else {
     const f0 = describeMove(mv.before, mv.uci, prev), rm = f0.length < 3 ? roomFor(mv.before, [mv.uci].concat(A0 ? A0.pv : [])) : null;
     const facts = withRoom(f0, rm), fs = facts.length ? esc(sentence(facts)) + '手' : '', lead = fs ? fs + 'です。' + (rm ? rm.note : '') : '';
-    const tn = r.cls === 'brilliant' ? '' : tacticNote(mv.before, mv.uci);
+    // after what it does: a piece it takes that cannot get away again, what it threatens, and a piece it
+    // leaves attacked that the other side cannot take for free
+    const tc = r.cls === 'brilliant' ? '' : trapClause(mv, A0 ? A0.pv : null, prev);
+    const tn = r.cls === 'brilliant' ? '' : (tc ? 'ただ、' + tc : '') + tacticNote(mv.before, mv.uci) + leftNote(mv.before, mv.uci);
     if (r.cls === 'brilliant') {
       const pc = PNJ[mv._sacT] || '駒', took = A0 && mv._sacSq && A0.pv[0] && A0.pv[0].slice(2, 4) === mv._sacSq;
       let tail = `相手はこの${pc}を取ると形勢を損ねます。`;
@@ -2633,9 +2774,13 @@ function fillExplanation(ex, mv, r, prev, L0, A0, L1, term) {
     } else {
       ex.cmp = cmpOk ? compareLines(mv, L0.pv, A0.pv, gapP) : null;
       ex.why = lead + tn;
-      const rr = replyReason(mv, r, A0, BL), gr = goodReason(ex.cmp, BL), bfx = bestFacts(mv.before, r.bestUci, prev, L0);
-      const xu = r.bestUci ? unlike(mv, bfx.bf, BL, prev) : '', xd = xu ? xu + (bfx.rm && xu.includes('マスをあけて') ? bfx.rm.note : '') : r.bestUci ? roomier(mv, r.bestUci) : '';
-      ex.why2 = `悪くありませんが、最善は ${BL}（${esc(evB)}）でした。` + (xd ? xd + tacticNote(mv.before, r.bestUci) : '') + rr + gr
+      const rr = replyReason(mv, r, A0, BL), gr = goodReason(ex.cmp, BL, {minW: 4}), bfx = bestFacts(mv.before, r.bestUci, prev, L0, mv);
+      const kp = tc ? keepText(mv, r, L0, BL) : '';
+      const xu = kp || (r.bestUci ? unlike(mv, bfx.bf, BL, prev) : ''), xd = xu ? xu + (bfx.rm && xu.includes('マスをあけて') ? bfx.rm.note : '') : r.bestUci ? roomier(mv, r.bestUci) : '';
+      // the move played comes out ahead in material, and still behind in the evaluation
+      const d = Math.round(Math.max(0, (r.wpBest - r.wpPlayed) * 100));
+      const mat = mv.captured && ex.cmp && ex.cmp.dm <= -1 && d >= 1 ? `駒の損得だけならこの手のほうが得ですが、評価は ${BL} のほうが少し上です（${SIDE[me]}の勝率で ${d}% ほどの差）。` : '';
+      ex.why2 = `悪くありませんが、最善は ${BL}（${esc(evB)}）でした。` + (xd ? xd + tacticNote(mv.before, r.bestUci) + leftNote(mv.before, r.bestUci) : '') + rr + gr + mat
         + (!xd && !rr && !gr && L0 && L0.pv[0] === r.bestUci ? lineStory(mv.before, L0.pv, 'before', 1, mv.color, L0.s, null, mv.before, `${BL} のあとは `) : '');
       ex.revealsBest = true;
     }
