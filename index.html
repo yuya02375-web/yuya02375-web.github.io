@@ -216,6 +216,129 @@ piece.black.pawn{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://w
 .pfx{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-events:none}
 .pfx.pg{position:fixed;z-index:70}
 
+/* The cut for a big moment, made the way chess edit videos make one: with the camera, time and colour
+   rather than with particles. Black bars close in over the frame and film grain runs over it; the board
+   drops to black and white (dark for a brilliant or a great move and for a mate, light for a blunder or
+   a miss). The camera whips in on the piece, rolled, and follows it on a speed ramp: the piece shoots
+   off, glowing and trailing afterimages, hangs in slow motion for most of its way over squares that
+   light up behind it in neon while the frame pushes in, and slams down. The frame freezes for a moment
+   on the landing (a zoom punch, a flash frame: red for a blunder or a miss; impact frames for those and
+   a mate), then shakes it off; the moment's colour floods the frame, the word slams on a beat later, the
+   squares that matter light up (what the piece attacks, the reply that punishes it), and on a mated king
+   a target locks on and lightning strikes. Then the camera whips back out, and the bars and the colour
+   go. cinePlay moves the camera (.cam) with the translate, rotate and scale properties; the push, the
+   punch and the shake are the rig's (.rig), on the screen. */
+.board.cine{overflow:hidden;background:#0b0b0d}
+.board.cine .cam{will-change:translate,rotate,scale}
+.board.cine .arrows,.board.cine .marks{opacity:0}
+.board.cine .sq{transition:background-color .2s}
+.board.cine .sq.lm::before{opacity:0}
+.board.cine .bdg{box-shadow:0 0 0 calc(var(--sqpx,60px)*.035) #fff,0 0 calc(var(--sqpx,60px)*.3) var(--c)}
+.board.cine .bdg.edge{margin-left:calc(var(--sqpx,60px)*-.16)}
+.board.cine.blo .bdg{translate:-50% 150%}
+.board.mono-d{--lt:#8f8f8f;--dk:#5f5f5f}
+.board.mono-l{--lt:#f7f7f7;--dk:#c6c6c6}
+.board.hit .rig{animation:hitk .6s linear both}
+.board.hit.imp-r .rig{animation:hitk .6s linear both,impr .21s step-end both}
+.board.hit.imp-i .rig{animation:hitk .6s linear both,impi .28s step-end both}
+@keyframes hitk{0%,13%{transform:scale(1.14)}17%{transform:scale(1.12) translate(calc(var(--sh,1)*-1.6%),calc(var(--sh,1)*1%))}26%{transform:scale(1.1) translate(calc(var(--sh,1)*1.5%),calc(var(--sh,1)*-1.1%))}36%{transform:scale(1.08) translate(calc(var(--sh,1)*-1.2%),calc(var(--sh,1)*-.8%))}48%{transform:scale(1.06) translate(calc(var(--sh,1)*.9%),calc(var(--sh,1)*.8%))}61%{transform:scale(1.04) translate(calc(var(--sh,1)*-.6%),calc(var(--sh,1)*-.5%))}74%{transform:scale(1.025) translate(calc(var(--sh,1)*.35%),calc(var(--sh,1)*.3%))}87%{transform:scale(1.01) translate(calc(var(--sh,1)*-.15%),0)}100%{transform:none}}
+@keyframes impr{0%{filter:grayscale(1) contrast(3) brightness(.85) sepia(1) saturate(14) hue-rotate(-50deg)}35%{filter:invert(1) grayscale(1) contrast(2.2)}70%{filter:grayscale(1) contrast(3) brightness(.85) sepia(1) saturate(14) hue-rotate(-50deg)}100%{filter:none}}
+@keyframes impi{0%{filter:invert(1) grayscale(1) contrast(2.2)}25%{filter:grayscale(1) contrast(3.5) brightness(1.3)}50%{filter:invert(1) grayscale(1) contrast(2.6)}75%,100%{filter:none}}
+/* on the board, under the pieces: the neon squares; over them, the target on a mated king */
+.glo,.cin{position:absolute;inset:0;pointer-events:none}
+.glo{z-index:1}
+.cin{z-index:3}
+.glo i,.cin i{position:absolute;display:block;width:12.5%;height:12.5%;box-sizing:border-box}
+.nq{--q:var(--cc);background:var(--q);box-shadow:0 0 calc(var(--sqpx,60px)*.32) var(--q),inset 0 0 0 calc(var(--sqpx,60px)*.045) rgba(255,255,255,.55);opacity:0;animation:nqin .16s cubic-bezier(.2,1.6,.4,1) var(--a,0ms) both,nqout .34s ease-in var(--b,1s) forwards}
+.nq.to{background:color-mix(in srgb,var(--q) 65%,#fff)}
+.nq.red{--q:#ff2d3f}
+.nq.grn{--q:#37e05a}
+@keyframes nqin{0%{opacity:0;transform:scale(.25)}100%{opacity:.9;transform:scale(1)}}
+@keyframes nqout{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(.15) rotate(60deg)}}
+.tgt{border-radius:50%;border:calc(var(--sqpx,60px)*.055) solid #ff2d3f;box-shadow:0 0 calc(var(--sqpx,60px)*.22) #ff2d3f,inset 0 0 calc(var(--sqpx,60px)*.18) rgba(255,45,63,.75);opacity:0;animation:tgt var(--life,1.6s) cubic-bezier(.2,1.1,.3,1) var(--dl,0ms) both}
+.tgt::before,.tgt::after{content:"";position:absolute;left:50%;top:-38%;bottom:-38%;width:calc(var(--sqpx,60px)*.05);translate:-50% 0;background:linear-gradient(#ff2d3f 0 22%,transparent 22% 78%,#ff2d3f 78%)}
+.tgt::after{rotate:90deg}
+@keyframes tgt{0%{opacity:0;transform:scale(3) rotate(-120deg)}16%{opacity:1;transform:scale(1.18) rotate(0)}86%{opacity:1;transform:scale(1.26) rotate(40deg)}100%{opacity:0;transform:scale(1.6) rotate(50deg)}}
+/* the piece: in flight (its afterimages under it), then landed */
+.pcs piece.fly{z-index:4;filter:drop-shadow(0 0 calc(var(--sqpx,60px)*.05) #fff) drop-shadow(0 0 calc(var(--sqpx,60px)*.2) var(--cc,#fff)) drop-shadow(calc(var(--sqpx,60px)*.05) 0 0 rgba(255,40,90,.7)) drop-shadow(calc(var(--sqpx,60px)*-.05) 0 0 rgba(0,225,255,.7))}
+.pcs piece.ghost{z-index:3;opacity:var(--go,.4);filter:none}
+.pcs piece.hero{z-index:4;filter:drop-shadow(0 0 calc(var(--sqpx,60px)*.05) #fff) drop-shadow(0 0 calc(var(--sqpx,60px)*.24) var(--cc,#fff))}
+.board.hit .pcs piece.hero{animation:split .34s steps(4,end)}
+@keyframes split{0%{filter:drop-shadow(calc(var(--sqpx,60px)*.1) 0 0 rgba(255,40,90,.85)) drop-shadow(calc(var(--sqpx,60px)*-.1) 0 0 rgba(0,225,255,.85))}50%{filter:drop-shadow(calc(var(--sqpx,60px)*-.06) 0 0 rgba(255,40,90,.7)) drop-shadow(calc(var(--sqpx,60px)*.06) 0 0 rgba(0,225,255,.7))}}
+/* on the screen, over the board: the vignette, the grain, the burst of lines, the colour, the heat (the
+   flash, the shock wave and the lightning are drawn on #pfx). .lum is no stacking context of its own (it
+   comes after .cam, so it is over it), so that the colour and the grain blend with the board; the rig
+   keeps that blending in. */
+.board.cine .rig{isolation:isolate}
+.lum{position:absolute;inset:0;pointer-events:none}
+.lum i{position:absolute;display:block;pointer-events:none}
+.vig{inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 40%,rgba(0,0,0,.55));opacity:0;transition:opacity .3s}
+.board.mono-l .vig{background:radial-gradient(ellipse at 50% 50%,transparent 52%,rgba(0,0,0,.28))}
+.board.in .vig{opacity:1}
+.board.leave .vig{opacity:0}
+.burst{--bl:#fff;left:var(--fx,50%);top:var(--fy,50%);width:260%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:repeating-conic-gradient(from 2deg,var(--bl) 0 .5deg,transparent .5deg 6.1deg),repeating-conic-gradient(from 0deg,var(--bl) 0 .25deg,transparent .25deg 3.7deg);-webkit-mask:radial-gradient(circle,transparent 0 8%,#000 19%);mask:radial-gradient(circle,transparent 0 8%,#000 19%);opacity:0}
+.board.mono-l .burst{--bl:#0d0d0d}
+.board.hit .burst{animation:burst .5s cubic-bezier(.1,.7,.3,1) both}
+@keyframes burst{0%{opacity:0;transform:scale(.5)}12%{opacity:.5}100%{opacity:0;transform:scale(1.15) rotate(5deg)}}
+.heat{left:0;right:0;bottom:0;height:46%;background:linear-gradient(to top,rgba(255,50,0,.5),rgba(255,110,0,.15) 50%,transparent);opacity:0;animation:heat var(--life,1.6s) ease-out var(--dl,0ms) both}
+@keyframes heat{0%{opacity:0}12%{opacity:1}65%{opacity:.75}100%{opacity:0}}
+/* the moment's colour flooding the frame from the landing, and film grain */
+.tint{inset:0;background:var(--cc);mix-blend-mode:color;opacity:0}
+.board.lit .tint{animation:tint var(--life,1.6s) ease-out both}
+@keyframes tint{0%{opacity:.6}12%{opacity:.34}76%{opacity:.26}100%{opacity:0}}
+.grain{inset:-40%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");mix-blend-mode:overlay;opacity:0;transition:opacity .3s;animation:grain .45s steps(1,end) infinite}
+.board.in .grain{opacity:.16}
+.board.in.leave .grain{opacity:0}
+@keyframes grain{0%{translate:0 0}20%{translate:-6% 3%}40%{translate:4% -5%}60%{translate:-3% -2%}80%{translate:5% 4%}}
+/* the black bars, over everything but the word (as high as CAM_LB says: the camera frames what is
+   between them) */
+.lbx{position:absolute;inset:0;z-index:9;pointer-events:none;overflow:hidden;border-radius:inherit}
+.lbx::before,.lbx::after{content:"";position:absolute;left:0;right:0;height:9%;background:#000;transition:translate .3s cubic-bezier(.3,.7,.2,1)}
+.lbx::before{top:0;translate:0 -101%}
+.lbx::after{bottom:0;translate:0 101%}
+.board.in .lbx::before,.board.in .lbx::after{translate:0 0}
+.board.in.leave .lbx::before{translate:0 -101%}
+.board.in.leave .lbx::after{translate:0 101%}
+/* the flash, and the word slammed onto the screen (with a colour split as it lands) */
+.hitflash{position:absolute;inset:0;z-index:8;pointer-events:none;border-radius:inherit;opacity:0;background:radial-gradient(circle at var(--fx,50%) var(--fy,50%),#fff 0 16%,color-mix(in srgb,var(--cf,#fff) 85%,transparent) 50%,color-mix(in srgb,var(--cf,#fff) 55%,transparent))}
+.board.hit .hitflash{animation:bflash .4s ease-out both}
+@keyframes bflash{0%,15%{opacity:.95}100%{opacity:0}}
+.ttl{position:absolute;inset:0;z-index:10;pointer-events:none;overflow:hidden;border-radius:inherit}
+.hed{position:absolute;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:calc(var(--hs,60px)*.1);rotate:-5deg;opacity:0}
+.hed.lo{bottom:12%}
+.hed.hi{top:12%}
+.hed b{position:relative;display:block;font:italic 400 var(--hs,60px)/.9 Impact,Haettenschweiler,"Arial Narrow Bold","Arial Black",sans-serif;letter-spacing:.012em;color:#fff;white-space:nowrap;text-shadow:.045em 0 #000,-.045em 0 #000,0 .045em #000,0 -.045em #000,.032em .032em #000,-.032em .032em #000,.032em -.032em #000,-.032em -.032em #000,0 .1em 0 rgba(0,0,0,.55),0 0 .22em var(--cc),0 0 .6em var(--cc)}
+.hed b::before,.hed b::after{content:attr(data-t);position:absolute;inset:0;text-shadow:none;mix-blend-mode:screen;opacity:0}
+.hed b::before{color:#ff1f5a}
+.hed b::after{color:#00e5ff}
+.hed small{display:flex;align-items:center;gap:.4em;padding:.2em .6em;border-radius:4px;background:rgba(0,0,0,.74);box-shadow:0 0 0 1px rgba(255,255,255,.16),0 0 .8em color-mix(in srgb,var(--cc) 45%,transparent);font:800 calc(var(--hs,60px)*.27)/1 var(--num);color:#fff;white-space:nowrap}
+.hed small em{font-style:normal;font-weight:700;opacity:.78}
+.hed .tcbd{display:grid;place-items:center;flex:none;width:1.3em;height:1.3em;border-radius:50%;background:var(--cb,var(--cc));font-family:var(--num);font-size:.92em;font-weight:700;letter-spacing:-.06em;line-height:1}
+.hed .tcbd svg{width:62%;height:62%}
+.board.lit .hed{animation:hlin .44s cubic-bezier(.2,1.35,.35,1) .16s both}
+.board.lit .hed b::before{animation:spl1 .52s steps(6,end) .19s both}
+.board.lit .hed b::after{animation:spl2 .52s steps(6,end) .19s both}
+@keyframes hlin{0%{opacity:0;transform:scale(2.6);filter:blur(6px)}32%{opacity:1;filter:none}100%{opacity:1;transform:none}}
+@keyframes spl1{0%{opacity:.95;transform:translate(-.07em,.02em)}33%{opacity:.85;transform:translate(.05em,-.025em)}66%{opacity:.5;transform:translate(-.03em,.01em)}100%{opacity:0;transform:none}}
+@keyframes spl2{0%{opacity:.95;transform:translate(.07em,-.02em)}33%{opacity:.85;transform:translate(-.05em,.025em)}66%{opacity:.5;transform:translate(.03em,-.01em)}100%{opacity:0;transform:none}}
+.board.lit.leave .hed{animation:hlout .26s ease-in both}
+@keyframes hlout{0%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.3);filter:blur(5px)}}
+/* the cuts' effects, played once over the board at almost no opacity, before the first cut (cineWarm) */
+.board.warm{position:absolute;inset:0;width:auto;z-index:30;opacity:.003;pointer-events:none}
+
+/* a phone (.lite): the same cut without the layers that cost the most to paint each frame */
+.board.lite .grain{display:none}
+.board.lite .nq{box-shadow:none}
+.board.lite .tint{mix-blend-mode:normal}
+.board.lite.lit .tint{animation-name:tintl}
+@keyframes tintl{0%{opacity:.3}12%{opacity:.14}76%{opacity:.1}100%{opacity:0}}
+.board.lite .pcs piece.fly{filter:none}
+.board.lite .pcs piece.hero{filter:drop-shadow(0 0 calc(var(--sqpx,60px)*.12) var(--cc,#fff))}
+.board.lite.hit .pcs piece.hero{animation:none}
+.board.lite .hed b::before,.board.lite .hed b::after{display:none}
+@keyframes hlinl{0%{opacity:0;transform:scale(2.2)}32%{opacity:1}100%{opacity:1;transform:none}}
+.board.lite.lit .hed{animation-name:hlinl}
+
 /* the review panel: two tabs, the review's progress, the views, and the controls at its foot */
 .side{position:relative;min-height:0}
 .panel{display:flex;flex-direction:column;background:var(--panel);border-radius:14px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.055),0 1px 2px rgba(0,0,0,.3),0 18px 44px rgba(0,0,0,.32)}
@@ -254,8 +377,7 @@ piece.black.pawn{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://w
 .panel h2{margin:0;font-size:15px;font-weight:700;color:var(--ink)}
 .eh{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap}
 .st{flex:1;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums;word-break:keep-all}
-.st.busy::before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:var(--live);vertical-align:1px;animation:beat 1.2s ease-in-out infinite}
-@keyframes beat{50%{opacity:.35;transform:scale(.7)}}
+.st.busy::before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:var(--live);vertical-align:1px}
 @keyframes spin{to{transform:rotate(1turn)}}
 .lines{display:grid;gap:2px;min-height:92px;align-content:start;margin-top:-6px}
 .ln{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:0;background:transparent;border-radius:4px;padding:6px;cursor:pointer;transition:background .12s}
@@ -296,7 +418,7 @@ piece.black.pawn{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://w
 .vh .why.op{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:6px;background:#f3f1ed;color:#4b4844;font-size:14px;line-height:1.7}
 .vh .why.op svg{flex:none;width:15px;height:15px;margin-top:4px;color:#9b968f}
 .vh .why.op b{color:#312e2b}
-.vh.wait .bd{animation:beat 1.2s ease-in-out infinite}
+.vh.wait .bd{}
 .evc{align-self:start;min-width:3.2em;padding:3px 7px;border-radius:4px;text-align:center;font-family:var(--num);font-weight:700;font-size:14px;line-height:1.3;font-variant-numeric:tabular-nums}
 .evc.w{background:#fff;color:#312e2b;box-shadow:inset 0 0 0 1px #d3d1cd}
 .evc.b{background:#403d39;color:#fff}
@@ -433,8 +555,7 @@ piece.black.pawn{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://w
 /* the review: progress, then a summary laid out like a chess site's game review */
 .prog{height:5px;border-radius:3px;background:#403d39;overflow:hidden}
 .prog i{position:relative;display:block;height:100%;width:0;overflow:hidden;border-radius:3px;background:var(--acc);transition:width .35s}
-.prog i::after{content:"";position:absolute;top:0;bottom:0;left:-24px;right:0;background:repeating-linear-gradient(-45deg,rgba(255,255,255,.2) 0 8px,transparent 8px 16px);animation:stripes .7s linear infinite}
-@keyframes stripes{to{transform:translateX(22.6px)}}
+.prog i::after{content:"";position:absolute;top:0;bottom:0;left:-24px;right:0;background:repeating-linear-gradient(-45deg,rgba(255,255,255,.2) 0 8px,transparent 8px 16px)}
 .sum{display:grid;grid-template-columns:max-content minmax(0,1fr) 24px minmax(0,1fr);gap:5px 8px;align-items:center;font-size:14px}
 .sum .sr{display:contents}
 .sum .k{color:var(--ink2);font-weight:600;white-space:nowrap}
@@ -545,6 +666,61 @@ piece.black.pawn{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://w
 .tab{border:0;background:transparent;padding:10px 12px;font-weight:700;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px;color:var(--mute)}
 .tab.on{color:var(--ink);border-bottom-color:var(--acc)}
 .tp{display:grid;gap:10px}
+/* setting up a position: the board between its two rows of pieces, the choices beside it */
+.tp[hidden]{display:none}
+.dlg.wide{width:min(820px,100%)}
+.ed{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:18px;align-items:start}
+.edl{display:grid;gap:8px;width:min(100%,calc((100svh - 236px)/1.29));min-width:200px;margin:0 auto}
+.edp{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:4px;border-radius:8px;background:var(--panel3)}
+.edp button{position:relative;aspect-ratio:1;padding:0;border:0;border-radius:6px;background:rgba(255,255,255,.1);color:var(--mute);cursor:pointer;touch-action:none}
+.edp button:hover{background:rgba(255,255,255,.2)}
+.edp button[aria-pressed=true]{background:#81b64c;color:#fff}
+.edp button svg{width:56%;height:56%;pointer-events:none}
+.edp piece,.edg piece{display:block;width:100%;height:100%;background-size:cover;background-repeat:no-repeat;pointer-events:none}
+.edb{position:relative;aspect-ratio:1;border-radius:4px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+.edq{position:absolute;inset:0;display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr)}
+.edq .sq.on::before{content:"";position:absolute;inset:0;background:rgba(255,255,51,.5)}
+.edq .sq.hv::after{content:"";position:absolute;inset:0;background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 3px rgba(255,255,255,.85)}
+.edq .sq.bad::before{content:"";position:absolute;inset:0;background:rgba(240,60,50,.55)}
+.edq .cr{font-size:10px}
+.edz{position:absolute;inset:0;pointer-events:none}
+.edz piece{position:absolute;width:12.5%;height:12.5%;background-size:cover;background-repeat:no-repeat}
+.edz piece.lift{opacity:.3}
+.edz piece.put{animation:edput .16s cubic-bezier(.2,1.5,.4,1)}
+@keyframes edput{from{scale:.6}}
+.edg{position:fixed;left:0;top:0;z-index:80;pointer-events:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4))}
+.edc{display:grid;gap:12px;align-content:start}
+.edh,.edm{margin:0;font-size:13.5px;line-height:1.55;color:var(--mute)}
+.edm{min-height:3.1em}
+.edm.bad{color:#ff8f80}
+.edt{display:flex;flex-wrap:wrap;gap:6px}
+.edt .btn{flex:1 1 28%;padding-left:8px;padding-right:8px;white-space:nowrap}
+.edr{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px}
+.edr.cs{display:grid;gap:7px;justify-content:stretch}
+.edk{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.edk button{min-height:34px;border:0;border-radius:6px;background:var(--panel3);color:var(--mute);font-weight:700;font-size:13px;cursor:pointer}
+.edk button[aria-pressed=true]{background:#81b64c;color:#fff}
+.edk button:disabled{opacity:.4;cursor:default}
+.edf{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
+.edf input{width:100%;min-width:0;font-size:12.5px}
+#edGo{width:100%}
+#edGo:disabled{opacity:.45;cursor:default}
+@media(max-width:699px){
+  .dlg.wide{padding:14px}
+  .ed{grid-template-columns:minmax(0,1fr);gap:12px}
+  .edl{width:min(100%,calc((100svh - 400px)/1.29));gap:6px}
+  .edt{flex-wrap:nowrap;gap:5px}
+  .edt .btn{flex:1 1 auto;padding:0 4px;font-size:12.5px}
+  .edc{gap:9px}
+  .edgo{position:sticky;bottom:-14px;margin:0 -14px -14px;padding:8px 14px 12px;background:var(--panel);box-shadow:0 -8px 14px -6px rgba(0,0,0,.4)}
+  .edh{display:none}
+  .edm{min-height:0}
+  .edr.cs{display:flex;justify-content:space-between}
+  .edr.cs>b{font-size:12.5px;white-space:nowrap}
+  .edk{grid-template-columns:repeat(4,auto);gap:4px}
+  .edk button{padding:0 5px;font-size:11px;white-space:nowrap}
+  .edf input{font-size:16px}
+}
 textarea,input[type=text]{width:100%;border:1px solid var(--edge2);border-radius:5px;background:var(--panel3);padding:10px 12px;font-size:16px}
 textarea:focus,input[type=text]:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(129,182,76,.25)}
 textarea{min-height:170px;resize:vertical;line-height:1.45}
@@ -759,7 +935,12 @@ button.srw{cursor:pointer}
 /* the coach stands at the foot of a white bubble */
 .coach{grid-template-columns:58px minmax(0,1fr);gap:12px;align-items:end}
 .cav,.cav svg{display:block;width:58px;height:auto}
-.cav{border-radius:0;background:none;box-shadow:none;overflow:visible}
+.cav{position:relative;border-radius:0;background:none;box-shadow:none;overflow:visible}
+/* the knight, turned to face what it says; a soft shadow under its foot */
+.cav piece{position:relative;display:block;width:122%;margin:0 -11%;aspect-ratio:1;background-size:cover;background-repeat:no-repeat;transform:scaleX(-1)}
+.cav::before{content:"";position:absolute;left:6%;right:2%;bottom:1px;height:9px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.5),transparent)}
+#card.enter .cav piece{animation:nod .42s cubic-bezier(.3,1.5,.5,1) both;transform-origin:50% 92%}
+@keyframes nod{0%{transform:scaleX(-1) rotate(0)}40%{transform:scaleX(-1) translateY(-7%) rotate(-7deg)}100%{transform:scaleX(-1) rotate(0)}}
 .vh{padding:13px 14px;border-radius:9px;background:#fff;box-shadow:none}
 .vh::before{left:-10px;top:auto;bottom:20px;width:12px;height:18px;border-radius:0;background:#fff;transform:none;clip-path:polygon(100% 0,100% 100%,0 72%)}
 .vh .t{font-size:16.5px;color:#312e2b}
@@ -822,6 +1003,7 @@ button.srw{cursor:pointer}
   .bar #bMine{order:1}
   .bar #bFlip{order:2}
   .bar #bPen{order:3}
+  .bar #bEdt{order:2}
   .bar #bCfg{order:4}
   .bar #bMine .nb{position:absolute;top:3px;right:12px}
   .bar #bCfg{margin-top:auto}
@@ -897,6 +1079,7 @@ button.srw{cursor:pointer}
   <div class="logo cg-wrap" aria-hidden="true"><piece class="knight white" data-g="♞"></piece></div>
   <h1 data-enk="title">チェス解析ボード</h1>
   <button class="btn ic" id="bFlip" type="button" aria-label="盤を反転" data-en-aria-label="Flip board" data-en-title="Flip board (F key)" title="盤を反転（F キー）"><svg viewBox="0 0 24 24"><path d="M7.5 19V5M7.5 5 4 8.5M7.5 5 11 8.5M16.5 5v14m0 0L13 15.5m3.5 3.5 3.5-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sbt" data-en="Flip">盤を反転</span></button>
+  <button class="btn ic" id="bEdt" type="button" aria-haspopup="dialog" aria-label="盤面を作る" data-en-aria-label="Set up a position" title="盤面を作る" data-en-title="Set up a position"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 13h7v7h-7z" fill="currentColor"/><path d="M4.9 13.9h5.2v5.2H4.9zM16.5 3.6v7M13 7.1h7" fill="none" stroke="currentColor" stroke-width="1.9"/></svg><span class="sbt" data-en="Set up">盤面</span></button>
   <button class="btn ic" id="bPen" type="button" aria-pressed="false" aria-label="矢印と印を描く" data-en-aria-label="Draw arrows and marks" data-en-title="Draw (while on, left-click or tap to draw arrows and square marks; right-click draws even when off)" title="描く（オンのあいだは、左クリックやタップで矢印とマスの印を描きます。右クリックなら、オフでも描けます）"><svg viewBox="0 0 24 24"><path d="M4 20l1.1-4.4L15.3 5.4a2 2 0 0 1 2.8 0l.5.5a2 2 0 0 1 0 2.8L8.4 18.9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M13.4 7.3l3.3 3.3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="sbt" data-en="Draw">描く</span></button>
   <button class="btn ic" id="bCfg" type="button" aria-haspopup="dialog" aria-label="設定" data-en-aria-label="Settings" data-en-title="Settings" title="設定"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10.2 2.5h3.6l.5 2.5c.6.2 1.1.5 1.6.9l2.4-.9 1.8 3.1-1.9 1.7a7 7 0 0 1 0 1.9l1.9 1.7-1.8 3.1-2.4-.9c-.5.4-1 .7-1.6.9l-.5 2.5h-3.6l-.5-2.5c-.6-.2-1.1-.5-1.6-.9l-2.4.9-1.8-3.1 1.9-1.7a7 7 0 0 1 0-1.9L3.9 8.1 5.7 5l2.4.9c.5-.4 1-.7 1.6-.9zM12 14.1a3.3 3.3 0 1 0 0-6.6 3.3 3.3 0 0 0 0 6.6z" transform="translate(0 1.2)"/></svg><span class="sbt" data-en="Settings">設定</span></button>
   <button class="btn net" id="bMine" type="button"></button>
@@ -912,14 +1095,20 @@ button.srw{cursor:pointer}
           <div class="cam" id="cam">
             <div class="sqs" id="sqs"></div>
             <svg class="marks" id="marks" viewBox="0 0 8 8" aria-hidden="true"></svg>
+            <div class="glo" id="glo" aria-hidden="true"></div>
             <div class="pcs" id="pcs"></div>
+            <div class="cin" id="cin" aria-hidden="true"></div>
             <svg class="arrows" id="arrows" viewBox="0 0 8 8" aria-hidden="true"></svg>
             <svg class="arrows" id="draw" viewBox="0 0 8 8" aria-hidden="true"></svg>
             <div class="bdg" id="bdg" hidden></div>
             <div class="fx" id="fx" aria-hidden="true"></div>
           </div>
+          <div class="lum" id="lum" aria-hidden="true"></div>
           <canvas class="pfx" id="pfx" aria-hidden="true"></canvas>
         </div>
+        <div class="hitflash" aria-hidden="true"></div>
+        <div class="lbx" aria-hidden="true"></div>
+        <div class="ttl" id="ttl" aria-hidden="true"></div>
         <div class="promo" id="promo" hidden></div>
       </div>
     </div>
@@ -995,6 +1184,7 @@ button.srw{cursor:pointer}
     <div class="cset" id="cpSet">
       <div class="srw"><span class="sl"><b data-en="Board colors">盤の色</b></span><div class="sws" id="cBoard"><button class="swb" type="button" data-v="green" aria-pressed="false" aria-label="グリーン" data-en-aria-label="Green" title="グリーン" data-en-title="Green"></button><button class="swb" type="button" data-v="midnight" aria-pressed="false" aria-label="ミッドナイト" data-en-aria-label="Midnight" title="ミッドナイト" data-en-title="Midnight"></button><button class="swb" type="button" data-v="wood" aria-pressed="false" aria-label="木目" data-en-aria-label="Wood" title="木目" data-en-title="Wood"></button><button class="swb" type="button" data-v="amethyst" aria-pressed="false" aria-label="アメジスト" data-en-aria-label="Amethyst" title="アメジスト" data-en-title="Amethyst"></button><button class="swb" type="button" data-v="gray" aria-pressed="false" aria-label="グレー" data-en-aria-label="Gray" title="グレー" data-en-title="Gray"></button></div></div>
       <button class="srw" id="bArr" type="button" role="switch" aria-checked="true"><span class="sl"><b data-en="Best-move arrows">最善手の矢印</b><small data-en="Shows the best move instead of the last move (green) and, in Analysis, the next best move (blue) on the board.">直前の手の代わりの最善手（緑）と、「分析」での次の最善手（青）を、盤の上に矢印で示します。</small></span><i class="tgl" aria-hidden="true"></i></button>
+      <button class="srw" id="bCine" type="button" role="switch" aria-checked="true"><span class="sl"><b data-en="Effects for big moves">すごい手の演出</b><small data-en="The board zooms in on brilliant and great moves, misses, blunders and checkmate.">ブリリアント・好手・見逃し・大悪手・チェックメイトで、盤に寄って見せます。</small></span><i class="tgl" aria-hidden="true"></i></button>
       <button class="srw" id="bSnd" type="button" role="switch" aria-checked="true"><span class="sl"><b data-en="Sound">効果音</b><small data-en="Plays the sounds of the pieces, and a chime for brilliant and great moves.">駒の音と、ブリリアント・好手の音を鳴らします。</small></span><i class="tgl" aria-hidden="true"></i></button>
       <div class="srw"><span class="sl"><b>言語 / Language</b></span><div class="seg" id="cLang"><button type="button" data-v="ja" lang="ja">日本語</button><button type="button" data-v="en" lang="en">English</button></div></div>
       <div class="srw"><label class="sl" for="depth"><b data-en="Analysis depth">解析の深さ</b><small data-en="Deeper is more accurate but takes longer. Once every position is read, the engine goes a little deeper, and then rests.">深いほど正確ですが、時間がかかります。読み終えたあとは、もう少し深く読んでから休みます。</small></label><select id="depth"><option>12</option><option>14</option><option selected>16</option><option>18</option><option>20</option><option>22</option></select></div>
@@ -1018,6 +1208,7 @@ button.srw{cursor:pointer}
     <div class="dh"><h2 id="dlgT" data-en="Load a game">棋譜を読み込む</h2><button class="btn ic" id="dClose" type="button" aria-label="閉じる" data-en-aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
     <div class="tabs" role="tablist">
       <button class="tab on" type="button" data-t="tpPaste" role="tab" data-en="Paste / File">貼り付け・ファイル</button>
+      <button class="tab" type="button" data-t="tpEdit" role="tab" data-en="Set up">盤面を作る</button>
       <button class="tab net" type="button" data-t="tpUser" role="tab" data-enk="link"><span class="lw">Chess.com・Lichess </span>連携</button>
     </div>
     <div class="tp" id="tpPaste">
@@ -1032,6 +1223,24 @@ button.srw{cursor:pointer}
       <p class="note" data-en="You can copy a game's PGN from &quot;Share&quot; or &quot;Export&quot; on its page on Chess.com or Lichess.">Chess.com や Lichess の対局画面の「共有」や「エクスポート」から PGN をコピーできます。</p>
       <p class="note hov" data-en="You can also drop a .pgn file anywhere on this page, or press Ctrl+V (⌘V on a Mac) with this window closed to open a copied game at once.">.pgn ファイルは、ページのどこに置いても開けます。コピーした棋譜は、この画面を開かずに Ctrl+V（Mac は ⌘V）を押すだけでも読み込めます。</p>
       <p class="note lnk" data-en="This link version cannot talk to other sites, so it cannot connect to Chess.com or Lichess. Copy a game's PGN and paste it here.">このリンク版はほかのサイトと通信できないので、Chess.com・Lichess との連携はありません。対局の PGN をコピーして、ここに貼り付けてください。</p>
+    </div>
+    <div class="tp" id="tpEdit" hidden>
+      <div class="ed">
+        <div class="edl">
+          <div class="edp" id="edT"></div>
+          <div class="edb" id="edB" role="group" aria-label="作る盤面" data-en-aria-label="Position being set up"><div class="edq" id="edQ"></div><div class="edz" id="edZ"></div></div>
+          <div class="edp" id="edU"></div>
+        </div>
+        <div class="edc">
+          <p class="edh" id="edH"></p>
+          <div class="edt"><button class="btn sm" id="edUndo" type="button" data-en="Undo">戻す</button><button class="btn sm" id="edNow" type="button" data-en="Current">今の局面</button><button class="btn sm" id="edInit" type="button" data-en="Start">初期配置</button><button class="btn sm" id="edClr" type="button" data-en="Clear">空にする</button><button class="btn sm" id="edFlip" type="button" data-en="Flip">反転</button></div>
+          <div class="edr"><b data-en="To move">手番</b><div class="seg" id="edS"><button type="button" data-v="w" data-en="White">白</button><button type="button" data-v="b" data-en="Black">黒</button></div></div>
+          <div class="edr cs"><b data-en="Castling">キャスリング</b><div class="edk" id="edK"><button type="button" data-v="K" data-en="White O-O">白 O-O</button><button type="button" data-v="Q" data-en="White O-O-O">白 O-O-O</button><button type="button" data-v="k" data-en="Black O-O">黒 O-O</button><button type="button" data-v="q" data-en="Black O-O-O">黒 O-O-O</button></div></div>
+          <label class="edf"><b>FEN</b><input type="text" id="edF" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+          <div class="edgo"><p class="edm" id="edM" role="status"></p>
+          <button class="btn pri big" id="edGo" type="button" data-en="Analyze this position">この局面を解析</button></div>
+        </div>
+      </div>
     </div>
     <div class="tp" id="tpUser" hidden>
       <p class="note" data-en="Enter your username to list your recent games here; when you have new games, the button at the top shows how many. Only public games are read, so no sign-in or password is needed. One site is enough.">自分のユーザー名を入れると、最近の対局がここに並び、新しい対局があると上のボタンに件数が出ます。読むのは公開されている対局だけなので、ログインやパスワードは要りません。片方だけでもかまいません。</p>
@@ -1459,7 +1668,7 @@ const revLooking = () => rev.look.length > 0 || rev.ws.some(R => R.busy && R.loo
 // do not count: the score stays on the screen meanwhile).
 const revBusy = () => rev.q.some(f => !rev.side.has(f)) || rev.ws.some(R => R.busy && !R.deep && !rev.side.has(R.fen));
 const DEEP_MAX = 22;   // where the reading ends: the engines rest then, and leave the computer to other work
-const LIVE_GO = 'go depth 32 movetime 45000';   // the position on the board: as deep, and as long, as it is read
+const LIVE_GO = 'go depth 26 movetime 15000';   // the position on the board: as deep, and as long, as it is read
 
 /* ---------- chess helpers ---------- */
 function terminal(f) {
@@ -3804,7 +4013,7 @@ function onLive(l) {
     const o = parseInfo(l);
     if (o.nps) live.nps = o.nps;
     if (!o.bound) putEval(live.curFen, o);
-    sched(); dirty();
+    engSched(); dirty();
   }
 }
 function needsReview(f) {
@@ -3876,6 +4085,7 @@ function deepPick(R) {
     R.w.postMessage('go depth ' + rev.depth);
     return;
   }
+  if (rev.ws.some(o => o !== R && o.busy && o.deep && !o.xtra)) return;   // one engine reads on; the others leave the computer to the page
   let pick = null, ps = Infinity;
   const past = rev.ws.some(o => o !== R && o.busy && o.past);   // one engine is on that already
   for (const c of deepCands()) {
@@ -4015,7 +4225,7 @@ function srcOf(h) {
 function loadText(text, opt) {
   opt = opt || {};
   const d = parseGame(text);
-  stopAuto(); quiz = null;
+  stopAuto(); quiz = null; cineStop(); evW = null;
   game = buildGame(d);
   game.sample = !!opt.sample;
   br = null; sel = null; targets = new Set(); marks.clear();
@@ -4028,7 +4238,7 @@ function loadText(text, opt) {
   lichessStudy(game);
 }
 function newFree() {
-  stopAuto(); quiz = null;
+  stopAuto(); quiz = null; cineStop(); evW = null;
   game = buildGame({start: START, moves: [], headers: {}, free: true});
   br = null; cur = 0; sel = null; targets = new Set(); marks.clear();
   store.set('ca.pgn', '');
@@ -4100,12 +4310,21 @@ async function lichessStudy(g) {
 
 /* ---------- navigation ---------- */
 function go(anim) {
-  peekHide();
+  cineStop(); peekHide();
   const mv = curNode().move;
   revSort();
+  // A big moment the player has just stepped onto gets its cut (cinePlay): the piece then slides in
+  // slowly, and its sound waits for the landing.
+  const ck = mv && !quiz && performance.now() - fxArm < 1500 ? cineKind(mv, resultOf(mv, prevOf())) : null;
+  const slid = !!ck && !!anim && anim === mv && !RM.matches;
+  cineNext = ck ? {mv, kind: ck, slid, at: performance.now()} : null;
   if (ui.tab === 'rev' && ui.view === 'sum') setView('move', true);
-  if (document.hidden) renderAll(anim); else { drawBoard(anim); drawNav(); restSoon(); }
-  if (anim) moveSound(anim);
+  if (document.hidden) renderAll(anim); else {
+    drawBoard(anim); drawNav();
+    // During a cut the card and the lists wait for the landing: they would give the verdict away, and cost the cut frames.
+    if (cine.kind) { cancelAnimationFrame(restF); clearTimeout(restT); restF = restT = 0; cine.rest = true; } else restSoon();
+  }
+  if (anim) moveSound(anim, slid ? (CINE[ck].pre + CINE[ck].T) / 1000 : 0, !!ck);
   liveGo(curNode().fen);
   clearTimeout(focusT); focusT = setTimeout(deepFocus, 300);   // not on every step of a fast scroll
   store.set('ca.ply', String(br ? br.at : cur));
@@ -4206,7 +4425,7 @@ function playThrough() {
     autoT = 0;
     if (!running) return;
     if (quiz || atEnd() || ['ovl', 'cfg'].some(id => !$(id).hidden)) { stopAuto(); return; }
-    if (document.hidden) { cut = true; autoT = setTimeout(tick, 250); return; }
+    if (cine.kind || document.hidden) { cut = true; autoT = setTimeout(tick, 250); return; }
     if (cut) { cut = false; autoT = setTimeout(tick, 1500); return; }
     step();
     const mv = curNode().move, r = mv && resultOf(mv, prevOf());
@@ -4252,7 +4471,7 @@ const weakOf = c => game.moves.map((m, k) => m.color === c && m._res && BAD.incl
 function drillStart(c, ks) {
   ks = ks || weakOf(c);
   if (!ks.length) return;
-  if (flipped !== (c === 'b')) { flipped = c === 'b'; renderAll(null); }
+  if (flipped !== (c === 'b')) { flipped = c === 'b'; cineStop(); renderAll(null); }
   drillGo({c, ks, i: -1, ok: 0, left: [], g: game});
 }
 function drillGo(D) {
@@ -4558,6 +4777,7 @@ const pfx = (() => {
   };
 })();
 const fx = {
+  clear() { pfx.clear('pfx'); },
   confetti(n) { if (!RM.matches) pfx.confetti(n); }
 };
 function kingSq(f) {
@@ -4565,11 +4785,355 @@ function kingSq(f) {
   for (let r = 0; r < 8; r++) for (let x = 0; x < 8; x++) { const p = b[r][x]; if (p && p.type === 'k' && p.color === c.turn()) return FILES[x] + (8 - r); }
   return null;
 }
-// The sound for the verdict on the move just stepped onto: a chime for a brilliant or a great move.
+// The verdict on the move just stepped onto: a big moment gets its cut, or without one (switched off, or
+// less motion asked for) a chime for a brilliant or a great move.
 function moveFx(mv, r) {
+  const cn = cineNext && cineNext.mv === mv && performance.now() - cineNext.at < 200 ? cineNext : null;
+  cineNext = null;
+  const ck = cn ? cn.kind : quiz ? null : cineKind(mv, r);
+  if (ck) { cinePlay(ck, mv, r, !!(cn && cn.slid), cn && cn.an); return; }
   if (terminal(mv.after) === 'mate') return;   // the move's own sound is already the mate chord
   if (r.cls === 'brilliant') snd.play('brill', 0.1);
   else if (r.cls === 'great') snd.play('great', 0.1);
+}
+// Brilliant and great moves, blunders, misses and mates get a short cut, made the way chess "edit"
+// videos make one (the cut's styles say what happens). Any step, click or new game cuts it off.
+// z: the zoom; rot: the camera's roll (degrees); pre: the camera whipping in before the piece sets off;
+// T: its flight (on the speed ramp, RAMP); hold: from the landing to the camera's way back out (all in
+// ms); tone: the board dark (d) or light (l); w: the word slammed on; neon: the glow, and the colour that
+// floods the frame; flash: the flash's colour; sh: how hard the landing shakes; boom: how loud it lands;
+// sting: the sound after it; imp: impact frames, red (r) or inverted (i); flare: a streak of light across
+// the frame; heat: a red heat rising; bolts: how many bolts of lightning strike a mated king.
+const CINE = {
+  brilliant: {z: 1.85, rot: -7, pre: 240, T: 760, hold: 1400, tone: 'd', w: 'BRILLIANT', neon: '#19e3d3', sh: 0.8, boom: 1, sting: 'brill', flare: 1},
+  great: {z: 1.7, rot: 6, pre: 220, T: 660, hold: 1200, tone: 'd', w: 'GREAT MOVE', neon: '#4c9dff', sh: 0.6, boom: 0.7, sting: 'great', flare: 1},
+  miss: {z: 1.7, rot: -6, pre: 220, T: 640, hold: 1200, tone: 'l', w: 'MISSED IT', neon: '#ff6a4d', flash: '#ff3b2f', sh: 1, boom: 0.75, sting: 'miss', imp: 'r'},
+  blunder: {z: 1.8, rot: 8, pre: 240, T: 700, hold: 1350, tone: 'l', w: 'BLUNDER', neon: '#ff2d3f', flash: '#ff1f2f', sh: 1.5, boom: 1, sting: 'doom', imp: 'r', heat: 1},
+  mate: {z: 1.75, rot: -7, pre: 250, T: 780, hold: 1650, tone: 'd', w: 'CHECKMATE', neon: '#ffc933', sh: 1.2, boom: 1, sting: 'mateHit', imp: 'i', bolts: 3, flare: 1}
+};
+// The flight's speed ramp, timed the way edits time one: the piece shoots off, slows to slow motion for
+// most of its way, and slams down. For the fraction o of the flight's time, the fraction p of its way,
+// and the easing on to the next (a cubic Bezier; none: a steady speed). Where the parts meet their
+// speeds meet: it sets off at 6 times its average speed, glides at 0.45 times, and lands at 7.5 times.
+const RAMP = [[0, 0, [0.15, 0.5, 0.6, 0.9]], [0.25, 0.45, null], [0.85, 0.72, [0.4, 0.096, 0.9, 0.6]], [1, 1]];
+const rampEase = c => c ? `cubic-bezier(${c.join(',')})` : 'linear';
+// raf: the frame its clock waits for; an: its animations (the camera's, the rig's); held: redrawing put
+// off while the cut played
+const cine = {on: true, t: [], an: [], raf: 0, kind: null, held: false, rest: false};
+let cineNext = null;   // the cut the move being stepped onto gets: set in go(), read by drawBoard and moveFx
+function cineKind(mv, r) {
+  if (!cine.on || RM.matches || !mv) return null;
+  if (terminal(mv.after) === 'mate') return 'mate';
+  return r && CINE[r.cls] ? r.cls : null;
+}
+// done: the cut has run to its end (its particles may fade out on their own), not been cut off
+function cineStop(done) {
+  cine.t.forEach(clearTimeout); cine.t = [];
+  if (cine.raf) { cancelAnimationFrame(cine.raf); cine.raf = 0; }
+  cine.an.forEach(a => a.cancel()); cine.an = [];
+  if (!cine.kind) return;
+  cine.kind = null;
+  if (done !== true) pfx.clear('pfx');
+  const cam = $('cam');
+  cam.style.transition = 'none'; cam.style.translate = ''; cam.style.rotate = ''; cam.style.scale = '';
+  board.classList.remove('cine', 'in', 'lit', 'hit', 'leave', 'mono-d', 'mono-l', 'imp-r', 'imp-i', 'blo');
+  for (const p of $('pcs').querySelectorAll('piece.trp')) {   // the pieces the cut moved: placed the usual way again
+    p.getAnimations().forEach(a => a.cancel());
+    if (!p.dataset.sq) { p.remove(); continue; }
+    const q = sq2xy(p.dataset.sq);
+    p.classList.remove('trp', 'fly', 'hero');
+    p.style.transition = ''; p.style.translate = ''; p.style.transform = `translate(${q.x * 100}%,${q.y * 100}%)`;
+  }
+  void cam.offsetWidth;
+  cam.style.transition = '';
+  $('cin').textContent = ''; $('ttl').textContent = ''; $('lum').textContent = ''; $('glo').textContent = '';
+  $('bdg').classList.remove('wait', 'big');
+  if (cine.rest) { cine.rest = false; restSoon(); }   // the card and the lists, if the cut was cut off before they came
+  if (cine.held) { cine.held = false; sched(); }
+}
+// The first cut a browser plays has its graphics chip build the programs (shaders) that draw the cut's
+// effects: the glows, the colour split, the lines bursting out, the flash, the impact frames, the blur on
+// the word. Building them stalled that first cut for up to a second, in bursts. So once per page, at a
+// quiet moment before any cut, all of the cuts' effects play over the board for a moment, invisibly (at
+// almost no opacity), and the cuts the player then sees run smoothly.
+function cineWarm() {
+  const W = board.clientWidth;
+  if (cineWarm.done || !cine.on || RM.matches || !W) return;
+  if (document.hidden || cine.kind) { setTimeout(() => sQuiet(600).then(cineWarm), 1500); return; }
+  cineWarm.done = true;
+  const h = document.createElement('div'), at = (x, y) => `left:${x * 12.5}%;top:${y * 12.5}%`, tr = (x, y) => `translate:${x * 100}% ${y * 100}%`;
+  h.className = 'board cg-wrap warm cine mono-d in lit hit imp-i';
+  h.setAttribute('aria-hidden', 'true');
+  const v = {'--sqpx': W / 8 + 'px', '--cc': CINE.brilliant.neon, '--cb': CLS.brilliant.c, '--cf': '#ff1f2f', '--sh': '1', '--life': '1200ms', '--hs': Math.round(W * 0.17) + 'px', '--fx': '50%', '--fy': '50%'};
+  for (const k in v) h.style.setProperty(k, v[k]);
+  h.innerHTML = `<div class="rig"><div class="cam" style="scale:1.8;rotate:-7deg"><div class="sqs"><div class="sq"></div><div class="sq d"></div></div>`
+    + `<div class="glo"><i class="nq" style="${at(2, 2)}"></i><i class="nq to" style="${at(3, 3)}"></i><i class="nq red" style="${at(4, 4)}"></i><i class="nq grn" style="${at(5, 4)}"></i></div>`
+    + `<div class="pcs"><piece class="white queen trp fly" style="${tr(2, 3)}"></piece><piece class="black king trp hero" style="${tr(4, 3)}"></piece><piece class="white knight trp ghost" style="${tr(3, 5)}"></piece></div>`
+    + `<div class="cin"><i class="tgt" style="${at(4, 3)}"></i></div><div class="bdg big" style="--c:${CLS.brilliant.c};left:56%;top:44%">${CLS.brilliant.g}</div>`
+    + `</div><div class="lum"><i class="vig"></i><i class="grain"></i><i class="burst"></i><i class="tint"></i><i class="heat"></i></div></div>`
+    + `<div class="hitflash"></div><div class="lbx"></div><div class="ttl"><div class="hed lo"><b data-t="BRILLIANT">BRILLIANT</b><small><span class="tcbd">${CLS.brilliant.g}</span>${CLS.brilliant.l}<em>16. Qb8+</em></small></div></div>`;
+  board.appendChild(h);
+  pfx.warm();
+  setTimeout(() => h.remove(), 900);
+}
+// The camera's moves: [the easing of its translate and rotate, the easing of its zoom]. Whipping in it
+// zooms faster than it travels and turns, and whipping out it travels and turns back faster than it
+// zooms back, so that the board fills the frame all the way.
+const CAM_E = {
+  whipIn: ['cubic-bezier(.5,0,.3,1)', 'cubic-bezier(.15,.8,.3,1)'],
+  cut: ['cubic-bezier(.3,.7,.2,1)', 'cubic-bezier(.3,.7,.2,1)'],
+  drift: ['cubic-bezier(.35,0,.65,1)', 'cubic-bezier(.35,0,.65,1)'],
+  whipOut: ['cubic-bezier(.25,.6,.3,1)', 'cubic-bezier(.6,0,.85,.35)']
+};
+function camTo(v, dur, e) {
+  const cam = $('cam');
+  cam.style.transition = dur ? `translate ${dur}ms ${e[0]},rotate ${dur}ms ${e[0]},scale ${dur}ms ${e[1]}` : 'none';
+  cam.style.translate = `${(v.t[0] * 100).toFixed(3)}% ${(v.t[1] * 100).toFixed(3)}%`;
+  cam.style.rotate = v.a.toFixed(2) + 'deg';
+  cam.style.scale = v.z.toFixed(4);
+}
+// fly: the animations of the piece's flight (flyPiece), started on the cut's clock
+function cinePlay(kind, mv, r, slid, fly) {
+  cineStop();
+  const K = CINE[kind], mate = kind === 'mate', C = mate ? {c: '#f5b82e', g: '#', l: L('チェックメイト', 'Checkmate')} : CLS[kind];
+  const pre = slid ? K.pre : 0, T = slid ? K.T : 0, I = slid ? pre + T : 260;   // I: the landing
+  const mid = q => [(q.x + 0.5) / 8, (q.y + 0.5) / 8], A = sq2xy(mv.from), B = sq2xy(mv.to);
+  const ks = mate ? kingSq(mv.after) : null, KP = ks ? sq2xy(ks) : null;
+  // The camera: on the piece where it sets off, where it lands, and for a mate on the king (it goes
+  // there after the landing if the king is out of view), all with one zoom and roll.
+  const [VA, VB, VK] = camPlan(K.z, K.rot, [[mid(slid ? A : B)], [mid(B)], ...(KP ? [[mid(KP)]] : [])]);
+  const VH = VK && !camHas(VB, mid(KP)) ? VK : VB, re = VH !== VB, focus = re ? mid(KP) : mid(B);
+  const SB = camSee(VB, mid(B)), SH = camSee(VH, KP ? mid(KP) : focus);
+  const pc = v => (v * 100).toFixed(2) + '%', set = (k, v) => board.style.setProperty(k, v), mid4 = v => Math.min(0.75, Math.max(0.25, v));
+  set('--cc', K.neon); set('--cb', C.c); set('--cf', K.flash || '#fff'); set('--sh', String(K.sh)); set('--life', (K.hold + 300) + 'ms');
+  set('--fx', pc(SB[0])); set('--fy', pc(SB[1])); set('--rx0', pc(mid4(SB[0]))); set('--ry0', pc(mid4(SB[1])));
+  // On the board: the squares the piece flies over light up as it passes them, then the one it lands
+  // on, then the ones that matter; near the end they break up.
+  const at = q => `left:${q.x * 12.5}%;top:${q.y * 12.5}%`, out = I + K.hold * 0.5;
+  let g = '';
+  if (slid) slidePath(mv).forEach((q, k, p) => { g += `<i class="nq" style="${at(q)};--a:${Math.round(pre + T * flyAt(k / p.length))}ms;--b:${Math.round(out + k * 45)}ms"></i>`; });
+  g += `<i class="nq to" style="${at(B)};--a:${I}ms;--b:${Math.round(out + 380)}ms"></i>`;
+  cineMarks(kind, mv, r).forEach((m, k) => { g += `<i class="nq ${m.c}" style="${at(sq2xy(m.s))};--a:${I + 150 + k * 70}ms;--b:${Math.round(out + 300 + k * 40)}ms"></i>`; });
+  $('glo').innerHTML = g;
+  const strike = I + (re ? 420 : 90);   // when the lightning strikes the king
+  $('cin').innerHTML = KP ? `<i class="tgt" style="${at(KP)};--dl:${strike - 40}ms;--life:${K.hold - (strike - I) + 200}ms"></i>` : '';
+  // On the screen: the vignette, the grain, the lines bursting out of the landing, the colour flooding
+  // the frame, and for a blunder the heat coming up. The flash, the shock wave, the streak of light and
+  // the lightning are drawn on the canvas when the piece lands (cineHit).
+  $('lum').innerHTML = '<i class="vig"></i><i class="grain"></i><i class="burst"></i><i class="tint"></i>' + (K.heat ? `<i class="heat" style="--dl:${I}ms"></i>` : '');
+  // The word, away from the square in focus, as big as fits.
+  $('ttl').innerHTML = `<div class="hed ${SH[1] < 0.5 ? 'lo' : 'hi'}"><b data-t="${K.w}">${K.w}</b><small><span class="tcbd">${C.g}</span>${L(C.l, '')}<em>${esc(moveNo(mv.before))} ${figSan(mv.san)}</em></small></div>`;
+  const W = board.clientWidth;
+  set('--hs', Math.round(W * 0.17) + 'px');
+  const hw = $('ttl').querySelector('b').offsetWidth;
+  if (hw > W * 0.9) set('--hs', Math.floor(W * 0.17 * W * 0.9 / hw) + 'px');
+  cine.kind = kind;
+  if (slid) $('bdg').classList.add('wait');
+  board.classList.toggle('lite', matchMedia('(pointer: coarse)').matches);
+  board.classList.add('cine', K.tone === 'l' ? 'mono-l' : 'mono-d');
+  // the badge on the square's top corner would be under the top bar: on its bottom corner instead
+  if (SB[1] - VB.z / 16 < CAM_LB + 0.08) board.classList.add('blo');
+  void board.offsetWidth;
+  board.classList.add('in');
+  if (!slid) camTo(VA, I, CAM_E.whipIn);
+  // The cut's clock starts with the first frame that shows it, which is when the camera and the piece
+  // start moving: the work that follows a step (the card, the lists) can hold that frame back, and a
+  // clock started before it would run ahead of them, the flash and the boom coming before the piece lands.
+  cine.raf = requestAnimationFrame(() => {
+    cine.raf = 0;
+    snd.play('whip');
+    if (slid) { snd.play('riser', 0, (pre + T) / 1000); camFly(VA, VB, pre, T, fly || []); }
+    cine.t.push(setTimeout(() => {   // the landing
+      const b = $('bdg');
+      b.classList.remove('wait', 'pop', 'hop', 'big'); void b.offsetWidth; b.classList.add('big');
+      board.classList.add('lit', 'hit');
+      if (K.imp) board.classList.add('imp-' + K.imp);
+      const pz = $('pcs').querySelector(`piece[data-sq="${mv.to}"]`);
+      if (pz) {
+        tpPiece(pz); pz.classList.remove('fly'); pz.classList.add('hero');
+        pz.animate([{transform: 'scale(1.32,.74)'}, {transform: 'scale(1.32,.74)', offset: 0.22}, {transform: 'scale(.9,1.12)', offset: 0.55}, {transform: 'none'}], {duration: 340, easing: 'cubic-bezier(.2,.8,.3,1)'});
+      }
+      const cp = $('pcs').querySelector('piece.gone');   // the piece taken is blown away
+      if (cp) cp.animate([{transform: 'none', opacity: 1}, {transform: 'scale(1.9) rotate(28deg)', opacity: 0}], {duration: 280, delay: 80, easing: 'ease-out', fill: 'both'});
+      fx.clear();
+      cineHit(K, pfx.frame(SB, VB.z), KP && pfx.frame(SH, VH.z), (strike - I) / 1000, re);
+      snd.play('impact', 0, K.boom);
+      snd.play(K.sting, 0.02);
+      if (KP) snd.play('zap', (strike - I) / 1000);   // with the lightning
+      cine.t.push(setTimeout(() => board.classList.remove('hit', 'imp-r', 'imp-i'), 600));
+      cine.t.push(setTimeout(() => { if (cine.rest) { cine.rest = false; drawRest(); } }, 700));   // the card with the verdict, once the hit is over
+      if (re) cine.t.push(setTimeout(() => camTo(VH, 300, CAM_E.cut), 110));
+      const d0 = re ? 430 : 90;   // till then the frame is held still (the hit stop)
+      cine.t.push(setTimeout(() => camTo(camDrift(VH, focus), K.hold - d0, CAM_E.drift), d0));
+      cine.t.push(setTimeout(() => {   // the way back out
+        board.classList.add('leave'); board.classList.remove('mono-d', 'mono-l');
+        camTo(CAM_ID, 320, CAM_E.whipOut);
+        if (slid) cine.an.push($('rig').animate([{scale: 1.06}, {scale: 1}], {duration: 320, easing: CAM_E.whipOut[1], fill: 'forwards'}));
+        snd.play('whipOut');
+        cine.t.push(setTimeout(() => cineStop(true), 340));
+      }, K.hold));
+    }, I));
+  });
+}
+// What the canvas draws as the piece of a cut lands: a flash, one shock wave, a streak of light across
+// the frame, and on a mated king (PK) the lightning, sd seconds later; no more (the cut is made with the
+// camera, time and colour). P and PK are where the camera shows the two squares when it gets there
+// (pfx.frame), worked out from its views rather than read off the screen while it moves. re: the camera
+// cuts to the king just after the landing, and the landing's own light would be left behind, so it is
+// kept short. On a light board (a blunder, a miss) the flash and the ring are painted on rather than
+// added as light, so that they show.
+function cineHit(K, P, PK, sd, re) {
+  const nb = K.tone === 'l';
+  pfx.flash(P, K.flash || K.neon, {R: 3.4, a: 1, life: re ? 0.25 : 0.5, nb});
+  pfx.ring(P, K.neon, false, {nb});
+  if (K.flare) pfx.flare(re ? PK : P, K.neon, {a: 0.9, life: 1, dl: re ? sd : 0});
+  if (PK) for (let i = 0; i < (K.bolts || 0); i++) pfx.bolt([PK.x / PK.W, PK.y / PK.H], K.neon, sd + i * 0.15);
+}
+// The camera of a cut whose piece flies: it whips in on the piece over pre ms (its zoom faster than its
+// travel and roll, as camTo's whipIn does it), then follows it on the flight's speed ramp for T ms, so
+// that the piece keeps its place in the frame, and is left on VB; meanwhile the rig pushes in on the
+// landing, through the slow motion. Animations rather than transitions, started on one clock with the
+// piece's (fly), so that the ramp's parts start exactly when the piece's do.
+function camFly(VA, VB, pre, T, fly) {
+  const cam = $('cam'), tot = pre + T, f = pre / tot, rot = VA.a.toFixed(2) + 'deg';
+  const tr = p => [0, 1].map(k => ((VA.t[k] + (VB.t[k] - VA.t[k]) * p) * 100).toFixed(3) + '%').join(' ');
+  camTo(VB, 0);
+  const path = RAMP.map(([o, p, c], j) => Object.assign({offset: f + (1 - f) * o, translate: tr(p), rotate: rot}, j < RAMP.length - 1 ? {easing: rampEase(c)} : {}));
+  cine.an.push(cam.animate([{translate: '0% 0%', rotate: '0deg', easing: CAM_E.whipIn[0]}, ...path], {duration: tot}));
+  cine.an.push(cam.animate([{scale: 1, easing: CAM_E.whipIn[1]}, {scale: VA.z, offset: f}, {scale: VB.z}], {duration: tot}));
+  cine.an.push($('rig').animate([{scale: 1}, {scale: 1, offset: (pre + T * RAMP[1][0]) / tot, easing: 'cubic-bezier(.35,0,.75,1)'}, {scale: 1.06}], {duration: tot, fill: 'forwards'}));
+  const t0 = document.timeline.currentTime;
+  if (t0 != null) for (const a of [...fly, ...cine.an]) a.startTime = t0;
+}
+// The squares a sliding piece passes over, from the one it starts on (not the one it lands on), in
+// board display coordinates. A knight jumps: only its start.
+function slidePath(mv) {
+  const a = sq2xy(mv.from), b = sq2xy(mv.to), dx = b.x - a.x, dy = b.y - a.y, sx = Math.sign(dx), sy = Math.sign(dy), out = [a];
+  if (dx && dy && Math.abs(dx) !== Math.abs(dy)) return out;
+  for (let x = a.x + sx, y = a.y + sy; x !== b.x || y !== b.y; x += sx, y += sy) out.push({x, y});
+  return out;
+}
+// When (a fraction of its flight's time) the piece of a cut has gone the fraction f of its way: the
+// inverse of the speed ramp (RAMP), part by part.
+function flyAt(f) {
+  const bz = (p1, p2, s) => 3 * (1 - s) * (1 - s) * s * p1 + 3 * (1 - s) * s * s * p2 + s * s * s;
+  let j = 0;
+  while (j + 2 < RAMP.length && f > RAMP[j + 1][1]) j++;
+  const [o0, p0, c] = RAMP[j], [o1, p1] = RAMP[j + 1], g = Math.max(0, Math.min(1, (f - p0) / (p1 - p0)));
+  if (!c) return o0 + (o1 - o0) * g;
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (bz(c[1], c[3], m) < g) lo = m; else hi = m; }
+  return o0 + (o1 - o0) * bz(c[0], c[2], (lo + hi) / 2);
+}
+// The cut's camera, flat: a zoom z and a roll a (degrees) about the board's middle, and a translate t
+// (in board widths) that brings the board point V to the middle of the frame. The frame, seen on the
+// board, is a square of side 1/z turned by -a. The black bars (.lbx) cover CAM_LB of it at its top and
+// at its bottom; what is between them lies inside the board (so no edge of the board shows, and what the
+// camera shows past an edge the bars hide) while V keeps camExt's half width and half height from the
+// board's edges.
+const D2R = Math.PI / 180, CAM_ID = {V: [0.5, 0.5], z: 1, a: 0, t: [0, 0]}, CAM_LB = 0.09;
+const camExt = (z, a) => {
+  const c = Math.abs(Math.cos(a * D2R)), s = Math.abs(Math.sin(a * D2R)), v = 1 - 2 * CAM_LB;
+  return [(c + s * v) / (2 * z), (s + c * v) / (2 * z)];
+};
+function camView(V, z, a) {
+  const c = Math.cos(a * D2R), s = Math.sin(a * D2R), dx = V[0] - 0.5, dy = V[1] - 0.5;
+  return {V, z, a, t: [-z * (dx * c - dy * s), -z * (dx * s + dy * c)]};
+}
+const camH = (z, a) => (Math.abs(Math.cos(a * D2R)) + Math.abs(Math.sin(a * D2R))) / (2 * z);
+// Where the board point q is seen in the view v (fractions of the frame), and whether the square round
+// it is in the frame, between the bars (a tenth of it may go past the edge, or under a bar).
+function camSee(v, q) {
+  const c = Math.cos(v.a * D2R), s = Math.sin(v.a * D2R), dx = q[0] - v.V[0], dy = q[1] - v.V[1];
+  return [0.5 + v.z * (dx * c - dy * s), 0.5 + v.z * (dx * s + dy * c)];
+}
+function camHas(v, q) {
+  const [x, y] = camSee(v, q), m = v.z * camH(1, v.a) / 8 - v.z / 80;
+  return Math.abs(x - 0.5) + m <= 0.5 + 1e-9 && Math.abs(y - 0.5) + m <= 0.5 - CAM_LB + 1e-9;
+}
+// The view that puts the squares in keep (their centres) as near the middle as the board allows, or
+// null if one of them is out of the frame.
+function camFit(keep, z, a) {
+  const e = camExt(z, a), V = [0, 1].map(k => Math.min(1 - e[k], Math.max(e[k], (Math.min(...keep.map(q => q[k])) + Math.max(...keep.map(q => q[k]))) / 2)));
+  const v = camView(V, z, a);
+  return keep.every(q => camHas(v, q)) ? v : null;
+}
+// One view for each set of squares, all with the same zoom and roll: the cut's own roll, or by a
+// corner (where it would turn the square out of the frame) the other way round or less, then a smaller
+// zoom.
+const CAM_ROLL = [1, -1, 0.5, -0.5, 0];
+function camPlan(z0, a0, sets) {
+  for (let z = z0; z > 1.16; z -= 0.08) for (const f of CAM_ROLL) { const vs = sets.map(k => camFit(k, z, a0 * f)); if (vs.every(Boolean)) return vs; }
+  return sets.map(k => camFit(k, 1.15, 0) || CAM_ID);
+}
+// The hold's slow push in: closer about the same point, as long as the board still fills the frame and
+// q stays in it. Not rolled further: with the roll the same, the translate goes in step with the zoom
+// (both ease alike), so the camera keeps that point in the middle all the way and no edge shows.
+function camDrift(v, q) {
+  for (const k of [1.055, 1.025]) {
+    const z = v.z * k, e = camExt(z, v.a);
+    if (v.V.every((u, i) => u >= e[i] - 1e-9 && u <= 1 - e[i] + 1e-9)) { const w = camView(v.V, z, v.a); if (camHas(w, q)) return w; }
+  }
+  return v;
+}
+// The squares a cut lights up after the landing: for a brilliant or a great move the king, queens and
+// rooks the piece now attacks (red); for a blunder the reply that punishes it (the engine's, from where
+// to where, red), or while that is not known the pieces that can take it; for a miss the move that was
+// missed (green). bmap and attacksFrom are the move verdicts' own.
+const CVAL = {k: 6, q: 5, r: 4, b: 3, n: 3, p: 1};
+function cineMarks(kind, mv, r) {
+  if (kind === 'mate') return [];
+  if (kind === 'miss') return r && r.bestUci ? [r.bestUci.slice(0, 2), r.bestUci.slice(2, 4)].map(s => ({s, c: 'grn'})) : [];
+  if (kind === 'blunder') {
+    const e = cache.get(key(mv.after)), u = e && e.lines && e.lines[0] && e.lines[0].pv && e.lines[0].pv[0];
+    if (u) return [u.slice(0, 2), u.slice(2, 4)].map(s => ({s, c: 'red'}));
+  }
+  const m = bmap(mv.after), me = m[mv.to];
+  if (!me) return [];
+  const sq = kind === 'blunder' ? Object.keys(m).filter(s => m[s].c !== me.c && attacksFrom(m, s).includes(mv.to))
+    : attacksFrom(m, mv.to).filter(s => m[s] && m[s].c !== me.c && CVAL[m[s].t] >= 4);
+  return sq.sort((a, b) => CVAL[m[b].t] - CVAL[m[a].t]).slice(0, 4).map(s => ({s, c: 'red'}));
+}
+// The piece of a cut: it waits while the camera whips in, lifts (bigger, leaning into its way) as it
+// shoots off, hangs in slow motion and slams down on its square (the speed ramp, RAMP), glowing and split
+// in colour, afterimages behind it (copies without data-sq, so that nothing takes them for the piece:
+// far apart as it shoots off, close in the slow motion). The piece it takes stays on its square till then.
+// Its animations are returned, for the cut to start them on its clock (camFly).
+function flyPiece(el, a, b, K, mv) {
+  const pre = K.pre, T = K.T, tot = pre + T, lean = (b.x - a.x || -1) > 0 ? 1 : -1, all = [el];
+  if (mv.captured) {
+    const ep = mv.piece === 'p' && mv.from[0] !== mv.to[0] && !new Chess(mv.before).get(mv.to), q = sq2xy(ep ? mv.to[0] + mv.from[1] : mv.to), c = document.createElement('piece');
+    c.className = `${PN[mv.captured]} ${mv.color === 'w' ? 'black' : 'white'} gone trp`;
+    c.dataset.g = GL[mv.captured];
+    c.style.transform = 'none'; c.style.translate = `${q.x * 100}% ${q.y * 100}%`;
+    el.before(c);
+  }
+  tpPiece(el, a);
+  for (let k = 1; k <= 3; k++) {
+    const g = el.cloneNode();
+    g.removeAttribute('data-sq'); g.classList.add('ghost'); g.style.setProperty('--go', (0.5 - k * 0.13).toFixed(2));
+    el.before(g); all.push(g);
+  }
+  el.getBoundingClientRect();
+  const at = p => `${(a.x + (b.x - a.x) * p) * 100}% ${(a.y + (b.y - a.y) * p) * 100}%`, of = o => (pre + T * o) / tot;
+  const path = RAMP.map(([o, p, c], j) => Object.assign({offset: o, translate: at(p)}, j < RAMP.length - 1 ? {easing: rampEase(c)} : {}));
+  const lift = [{transform: 'none'}, {transform: 'none', offset: of(0)}, {transform: `scale(1.6) rotate(${-9 * lean}deg)`, offset: of(RAMP[1][0])},
+    {transform: `scale(1.5) rotate(${-6 * lean}deg)`, offset: of(RAMP[2][0])}, {transform: 'none'}];
+  const an = [];
+  all.forEach((e, k) => {
+    e.classList.add('fly');
+    e.style.transition = 'none'; e.style.translate = at(1);
+    an.push(e.animate(path, {duration: T, delay: pre + k * 34, fill: 'backwards'}), e.animate(lift, {duration: tot, delay: k * 34, easing: 'linear'}));
+  });
+  setTimeout(() => all.slice(1).forEach(g => g.remove()), tot + 260);
+  return an;
+}
+// A piece placed with translate instead of transform (at q, else on its own square), so that transform
+// is free to lift it, squash it or blow it away. cineStop places it the usual way again.
+function tpPiece(el, q) {
+  q = q || sq2xy(el.dataset.sq);
+  el.classList.remove('anim'); el.classList.add('trp');
+  el.style.transition = 'none'; el.style.transform = 'none'; el.style.translate = `${q.x * 100}% ${q.y * 100}%`;
 }
 // Sounds are layered from recordings (snd/*.mp3: real chess pieces put down on a wooden board, and an
 // orchestra's drums, cymbals, harp, bells and brass; see SMP), with a little that is easier made (a sub
@@ -4676,7 +5240,7 @@ function sQuiet(ms) {
   return new Promise(res => {
     const check = () => {
       const now = performance.now();
-      if (now - t0 >= ms && now - snd.input > 400) res();
+      if (now - t0 >= ms && !cine.kind && now - snd.input > 400) res();
       else setTimeout(() => idle(check, {timeout: 1500}), 150);
     };
     idle(check, {timeout: 1500});
@@ -4808,7 +5372,7 @@ const sRand = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 1
 // the vibraphone (F4), a zap, the harp (C5, E5, G5, and a glissando up and one down), the cellos
 // trembling (C), the tuba (F2), a trombone (F3), the horn (C4), a trumpet (G4 short, twice; D5 short;
 // G4 held). Two whooshes of a stick through the air. Where they come from: README.
-const SMP = ['cap', 'p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'knock', 'click', 'slide', 'timp', 'glockC', 'glockG', 'log', 'gup', 'harpC', 'harpE', 'harpG', 'horn'];
+const SMP = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'knock', 'click', 'cap', 'slide', 'bd', 'bd2', 'timpL', 'timp', 'timpH', 'crash', 'swell', 'gong', 'btree', 'glockC', 'glockG', 'snare', 'log', 'vib', 'zap', 'gup', 'gdown', 'harpC', 'harpE', 'harpG', 'cello', 'tuba', 'tbn', 'horn', 'tpt1', 'tpt2', 'tptD', 'tptL', 'whoosh', 'swosh'];
 // How far a recording is off the note it stands for, as a rate (measured): the harp's E and G, the
 // glockenspiel and the trumpet a little sharp or flat, the timpani and the vibraphone tuned to a note.
 const TUNE = {harpE: 1.0065, harpG: 1.0025, glockC: 0.991, glockG: 0.993, tpt1: 0.995, tpt2: 0.995, tptL: 0.995, tptD: 0.987, horn: 1.006, timpL: 0.965, timp: 0.921, vib: 1.024};
@@ -4960,6 +5524,39 @@ async function sRender(S, sr, i = 0) {
 }
 // A piece put down: a recording of the piece (the body of the sound) with another set's crisp put-down
 // over it, highpassed (its snap), a moment later.
+function sBoom(k, t, f0, f1, len, v = 1, drive = 3, wet = 0) {
+  const o = k.osc('sine', f0, t, t + len + 0.05), m = Math.min(0.4, len * 0.5);
+  k.env(o.frequency, t, [[0, f0], [Math.min(0.05, m / 2), f1 + (f0 - f1) * 0.35, 'x'], [m, f1, 'x'], [len, f1 * 0.92, 'x']]);
+  k.out(k.line(o, k.amp(t, [[0, 0], [0.002, v], [0.06, v * 0.8], [len, v * 0.0005, 'x'], [len + 0.02, 0]]), k.drive(drive), k.filt('lowpass', 2400, 0.5)), wet);
+}
+// A crack: a burst of bright noise, a duller one under it.
+function sCrack(k, t, v = 1, f = 2400, tau = 0.015, wet = 0.3) {
+  k.out(k.line(k.noise(t, t + tau * 9), k.filt('highpass', f, 0.7), k.amp(t, [[0, 0], [0.0006, v], [0.0006, 0, tau]])), wet);
+  k.out(k.line(k.noise(t, t + tau * 14), k.filt('bandpass', f / 3, 0.8), k.amp(t, [[0, 0], [0.001, v * 0.8], [0.001, 0, tau * 1.6]])), wet);
+}
+// Thunder: a lightning crack with electric crackle, then rumbles rolling on over len seconds.
+function sThunder(k, t, len, v = 1, wet = 0.45) {
+  sCrack(k, t, 1.4 * v, 1500, 0.045, wet);
+  sCrack(k, t + 0.035, 1 * v, 2600, 0.025, wet);
+  k.out(k.line(k.noise(t, t + 0.8), k.filt('bandpass', 900, 0.9), k.amp(t, [[0, 0], [0.004, 1.2 * v], [0.004, 0, 0.08]]), k.drive(2)), wet);   // its body
+  for (let i = 0; i < 26; i++) {
+    const at = t + k.rnd() * 0.35;
+    k.out(k.line(k.noise(at, at + 0.05), k.filt('highpass', 4000 + k.rnd() * 3500, 0.8), k.amp(at, [[0, 0], [0.0005, v * (0.5 + k.rnd() * 0.5)], [0.0005, 0, 0.002 + k.rnd() * 0.004]]), k.pan(k.rnd() * 1.6 - 0.8)), wet * 0.6);
+  }
+  for (let i = 0; i < 8; i++) {
+    const at = t + 0.015 + len * 0.5 * Math.pow(k.rnd(), 1.6), pk = 0.03 + k.rnd() * 0.1;
+    k.out(k.line(k.noise(at, t + len + 0.3), k.filt('lowpass', 120 + k.rnd() * 320, 0.7), k.amp(at, [[0, 0], [pk, v * (0.3 + k.rnd() * 0.3)], [pk, 0, 0.12 + k.rnd() * 0.25]]), k.pan(k.rnd() * 1.4 - 0.7)), wet);
+  }
+}
+// Air: bright noise through a band sweeping from f0 to f1 and back, loudest peak seconds after t, gone
+// after len; over a whoosh recorded (a stick through the air, dark), the hiss of a fast one.
+function sAir(k, t, len, peak, f0, f1, v) {
+  const b = k.filt('bandpass', f0, 0.9);
+  k.env(b.frequency, t, [[0, f0], [peak, f1, 'x'], [len, f0, 'x']]);
+  k.out(k.line(k.noise(t, t + len + 0.02), k.filt('highpass', 1500, 0.7), b, k.amp(t, [[0, 0.0001], [peak, v, 'x'], [len, 0.0001, 'x']])));
+}
+// A piece put down: a recording of the piece (the body of the sound) with another set's crisp put-down
+// over it, highpassed (its snap), a moment later.
 const sPut = (k, p, t = 0, v = 1) => { k.smp(p, t, {v, wet: 1}); k.smp('click', t + 0.002, {v: 0.4 * v, hp: 1200, wet: 1}); };
 // The harp running up the C major chord from t, a note every dt seconds, from left to right; with top,
 // on to the C an octave up.
@@ -5018,6 +5615,69 @@ const SOUNDS = {
     k.smp('harpC', 0.12, {v: 0.5, st: 12, pan: 0.15});
     k.smp('glockC', 0.12, {v: 0.26, pan: 0.15, echo: 0.3});
   }},
+  // the cut: the camera whipping in, the riser while the piece flies, the landing, the sting after it,
+  // the lightning on a mated king, the camera whipping back out
+  whip: {len: 0.45, vol: 1.47, hall: 0.08, make: k => { k.smp('whoosh', 0, {st: 4, hp: 250, start: true}); sAir(k, 0, 0.3, 0.055, 2200, 7500, 0.3); }},
+  riser: {len: 1.5, vol: 1.18, peak: 1.45, hall: 0.1, make: k => {
+    // a cymbal swelling and a cymbal played backwards, both cut dead at the peak; a sub swelling under them
+    const P = 1.45, s = sSmp.swell, c = sSmp.crash;
+    if (s) k.smp('swell', Math.max(0, P - s._pk), {start: true, dur: Math.min(P, s._pk) + 0.004, fade: 0.008});
+    if (c) { const r = 1.2, d = r - c._pk; k.smp('crash', P - d, {rev: r, v: 0.6, dur: d + 0.003, fade: 0.006}); }
+    const o = k.osc('sine', 40, P - 1.2, P + 0.03);
+    k.env(o.frequency, P - 1.2, [[0, 40], [1.2, 62, 'x']]);
+    k.out(k.line(o, k.amp(P - 1.2, [[0, 0.0001], [1.2, 0.3, 'x'], [1.212, 0.0001, 'x']])));
+  }},
+  impact: {len: 2.5, vol: 1.48, hall: 0.12, glue: 1.3, make: k => {
+    // the bass drum, the timpani on C and on G, a crash, a snare's crack and a snare tuned down (the body
+    // of the hit, what small speakers play of it); and a boom under them
+    k.smp('bd', 0, {v: 1});
+    k.smp('timp', 0, {v: 0.65});
+    k.smp('timpH', 0, {v: 0.35});
+    k.smp('snare', 0, {v: 0.45, st: -7});
+    k.smp('crash', 0, {v: 0.55});
+    k.smp('snare', 0, {v: 0.5});
+    sBoom(k, 0.002, 150, 44, 1.6, 0.12, 4);
+  }},
+  doom: {len: 3.3, vol: 2.14, hall: 0.16, glue: 1.2, make: k => {
+    // a braam: the tuba, two trombones (F, A flat) and the horn (C), an F minor chord, driven, through a
+    // filter bursting open; the gong, the timpani and the bass drum; the cellos trembling; the floor
+    // dropping away
+    const lp = [[0, 400], [0.08, 5000, 'x'], [2.2, 1400, 'x']];
+    k.smp('tuba', 0, {v: 0.9, drive: 1.6, lp});
+    k.smp('tbn', 0, {v: 0.7, drive: 1.6, lp, pan: -0.25});
+    k.smp('tbn', 0, {v: 0.6, st: 3, drive: 1.6, lp, pan: 0.25});
+    k.smp('horn', 0, {v: 0.5, lp});
+    k.smp('gong', 0, {v: 0.5});
+    k.smp('timpL', 0, {v: 0.8});
+    k.smp('bd', 0, {v: 0.6});
+    k.smp('cello', 0.05, {v: 0.35});
+    sBoom(k, 0.004, 70, 30, 2.6, 0.18, 5);
+  }},
+  miss: {len: 3, vol: 2.25, hall: 0.15, make: k => {
+    // the harp sweeping down; G, E flat, C falling (C minor); the cellos under it, the timpani on G
+    k.smp('gdown', 0, {v: 0.4, start: true});
+    k.smp('harpG', 0.02, {v: 0.5, pan: 0.3});
+    k.smp('harpE', 0.2, {v: 0.5, st: -1});
+    k.smp('harpC', 0.38, {v: 0.55, pan: -0.3});
+    k.smp('cello', 0.3, {v: 0.3});
+    k.smp('timpH', 0.38, {v: 0.35});
+  }},
+  mateHit: {len: 3.6, vol: 2.27, hall: 0.18, echo: [0.18, 0.3], make: k => {
+    // the brass on a C major chord (the tuba, a trombone, the horn, a trumpet), the harp sweeping up and
+    // running up the chord into a bell, a bell tree, the gong, the timpani on C
+    k.smp('tuba', 0, {v: 0.7, st: -5, drive: 1.3});
+    k.smp('tbn', 0, {v: 0.55, st: -1, pan: -0.25});
+    k.smp('horn', 0, {v: 0.5, pan: 0.2});
+    k.smp('tptL', 0, {v: 0.45, pan: 0.1});
+    k.smp('gup', 0, {v: 0.35, start: true});
+    sArp(k, 0.03, 0.06, 0.45, true, 0.15);
+    k.smp('glockC', 0.21, {v: 0.35, echo: 0.4});
+    k.smp('btree', 0.05, {v: 0.3, start: true});
+    k.smp('gong', 0, {v: 0.35});
+    k.smp('timp', 0, {v: 0.6});
+  }},
+  zap: {len: 2.4, vol: 1.93, hall: 0.17, glue: 1.5, make: k => { sThunder(k, 0.004, 1.6, 1); k.smp('zap', 0.004, {v: 0.6}); }},
+  whipOut: {len: 0.35, vol: 1.45, hall: 0.08, make: k => { k.smp('swosh', 0, {rate: 1.1, hp: 150, start: true}); sAir(k, 0, 0.24, 0.045, 6500, 2200, 0.25); }},
   // practice
   correct: {len: 2, vol: 1.35, hall: 0.2, echo: [0.18, 0.2], make: k => {
     sArp(k, 0, 0.07, 0.5, false);
@@ -5038,7 +5698,7 @@ const SOUNDS = {
 };
 Object.keys(SOUNDS).forEach((n, j) => { SOUNDS[n].seed = j + 1; });
 // The sound of a move; in a cut only the wood (the cut has its own landing).
-const moveSound = (mv, delay) => snd.play(mv.san.includes('#') ? 'mate' : mv.san.includes('+') ? 'check' : mv.san.startsWith('O-O') ? 'castle' : mv.promotion ? 'promote' : mv.captured ? 'capture' : 'move', delay);
+const moveSound = (mv, delay, cut) => snd.play(cut ? (mv.captured ? 'capture' : 'move') : mv.san.includes('#') ? 'mate' : mv.san.includes('+') ? 'check' : mv.san.startsWith('O-O') ? 'castle' : mv.promotion ? 'promote' : mv.captured ? 'capture' : 'move', delay);
 for (const ev of ['pointerdown', 'keydown', 'touchend']) window.addEventListener(ev, () => { snd.input = performance.now(); snd.unlock(); }, {capture: true, passive: true});
 
 /* ---------- board ---------- */
@@ -5084,7 +5744,8 @@ function drawBoard(anim) {
     const el = $('pcs').querySelector(`piece[data-sq="${anim.to}"]`);
     if (el) {
       const a = sq2xy(anim.from), z = sq2xy(anim.to);
-      {
+      if (cineNext && cineNext.slid && cineNext.mv === anim) cineNext.an = flyPiece(el, a, z, CINE[cineNext.kind], anim);   // a cut's flight
+      else {
         el.style.transform = `translate(${a.x * 100}%,${a.y * 100}%)`;
         void getComputedStyle(el).opacity;   // the starting place, taken in without a layout
         el.classList.add('anim');
@@ -5206,7 +5867,7 @@ function markStart(e) {
   const s = evSq(e);
   if (!s) return;
   e.preventDefault();
-  stopAuto();
+  stopAuto(); cineStop();
   dr = {from: s, to: s, id: e.pointerId, c: e.shiftKey ? 1 : e.ctrlKey ? 2 : e.altKey ? 3 : 0};
   try { board.setPointerCapture(e.pointerId); } catch (err) {}
 }
@@ -5241,7 +5902,7 @@ board.addEventListener('pointerdown', e => {
   if (e.target.closest('.promo')) return;
   if (e.button === 2 || (pen && e.button === 0)) { markStart(e); return; }
   if (e.button !== 0) return;
-  stopAuto();
+  stopAuto(); cineStop();
   if (marks.delete(curNode().fen)) drawMarks();
   if (!$('promo').hidden) { $('promo').hidden = true; clearSel(); drawBoard(); return; }
   const s = evSq(e);
@@ -5298,9 +5959,15 @@ board.addEventListener('wheel', e => {
 /* ---------- panels ---------- */
 // The bar lights up when the chances swing by a fifth or more (not when they first become known).
 let evW = null;
+// A position just reached has no evaluation for a moment, and then a rough one that swings about: until it
+// has been read EV_MIN plies deep the bar stays where it was, rather than dropping to the middle and back.
+const EV_MIN = 8;
 function drawEval() {
-  const f = curNode().fen;
+  const f = curNode().fen, e = cache.get(key(f)), l = e && e.lines[0];
   let w = wpWhite(f);
+  const wait = !terminal(f) && (!l || l.d < EV_MIN && l.s.mate == null);
+  $('ebar').classList.toggle('wait', wait);
+  if (wait && evW != null) { $('ebar').classList.toggle('fl', flipped); return; }
   if (w != null) {
     if (evW != null && Math.abs(w - evW) >= 0.2 && !RM.matches) restart($('ebar'), 'flash');
     evW = w;
@@ -5354,7 +6021,7 @@ let cardHtml = '', cardKey = '', cardLines = [], uiHold = false, enterUntil = 0,
 // The card's speech bubble: the verdict icon, the title with the verdict in its colour and a
 // line under it, the evaluation after the move on the right, and the explanation below.
 // The coach's avatar beside the bubble.
-const COACH = '<span class="cav"><svg viewBox="0 0 72 92" aria-hidden="true"><path d="M4 92C4 75 15 68 28 65H44C57 68 68 75 68 92Z" fill="#5d8f3a"/><path d="M27 65L36 80L45 65L41 60H31Z" fill="#f4f2ee"/><path d="M28 53H44V65C44 71 28 71 28 65Z" fill="#c98f68"/><path d="M27 65L36 81L27 88L18 69ZM45 65L36 81L45 88L54 69Z" fill="#4a762d"/><path d="M15 36C11 34 10 43 17 45ZM57 36C61 34 62 43 55 45Z" fill="#d9a07a"/><path d="M16 27C16 13 25 8 36 8C47 8 56 13 56 27V38C56 51 46 60 36 60C26 60 16 51 16 38Z" fill="#e3ad86"/><path d="M14 36C10 28 11 17 19 12C22 5 31 2 37 4C45 1 55 6 57 14C62 20 61 29 58 36L55 35C55 30 53 26 50 23C44 26 30 27 23 22C19 26 17 30 17 35Z" fill="#3b2a22"/><g fill="none" stroke="#2f2d2a" stroke-width="1.7"><rect x="20" y="33" width="13" height="10" rx="4.5" fill="#fff" fill-opacity=".25"/><rect x="39" y="33" width="13" height="10" rx="4.5" fill="#fff" fill-opacity=".25"/><path d="M33 37C35 36 37 36 39 37"/></g><circle cx="27" cy="38" r="1.9" fill="#2b2320"/><circle cx="45.5" cy="38" r="1.9" fill="#2b2320"/><path d="M22 30C25 28.5 28 28.5 31 29.5M41 29.5C44 28.5 47 28.5 50 30" fill="none" stroke="#3b2a22" stroke-width="1.9" stroke-linecap="round"/><path d="M36 39L34.5 45.5H37.5" fill="none" stroke="#c18560" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M29.5 49.5C33 53.5 39 53.5 42.5 49.5Z" fill="#fff" stroke="#9c5a42" stroke-width="1.3" stroke-linejoin="round"/></svg></span>';
+const COACH = '<span class="cav" aria-hidden="true"><piece class="knight white" data-g="♞"></piece></span>';
 function head(c, badge, t, s, evc, wait, body) {
   return `<div class="coach">${COACH}<div class="vh${wait ? ' wait' : ''}" style="--c:${c}"><div class="vrow">${badge}<div class="vt"><p class="t">${t}</p>${s ? `<p class="s">${s}</p>` : ''}</div>${evc || ''}</div>${body || ''}</div></div>`;
 }
@@ -5832,9 +6499,12 @@ function restSoon() {
   restF = requestAnimationFrame(() => { restF = 0; restT = setTimeout(() => { drawArrows(); drawBadge(); drawRest(); }, 0); });
 }
 let raf = 0, slowDirty = false;
-function sched() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (restF || restT) return; drawEval(); drawEngine(); drawArrows(); drawBadge(); drawCard(); }); }
+function sched() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (restF || restT) return; if (cine.kind) { cine.held = true; return; } schedAt = performance.now(); drawEval(); drawEngine(); drawArrows(); drawBadge(); drawCard(); }); }
+// What an engine sends (dozens of lines a second) redraws the page four times a second at most.
+let schedAt = 0, engT = 0;
+function engSched() { if (!engT) engT = setTimeout(() => { engT = 0; sched(); }, Math.max(0, 250 - (performance.now() - schedAt))); }
 function dirty() { slowDirty = true; }
-setInterval(() => { if (slowDirty && game && !document.hidden) { slowDirty = false; drawList(false); drawReview(); drawGraph(); drawPlayers(); sched(); } }, 500);
+setInterval(() => { if (slowDirty && game && !cine.kind && !document.hidden && performance.now() - snd.input > 350) { slowDirty = false; drawList(false); drawReview(); drawGraph(); drawPlayers(); sched(); } }, 700);
 
 /* ---------- the review panel ---------- */
 // Two tabs, as on a chess site's analysis page: the game review (its summary first, then move by
@@ -5888,7 +6558,7 @@ $('nNext').onclick = next;
 $('nLast').onclick = last;
 $('nPlay').onclick = playThrough;
 $('bMain').onclick = toMain;
-$('bFlip').onclick = () => { flipped = !flipped; store.set('ca.flip', flipped ? '1' : '0'); renderAll(null); };
+$('bFlip').onclick = () => { flipped = !flipped; store.set('ca.flip', flipped ? '1' : '0'); cineStop(); renderAll(null); };
 $('bEng').onclick = () => { live.on = !live.on; if (live.on) { liveGo(curNode().fen); revNext(); } else { liveStop(); deepStop(); } sched(); drawArrows(); };
 $('mpv').onchange = e => { live.mpv = +e.target.value; store.set('ca.mpv', String(live.mpv)); live.restart = true; if (live.running) liveStop(); else liveStart(); sched(); };
 $('depth').onchange = e => { rev.depth = +e.target.value; store.set('ca.depth2', String(rev.depth)); reviewStart(); };
@@ -6121,9 +6791,11 @@ $('cLang').onclick = e => {
   renderAll();
   if (bdgCls && CLS[bdgCls]) $('bdg').title = CLS[bdgCls].l;   // the verdict icon on the board is drawn once per move
 };
+function setCine(on) { cine.on = on; setOn('bCine', on); if (!on) cineStop(); else sQuiet(2500).then(cineWarm); }
 function setSnd(on) { snd.on = on; setOn('bSnd', on); if (on) snd.build(); }
 function setArr(on) { ui.arr = on; setOn('bArr', on); }
 $('bArr').onclick = () => { setArr(!ui.arr); store.set('ca.arr', ui.arr ? '1' : '0'); drawArrows(); };
+$('bCine').onclick = () => { setCine(!cine.on); store.set('ca.cine', cine.on ? '1' : '0'); };
 $('bSnd').onclick = () => {
   setSnd(!snd.on);
   store.set('ca.snd', snd.on ? '1' : '0');
@@ -6156,7 +6828,7 @@ function cfgTab(t) {
   $('cpSet').hidden = t !== 'cpSet'; $('cpHelp').hidden = t !== 'cpHelp';
   $('cfg').firstElementChild.scrollTop = 0;
 }
-function openCfg() { peekHide(); stopAuto(); cfgTab('cpSet'); $('cfg').hidden = false; setTimeout(() => $('cfgX').focus({preventScroll: true}), 0); }
+function openCfg() { peekHide(); stopAuto(); cineStop(); cfgTab('cpSet'); $('cfg').hidden = false; setTimeout(() => $('cfgX').focus({preventScroll: true}), 0); }
 function closeCfg() { $('cfg').hidden = true; setTimeout(() => $('bCfg').focus({preventScroll: true}), 0); }
 $('bCfg').onclick = openCfg;
 $('cfgX').onclick = closeCfg;
@@ -6235,8 +6907,11 @@ function showTab(t) {
   $('ovl').querySelectorAll('.tab').forEach(x => { const on = x.dataset.t === t; x.classList.toggle('on', on); x.setAttribute('aria-selected', String(on)); });
   $('tpPaste').hidden = t !== 'tpPaste';
   $('tpUser').hidden = t !== 'tpUser';
-  $('dlgT').textContent = t === 'tpUser' ? L('自分の対局', 'My games') : L('棋譜を読み込む', 'Load a game');
+  $('tpEdit').hidden = t !== 'tpEdit';
+  $('ovl').querySelector('.dlg').classList.toggle('wide', t === 'tpEdit');
+  $('dlgT').textContent = t === 'tpUser' ? L('自分の対局', 'My games') : t === 'tpEdit' ? L('盤面を作る', 'Set up a position') : L('棋譜を読み込む', 'Load a game');
   if (t === 'tpUser') renderGames();
+  if (t === 'tpEdit') { edOpen(); return; }
   // On a phone the keyboard would pop up over the dialog at once: there the field waits for a tap.
   if (!matchMedia('(pointer: coarse)').matches) setTimeout(() => (t !== 'tpUser' ? $('pgnIn') : acct.cc || acct.li ? $('uGo') : $('uCc')).focus(), 0);
 }
@@ -6246,6 +6921,155 @@ function tryLoad(text, opt) {
   catch (err) { $('dErr').textContent = err.message; return false; }
 }
 $('bLoad').onclick = () => openDlg('tpPaste');
+$('bEdt').onclick = () => { stopAuto(); cineStop(); peekHide(); openDlg('tpEdit'); };
+/* ---------- setting up a position ---------- */
+// ed.m: the pieces by square ('wk', 'bp'); tool: the piece being put down ('del': the eraser, '': none, so
+// that a tap picks a piece up and the next puts it down); pick: the square picked up; hist: for Undo.
+const ed = {m: {}, turn: 'w', cs: 'KQkq', flip: false, tool: '', pick: '', hist: [], drag: null, bad: []};
+const ED_HOME = {K: ['e1', 'h1'], Q: ['e1', 'a1'], k: ['e8', 'h8'], q: ['e8', 'a8']};
+const edCan = v => { const c = v < 'a' ? 'w' : 'b', [k, q] = ED_HOME[v]; return ed.m[k] === c + 'k' && ed.m[q] === c + 'r'; };
+const edSq = (x, y) => ed.flip ? FILES[7 - x] + (y + 1) : FILES[x] + (8 - y);
+const edPc = p => `<piece class="${PN[p[1]]} ${p[0] === 'w' ? 'white' : 'black'}" data-g="${GL[p[1]]}"></piece>`;
+function edFen(turn = ed.turn) {
+  const rows = [];
+  for (let y = 8; y; y--) {
+    let o = '', n = 0;
+    for (const f of FILES) { const p = ed.m[f + y]; if (!p) { n++; continue; } if (n) o += n; n = 0; o += p[0] === 'w' ? p[1].toUpperCase() : p[1]; }
+    rows.push(o + (n || ''));
+  }
+  return rows.join('/') + ' ' + turn + ' ' + ([...'KQkq'].filter(v => ed.cs.includes(v) && edCan(v)).join('') || '-') + ' - 0 1';
+}
+function edRead(fen) {
+  const p = String(fen).trim().split(/\s+/), rows = p[0].split('/'), m = {};
+  if (rows.length !== 8) return false;
+  for (let y = 0; y < 8; y++) {
+    let x = 0;
+    for (const ch of rows[y]) {
+      if (/[1-8]/.test(ch)) { x += +ch; continue; }
+      if (!/[pnbrqk]/i.test(ch) || x > 7) return false;
+      m[FILES[x++] + (8 - y)] = (ch < 'a' ? 'w' : 'b') + ch.toLowerCase();
+    }
+    if (x !== 8) return false;
+  }
+  ed.m = m; ed.turn = p[1] === 'b' ? 'b' : 'w'; ed.cs = p[2] == null ? 'KQkq' : p[2]; ed.pick = '';
+  return true;
+}
+// What keeps the position from being analyzed: [what to say, the squares it is about], or null.
+function edWrong() {
+  const at = p => Object.keys(ed.m).filter(q => ed.m[q] === p);
+  for (const c of 'wb') {
+    const k = at(c + 'k'), S = SIDE[c], all = Object.keys(ed.m).filter(q => ed.m[q][0] === c);
+    if (!k.length) return [L(`${S}のキングを置いてください。`, `Place the ${S} king.`), []];
+    if (k.length > 1) return [L(`${S}のキングは1つだけにしてください。`, `There can be only one ${S} king.`), k];
+    if (at(c + 'p').length > 8) return [L(`${S}のポーンは8つまでです。`, `No more than eight ${S} pawns.`), []];
+    if (all.length > 16) return [L(`${S}の駒は16個までです。`, `No more than 16 ${S} pieces.`), []];
+  }
+  const p = [...at('wp'), ...at('bp')].filter(q => q[1] === '1' || q[1] === '8');
+  if (p.length) return [L('ポーンは一番上と一番下の段には置けません。', 'Pawns cannot stand on the first or last rank.'), p];
+  const o = other(ed.turn), c = new Chess();
+  if (!c.load(edFen(o))) return [L('この局面は読み込めません。', 'This position cannot be loaded.'), []];
+  if (c.in_check()) return [L(`${SIDE[ed.turn]}の番なのに、${SIDE[o]}のキングがもう取れる形です。手番か駒を直してください。`, `It is ${SIDE[ed.turn]}'s turn, but the ${SIDE[o]} king could be captured. Change the side to move or the pieces.`), at(o + 'k')];
+  return null;
+}
+function edDraw(put) {
+  const w = edWrong(), bad = new Set(w ? w[1] : []);
+  let q = '', z = '';
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
+    const s = edSq(x, y), p = ed.m[s];
+    q += `<div class="sq${(x + y) % 2 ? ' d' : ''}${s === ed.pick ? ' on' : bad.has(s) ? ' bad' : ''}">${x === 0 ? `<i class="cr r">${s[1]}</i>` : ''}${y === 7 ? `<i class="cr f">${s[0]}</i>` : ''}</div>`;
+    if (p) z += edPc(p).replace('<piece class="', `<piece data-s="${s}" style="left:${x * 12.5}%;top:${y * 12.5}%" class="${s === put ? 'put ' : ''}`);
+  }
+  $('edQ').innerHTML = q; $('edZ').innerHTML = z;
+  const row = c => [...'kqrbnp'].map(t => `<button type="button" data-p="${c + t}" aria-pressed="${ed.tool === c + t}" aria-label="${L(SIDE[c] + 'の' + (t === 'k' ? 'キング' : PNJ[t]), SIDE[c] + ' ' + PN[t])}">${edPc(c + t)}</button>`).join('');
+  const del = `<button type="button" data-p="del" aria-pressed="${ed.tool === 'del'}" aria-label="${L('消しゴム', 'Eraser')}" title="${L('消しゴム', 'Eraser')}"><svg viewBox="0 0 24 24"><path d="M8.5 19.5 3.8 14.8a1.8 1.8 0 0 1 0-2.6l8-8a1.8 1.8 0 0 1 2.6 0l5.4 5.4a1.8 1.8 0 0 1 0 2.6l-7.3 7.3zM8.5 19.5H20M8 8l8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></button>`;
+  const hand = `<button type="button" data-p="" aria-pressed="${!ed.tool}" aria-label="${L('動かす', 'Move')}" title="${L('動かす', 'Move')}"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3 9 6m3-3 3 3M12 21l-3-3m3 3 3-3M3 12l3-3m-3 3 3 3M21 12l-3-3m3 3-3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+  setH($('edT'), row(ed.flip ? 'w' : 'b') + del); setH($('edU'), row(ed.flip ? 'b' : 'w') + hand);
+  for (const b of $('edS').children) b.setAttribute('aria-pressed', String(b.dataset.v === ed.turn));
+  for (const b of $('edK').children) { const can = edCan(b.dataset.v); b.disabled = !can; b.setAttribute('aria-pressed', String(can && ed.cs.includes(b.dataset.v))); }
+  if (document.activeElement !== $('edF')) $('edF').value = edFen();
+  $('edH').textContent = L('駒を盤へドラッグするか、駒を選んでマスを押すと置けます。盤の外へ出すと消えます。', 'Drag pieces onto the board, or pick one and press squares. Drop a piece off the board to remove it.');
+  $('edM').textContent = w ? w[0] : L('解析できます。', 'Ready to analyze.');
+  $('edM').className = 'edm' + (w ? ' bad' : '');
+  $('edGo').disabled = !!w;
+  $('edUndo').disabled = !ed.hist.length;
+}
+const edSave = () => { ed.hist.push([edFen().split(' ')[0], ed.turn, ed.cs]); if (ed.hist.length > 100) ed.hist.shift(); };
+function edSet(fn, put) { edSave(); fn(); edDraw(put); }
+function edOpen() {
+  ed.flip = flipped; ed.tool = ''; ed.hist = [];
+  edRead(curNode().fen); edDraw();
+}
+const edPut = (s, p) => edSet(() => { if (p) ed.m[s] = p; else delete ed.m[s]; }, s);
+const edMove = (a, b) => { if (a !== b) edSet(() => { ed.m[b] = ed.m[a]; delete ed.m[a]; }, b); };
+function edAt(e) {
+  const b = $('edB').getBoundingClientRect(), x = Math.floor((e.clientX - b.left) / b.width * 8), y = Math.floor((e.clientY - b.top) / b.height * 8);
+  return x >= 0 && x < 8 && y >= 0 && y < 8 ? edSq(x, y) : '';
+}
+// A press on a piece, on the board or in the rows, may become a drag; let go where it was, it is a tap.
+$('tpEdit').addEventListener('pointerdown', e => {
+  if (e.button && e.button !== 2) return;
+  const b = e.target.closest('.edp button'), s = b ? '' : e.target.closest('#edB') ? edAt(e) : '';
+  if (!b && !s) return;
+  e.preventDefault();
+  if (document.activeElement === $('edF')) $('edF').blur();
+  if (s && e.button === 2) { if (ed.m[s]) edPut(s, ''); return; }
+  const tool = b ? b.dataset.p : '', p = b ? (tool.length === 2 ? tool : '') : ed.m[s] || '';
+  ed.drag = {id: e.pointerId, s, b: !!b, tool, p, x: e.clientX, y: e.clientY, g: null, hv: '', touch: e.pointerType !== 'mouse', wipe: !b && ed.tool === 'del'};
+  if (ed.drag.wipe && ed.m[s]) edPut(s, '');
+  try { $('tpEdit').setPointerCapture(e.pointerId); } catch (err) {}
+});
+$('tpEdit').addEventListener('pointermove', e => {
+  const d = ed.drag;
+  if (!d || e.pointerId !== d.id) return;
+  if (d.wipe) { const s = edAt(e); if (s && ed.m[s]) edPut(s, ''); return; }
+  if (!d.p || !d.g && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6) return;
+  const z = $('edB').clientWidth / 8 * (d.touch ? 1.5 : 1.1);
+  if (!d.g) {
+    d.g = document.createElement('div'); d.g.className = 'edg cg-wrap'; d.g.innerHTML = edPc(d.p); d.g.style.width = d.g.style.height = z + 'px';
+    document.body.appendChild(d.g);
+    const el = d.s && $('edZ').querySelector(`[data-s="${d.s}"]`);
+    if (el) el.classList.add('lift');
+  }
+  d.g.style.transform = `translate(${e.clientX - z / 2}px,${e.clientY - z / 2 - (d.touch ? z * 0.4 : 0)}px)`;
+  const s = edAt(e);
+  if (s !== d.hv) {
+    d.hv = s;
+    [...$('edQ').children].forEach((q, i) => q.classList.toggle('hv', !!s && edSq(i % 8, i >> 3) === s));
+  }
+});
+function edUp(e, off) {
+  const d = ed.drag;
+  if (!d || e.pointerId !== d.id) return;
+  ed.drag = null;
+  if (d.g) d.g.remove();
+  if (off || d.wipe) { edDraw(); return; }
+  if (d.g) {
+    const s = edAt(e);
+    ed.pick = '';
+    if (d.b) { if (s) edPut(s, d.p); else edDraw(); }
+    else if (!s) edPut(d.s, ''); else if (s === d.s) edDraw(); else edMove(d.s, s);
+    return;
+  }
+  if (d.b) { ed.tool = ed.tool === d.tool ? '' : d.tool; ed.pick = ''; edDraw(); return; }
+  if (ed.tool) { edPut(d.s, ed.m[d.s] === ed.tool ? '' : ed.tool); return; }
+  if (ed.pick) { const a = ed.pick; ed.pick = ''; if (a === d.s) edDraw(); else edMove(a, d.s); return; }
+  if (d.p) { ed.pick = d.s; edDraw(); }
+}
+$('tpEdit').addEventListener('pointerup', e => edUp(e));
+$('tpEdit').addEventListener('pointercancel', e => edUp(e, true));
+$('edB').addEventListener('contextmenu', e => e.preventDefault());
+// the rows of pieces from the keyboard (a pointer's press is handled above, and its click has a detail)
+$('tpEdit').addEventListener('click', e => { const b = e.target.closest('.edp button'); if (b && !e.detail) { ed.tool = b.dataset.p; edDraw(); } });
+$('edS').onclick = e => { const b = e.target.closest('button'); if (b) edSet(() => { ed.turn = b.dataset.v; }); };
+$('edK').onclick = e => { const b = e.target.closest('button'), v = b && b.dataset.v; if (v) edSet(() => { ed.cs = ed.cs.includes(v) ? ed.cs.replace(v, '') : ed.cs + v; }); };
+$('edUndo').onclick = () => { const h = ed.hist.pop(); if (h) { edRead(h[0] + ' ' + h[1] + ' ' + (h[2] || '-')); ed.cs = h[2]; edDraw(); } };
+$('edNow').onclick = () => edSet(() => edRead(curNode().fen));
+$('edInit').onclick = () => edSet(() => edRead(START));
+$('edClr').onclick = () => edSet(() => { ed.m = {}; ed.cs = 'KQkq'; ed.pick = ''; });
+$('edFlip').onclick = () => { ed.flip = !ed.flip; edDraw(); };
+$('edF').oninput = () => { const was = [ed.m, ed.turn, ed.cs], h = [edFen().split(' ')[0], ed.turn, ed.cs]; if (edRead($('edF').value)) { ed.hist.push(h); edDraw(); } else { [ed.m, ed.turn, ed.cs] = was; $('edM').textContent = L('FEN が正しくありません。', 'This FEN is not valid.'); $('edM').className = 'edm bad'; } };
+$('edF').onblur = () => edDraw();
+$('edGo').onclick = () => { if (!edWrong() && tryLoad(edFen(), {flip: ed.flip})) setView('move'); };
 $('dClose').onclick = closeDlg;
 $('ovl').addEventListener('pointerdown', e => { if (e.target === $('ovl')) closeDlg(); });
 $('ovl').querySelectorAll('.tab').forEach(t => t.onclick = () => showTab(t.dataset.t));
@@ -6422,6 +7246,7 @@ function boot() {
   setOn('liData', lich.on);
   setBoard(store.get('ca.board'));
   setSnd(store.get('ca.snd') !== '0');
+  setCine(store.get('ca.cine') !== '0');
   setArr(store.get('ca.arr') !== '0');
   ui.rows = store.get('ca.rows') === '1';
   ui.more = store.get('ca.more') === '1';
