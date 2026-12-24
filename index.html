@@ -3590,13 +3590,16 @@ function whyBest(mv, r, L0, L1, A0, o) {
   if (Lx) {
     let s1 = Lx.s;
     if (s1.cp != null && r.bestS.cp != null && s1.cp > r.bestS.cp) s1 = {cp: r.bestS.cp};
-    const gap = Math.max(0, (r.wpBest - wpS(s1)) * 100), g = Math.round(gap), ev = esc(fmt(white(s1, f)));
+    const gap = Math.max(0, (r.wpBest - wpS(s1)) * 100), g = Math.round(gap), ev = esc(fmt(white(s1, f))), ev0 = esc(fmt(white(r.bestS, f)));
     const alt = mvLink(sanOf(f, Lx.pv[0]), 'before', Lx.pv.slice(0, 8));
     if (o.great) t = L(`2番目の候補 ${alt}（${ev}）では、${S}の勝率が ${g}% 下がります。`, `With the second choice, ${alt} (${ev}), ${S}'s winning chances drop by ${g}%. `);
     else if (gap < 1) {
       const st = stateOf(r.wpBest), far = r.bestS.cp != null && Lx.s.cp != null && Math.abs(r.bestS.cp - Lx.s.cp) >= 100;
       t = o.brief ? '' : far ? L(`2番目の候補 ${alt}（${ev}）とは評価の数字に差がありますが、どちらも${st === stateOf(0.5) ? st : S + 'の' + st}で、勝率はほとんど変わりません。`, `The second choice, ${alt} (${ev}), has a different number, but both are ${stateE(r.wpBest, me)} and the winning chances are about the same. `)
-        : L(`2番目の候補 ${alt}（${ev}）も、ほぼ同じ評価です。`, `The second choice, ${alt} (${ev}), is evaluated about the same. `);
+        : r.bestS.mate != null || Lx.s.mate != null ? L(`2番目の候補 ${alt}（${ev}）も、ほぼ同じ評価です。`, `The second choice, ${alt} (${ev}), is evaluated about the same. `)
+        // two moves about level: say that either will do, and why only one of them is called the best
+        : ev0 === ev ? L(`${alt} も評価は同じ ${ev} で、どちらを指しても構いません。この手が「最善手」なのは、エンジンの候補で1番目に並んだからで、${alt} が劣るわけではありません。`, `${alt} is evaluated the same, ${ev}, so either move is fine. This one is called the best only because it came first in the engine's list, not because ${alt} is worse. `)
+        : L(`${alt}（${ev}）との差はごくわずかで、どちらを指しても構いません。「最善手」と呼ぶのは評価が一番良い1手だけなので、${ev0} のこの手になっています。`, `${alt} (${ev}) is only a hair behind, so either move is fine. Only the single top-rated move is called the best, and that is this one, at ${ev0}. `);
       if (!o.brief) { const sb = sameOrBesides(mv, mine, Lx, alt, o.prev); t += sb.t; own = sb.own; }
     }
     else t = gap < 5 ? L(`2番目の候補 ${alt}（${ev}）より、${S}の勝率が ${g}% ほど高い手です。`, `It gives ${S} about ${g}% better winning chances than the second choice, ${alt} (${ev}). `)
