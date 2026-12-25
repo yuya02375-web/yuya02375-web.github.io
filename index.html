@@ -3250,14 +3250,24 @@ function stepsHtml(seq, pv, from) {
 const evcOf = (s, f) => { const w = white(s, f); return `<span class="evc ${wpS(w) >= 0.5 ? 'w' : 'b'}">${esc(fmt(w))}</span>`; };
 // Facts about a position a player can check on the board: the squares each side's pieces reach, the
 // kings' shelter, the pieces not yet developed, the pawns' weak points.
-function feats(fen) {
+// seq: the moves that led to it from the position before the move judged, so that each piece keeps its name
+// (org: where it stood before them) and two lines can be compared piece by piece.
+function feats(fen, seq) {
+  const org = {};
+  for (const m of seq || []) {
+    org[m.to] = org[m.from] || m.from; delete org[m.from];
+    if (m.piece === 'k' && Math.abs(FILES.indexOf(m.from[0]) - FILES.indexOf(m.to[0])) === 2) { const n = m.to[1], k = m.to[0] === 'g', a = (k ? 'h' : 'a') + n; org[(k ? 'f' : 'd') + n] = org[a] || a; delete org[a]; }
+  }
   const B = bmap(fen), sq = Object.keys(B), cr = fen.split(' ')[2], att = {w: {}, b: {}}, F = {};
   for (const s of sq) for (const t of attacksFrom(B, s)) att[B[s].c][t] = (att[B[s].c][t] || 0) + 1;
   const fi = s => FILES.indexOf(s[0]);
   for (const c of ['w', 'b']) {
     const o = other(c), home = c === 'w' ? '1' : '8', up = c === 'w' ? 1 : -1, mine = sq.filter(s => B[s].c === c);
     const P = mine.filter(s => B[s].t === 'p'), OP = sq.filter(s => B[s].c === o && B[s].t === 'p'), ks = mine.find(s => B[s].t === 'k');
+    const kn = ks ? new Set([ks].concat(attacksFrom(B, ks))) : new Set();
     F[c] = {
+      pcs: mine.filter(s => 'nbrq'.includes(B[s].t)).map(s => ({s, t: B[s].t, o: org[s] || s, n: attacksFrom(B, s).filter(t => !B[t] || B[t].c !== c).length})),
+      hit: sq.filter(s => B[s].c === o && B[s].t !== 'k').map(s => ({s, t: B[s].t, n: attacksFrom(B, s).filter(t => kn.has(t)).length})).filter(x => x.n).sort((a, b) => b.n - a.n),
       act: mine.filter(s => 'nbrq'.includes(B[s].t)).reduce((n, s) => n + attacksFrom(B, s).filter(t => !B[t] || B[t].c !== c).length, 0),
       undev: mine.filter(s => s[1] === home && (B[s].t === 'n' ? 'bg' : B[s].t === 'b' ? 'cf' : '').includes(s[0])),
       ks, castled: !!ks && ks[1] === home && 'abcgh'.includes(ks[0]), mid: !!ks && 'def'.includes(ks[0]),
@@ -3298,7 +3308,11 @@ function contrasts(mv, Q, P, pl) {
   if (could(me) && !p.castled && !p.rights && p.mid && (q.castled || q.rights)) add('castle', 9, 'キャスリングできなくなり', 'キャスリングできなくなります', `${pl}では${S}のキングが ${p.ks} に残り、もうキャスリングできません（最善の手順では${q.castled ? 'キャスリング済み' : 'まだキャスリングできます'}）。`, `${S} can no longer castle`, `In ${pl}, ${S}'s king stays on ${p.ks} and can no longer castle (in the best line it ${q.castled ? 'has castled' : 'can still castle'}).`);
   else if (could(me) && q.castled && !p.castled && p.mid) add('castle', 5, 'キャスリングが遅れ', 'キャスリングが遅れます', `最善の手順では${S}はキャスリングを済ませますが、${pl}ではキングが ${p.ks} のままです。`, `${S} is slower to castle`, `In the best line ${S} castles, but in ${pl} the king is still on ${p.ks}.`);
   if (could(op) && !qo.castled && !qo.rights && qo.mid && (po.castled || po.rights)) add('ocastle', 6, `${O}のキングを中央に足止めできず`, `${O}のキングを中央に足止めできません`, `最善の手順なら${O}のキングは ${qo.ks} に残ってもうキャスリングできませんが、${pl}では${po.castled ? `キングが ${po.ks} に逃げています` : 'まだキャスリングできます'}。`, `${O}'s king is no longer stuck in the center`, `In the best line ${O}'s king stays on ${qo.ks} and can no longer castle, but in ${pl} ${po.castled ? `it has escaped to ${po.ks}` : 'it can still castle'}.`);
-  if (p.kz - q.kz >= 3) add('kz', 7, `${S}のキングが攻められやすくなり`, `${S}のキングが攻められやすくなります`, `${S}のキングとその周りのマスに${O}の駒が利いている数が、最善の手順の ${q.kz} から${pl}では ${p.kz} に増えます。`, `${S}'s king becomes easier to attack`, `${O}'s pieces hit ${S}'s king and the squares around it ${p.kz} times in ${pl}, up from ${q.kz} in the best line.`);
+  if (p.kz - q.kz >= 3) {
+    // the pieces that bear on it, the ones that do so most first
+    const hs = p.hit.filter(x => x.t !== 'p').slice(0, 2), hn = [...new Set(hs.map(x => PNJ[x.t]))].join('と'), hne = andJoin([...new Set(hs.map(x => PN[x.t]))]);
+    add('kz', p.kfile.some(x => !q.kfile.some(y => y.f === x.f)) ? 3 : 7, hs.length ? `${O}の${hn}に${S}のキングの周りを狙われ` : `${S}のキングが攻められやすくなり`, hs.length ? `${O}の${hn}に${S}のキングの周りを狙われます` : `${S}のキングが攻められやすくなります`, `${hs.length ? `${S}のキング（${p.ks}）の周りを、${O}の${hs.map(x => PNJ[x.t] + '（' + x.s + '）').join('と')}が狙っています。` : ''}${S}のキングとその周りのマスに${O}の駒が利いている数が、最善の手順の ${q.kz} から${pl}では ${p.kz} に増えます。`, hs.length ? `${O}'s ${hne} ${hs.length > 1 ? 'bear' : 'bears'} on the squares around ${S}'s king` : `${S}'s king becomes easier to attack`, `${hs.length ? `${O}'s ${andJoin(hs.map(x => PN[x.t] + ' on ' + x.s))} ${hs.length > 1 ? 'bear' : 'bears'} on the squares around ${S}'s king (${p.ks}). ` : ''}${O}'s pieces hit ${S}'s king and the squares around it ${p.kz} times in ${pl}, up from ${q.kz} in the best line.`);
+  }
   if (qo.kz - po.kz >= 3) add('okz', 6, `${O}のキングへの圧力が弱まり`, `${O}のキングへの圧力が弱まります`, `${O}のキングとその周りのマスに${S}の駒が利いている数が、最善の手順の ${qo.kz} から${pl}では ${po.kz} に減ります。`, `the pressure on ${O}'s king eases`, `${S}'s pieces hit ${O}'s king and the squares around it ${po.kz} times in ${pl}, down from ${qo.kz} in the best line.`);
   // a file opened toward a king
   const nf = p.kfile.filter(x => !q.kfile.some(y => y.f === x.f)), of = qo.kfile.filter(x => !po.kfile.some(y => y.f === x.f));
@@ -3311,11 +3325,16 @@ function contrasts(mv, Q, P, pl) {
   if (np.length) add('opass', 7, `${O}にパスポーンができ`, `${O}にパスポーンができます`, `${pl}では${O}に ${list(np)} のパスポーン（前を止める${S}のポーンがないポーン）ができます。`, `${O} gets a passed pawn`, `In ${pl}, ${O} gets a passed pawn${ss(np)} on ${andJoin(np)} (no ${S} pawn stands in front to stop ${np.length > 1 ? 'them' : 'it'}).`);
   const lp = q.passed.filter(s => !p.passed.some(t => t[0] === s[0]));
   if (lp.length) add('pass', 5, 'パスポーンを作れず', 'パスポーンを作れません', `最善の手順なら${S}は ${list(lp)} にパスポーンを作れます。`, `${S} cannot make a passed pawn`, `In the best line ${S} gets a passed pawn${ss(lp)} on ${andJoin(lp)}.`);
+  // a piece by the square it stands on with the move played
+  const now = o => o === mv.from ? mv.to : o, pn = x => `${PNJ[x.t]}（${now(x.o)}）`, pnE = x => `${PN[x.t]} on ${now(x.o)}`;
+  let told = [];   // named already
   // development, in the first twenty moves
   if ((+mv.before.split(' ')[5] || 1) <= 20) {
-    const late = p.undev.filter(s => !q.undev.includes(s)), fast = qo.undev.filter(s => !po.undev.includes(s));
-    if (late.length && p.undev.length > q.undev.length) add('dev', 6, '展開が遅れ', '展開が遅れます', `${pl}では${S}の${late.map(devName).join('と')}がまだ動いていません（最善の手順では展開済み）。`, `${S}'s development falls behind`, `In ${pl}, ${S}'s ${andJoin(late.map(devNameE))} ${late.length > 1 ? 'have' : 'has'} not moved yet (developed in the best line).`);
-    if (fast.length && qo.undev.length > po.undev.length) add('odev', 4, `${O}の展開を許し`, `${O}の展開を許します`, `${pl}では${O}が${fast.map(devName).join('と')}を展開できます（最善の手順ではまだ動けません）。`, `${O} develops more easily`, `In ${pl}, ${O} can develop the ${andJoin(fast.map(devNameE))} (not yet in the best line).`);
+    // the knight or bishop that stood on s from the start, wherever it is now (another piece may have come to s, or left it)
+    const from = (F, s) => F.pcs.find(x => x.o === s && x.t === ('bg'.includes(s[0]) ? 'n' : 'b')), home = (F, s) => (from(F, s) || {}).s === s;
+    const late = p.undev.filter(s => !q.undev.includes(s) && home(p, s)), fast = qo.undev.filter(s => !po.undev.includes(s) && home(qo, s) && from(po, s)), out1 = s => from(po, s);
+    if (late.length && p.undev.length > q.undev.length) told = late, add('dev', 6, `${S}の${late.map(devName).join('と')}の展開が遅れ`, `${S}の${late.map(devName).join('と')}の展開が遅れます`, `${pl}では${S}の${late.map(devName).join('と')}がまだ動いていません（最善の手順では展開済み）。`, `${S} is slower to develop the ${andJoin(late.map(devNameE))}`, `In ${pl}, ${S}'s ${andJoin(late.map(devNameE))} ${late.length > 1 ? 'have' : 'has'} not moved yet (developed in the best line).`);
+    if (fast.length && qo.undev.length > po.undev.length) told = told.concat(fast), add('odev', 4, `${O}が${fast.map(s => `${devName(s)}を ${out1(s).s}`).join('、')} に出せるようになり`, `${O}が${fast.map(s => `${devName(s)}を ${out1(s).s}`).join('、')} に出せるようになります`, `${pl}では${O}が${fast.map(s => `${devName(s)}を ${out1(s).s}`).join('、')} に出せます（最善の手順ではまだ動けません）。`, `${O} gets to bring ${andJoin(fast.map(s => `the ${devNameE(s)} to ${out1(s).s}`))}`, `In ${pl}, ${O} can bring ${andJoin(fast.map(s => `the ${devNameE(s)} to ${out1(s).s}`))} (not yet in the best line).`);
   }
   // the pawns' weak points
   const iso = p.iso.filter(s => !q.iso.some(t => t[0] === s[0])), dbl = p.dbl.filter(f => !q.dbl.includes(f));
@@ -3327,9 +3346,22 @@ function contrasts(mv, Q, P, pl) {
   if (oiso.length || odbl.length) add('oweak', 3, `${O}のポーンの形を崩せず`, `${O}のポーンの形を崩せません`, `最善の手順なら${O}の${oiso.length ? ` ${list(oiso)} のポーンが孤立ポーン` : ` ${list(odbl)} ファイルのポーンが二重ポーン`}になります。`, `${S} cannot damage ${O}'s pawns`, `In the best line, ${O} ends up with ${oiso.length ? `${oiso.length > 1 ? 'isolated pawns' : 'an isolated pawn'} on ${andJoin(oiso)}` : `doubled pawns on the ${andJoin(odbl.map(f => f + '-file'))}`}.`);
   // the squares the pieces reach
   if ((q.act - qo.act) - (p.act - po.act) >= 6) {
-    const mine = q.act - p.act >= po.act - qo.act;
-    add('act', 5, mine ? `${S}の駒の働きが落ち` : `${O}の駒が活発になり`, mine ? `${S}の駒の働きが落ちます` : `${O}の駒が活発になります`,
-      `ナイト・ビショップ・ルーク・クイーンが利いているマスの数（${S}対${O}）は、最善の手順で ${q.act} 対 ${qo.act}、${pl}では ${p.act} 対 ${po.act} です。`, mine ? `${S}'s pieces become less active` : `${O}'s pieces become more active`, `Squares reached by the knights, bishops, rooks and queens (${S} vs. ${O}): ${q.act} to ${qo.act} in the best line, ${p.act} to ${po.act} in ${pl}.`);
+    const mine = q.act - p.act >= po.act - qo.act, C = mine ? S : O;
+    // the same piece at the end of both lines, or one that only the line after the move has got out: a is where the
+    // best line leaves it, b where the line after the move does
+    const best = (mine ? p : po).pcs.map(b => ({b, a: (mine ? q : qo).pcs.find(x => x.o === b.o && x.t === b.t)})).filter(x => x.a && !told.includes(x.b.o))
+      .map(x => ({...x, d: mine ? x.a.n - x.b.n : x.b.n - x.a.n})).sort((x, y) => y.d - x.d)[0];
+    const tot = L(`ナイト・ビショップ・ルーク・クイーンが利いているマスの数（${S}対${O}）は、最善の手順で ${q.act} 対 ${qo.act}、${pl}では ${p.act} 対 ${po.act} です。`, `Squares reached by the knights, bishops, rooks and queens (${S} vs. ${O}): ${q.act} to ${qo.act} in the best line, ${p.act} to ${po.act} in ${pl}.`);
+    if (best && best.d >= 3) {
+      const {a, b} = best, N = pn(b), NE = pnE(b), x = mine ? a : b, moved = x.s !== now(b.o) && a.s !== b.s, way = b.t !== 'n';
+      // how: it gets to a better square, or stands where it stood with more (or fewer) squares open to it
+      const wide = way ? (mine ? ' has less room: it' : ' has more room: it') : '', how = mine ? (moved ? `${C}の${N}を ${x.s} で使えず` : `${C}の${N}の${way ? '通り道が狭くなって、' : ''}利くマスが ${a.n} から ${b.n} に減り`)
+        : moved ? `${C}の${N}が ${x.s} に動いて、利くマスが ${a.n} から ${b.n} に増え` : `${C}の${N}の${way ? '通り道が開いて、' : ''}利くマスが ${a.n} から ${b.n} に増え`;
+      const howE = mine ? (moved ? `${C} does not get the ${NE} to ${x.s}` : `${C}'s ${NE}${wide} reaches ${b.n} squares instead of ${a.n}`)
+        : moved ? `${C}'s ${NE} gets to ${x.s}, where it reaches ${b.n} squares instead of ${a.n}` : `${C}'s ${NE}${wide} reaches ${b.n} squares instead of ${a.n}`;
+      add('act', 5, how, mine && moved ? how.replace(/使えず$/, '使えません') : how + 'ます',
+        `${C}の${N}は、最善の手順では ${a.s} で ${a.n} マスに、${pl}では ${b.s} で ${b.n} マスに利きます。` + tot, howE, `${C}'s ${NE} reaches ${a.n} squares from ${a.s} in the best line and ${b.n} from ${b.s} in ${pl}. ` + tot);
+    } else add('act', 2, mine ? `${S}の駒全体の利きが減り` : `${O}の駒全体の利きが増え`, mine ? `${S}の駒全体の利きが減ります` : `${O}の駒全体の利きが増えます`, tot, mine ? `${S}'s pieces reach fewer squares` : `${O}'s pieces reach more squares`, tot);
   }
   if (q.center - p.center >= 3) add('center', 3, '中央の支配が弱まり', '中央の支配が弱まります', `中央の4マス（d4・e4・d5・e5）への${S}の利きが、最善の手順の ${q.center} から${pl}では ${p.center} に減ります。`, `${S}'s hold on the center weakens`, `${S}'s pieces hit the four central squares (d4, e4, d5, e5) ${p.center} times in ${pl}, down from ${q.center} in the best line.`);
   if (q.bishops >= 2 && p.bishops < 2) add('bp', 3, 'ビショップペアを手放し', 'ビショップペアを手放します', `${pl}では${S}のビショップが1つになり、2つそろった強み（ビショップペア）がなくなります。`, `${S} gives up the bishop pair`, `In ${pl}, ${S} is left with one bishop and loses the strength of having both (the bishop pair).`);
@@ -3373,7 +3405,7 @@ function compareLines(mv, bestPv, replyPv, pawns) {
     const G = gn && gn.d > 0 && gn.m.color === me ? {link: gn.i ? pvLinks(mv.before, bestPv, gn.i + 1, 'before', Math.max(1, gn.i - 3)) : '', p: gn.m.captured, sq: gn.m.to, amt: gn.d} : null;
     if ((Lo || G) && (Lo ? Lo.amt : 0) + (G ? G.amt : 0) === dm && (!Lo || !gn || gn.d >= 0) && (!G || !lo || lo.d <= 0)) ml = {lo: Lo, gn: G};
   }
-  return {cs: contrasts(mv, feats(q.fen), feats(w.fen), pl), mat, n: Math.min(q.seq.length, pseq.length), pl, dm, ml, me};
+  return {cs: contrasts(mv, feats(q.fen, q.seq), feats(w.fen, pseq), pl), mat, n: Math.min(q.seq.length, pseq.length), pl, dm, ml, me};
 }
 // The capture that settles the material of line q (from fen0) for side me: the move from which the count
 // stays at its final value. {m, i} with i its index in q; null when nothing is won or lost, or no capture does it.
@@ -3402,7 +3434,7 @@ function goodReason(cm, BL, o = {}) {
     : Lo ? L(`この手のあとは ${lt}読みで、${one(Lo) ? '' : '駒の損得で '}${BL} の場合よりポーン${n}個分損をします。`, `After this move, the engine expects ${ltE}, leaving ${S} ${pawnsE(n)} worse off in material than after ${BL}. `)
     : L(`${BL} なら${gt}読みで、${one(G) ? '' : '駒の損得で'}この手よりポーン${n}個分得です。`, `${BL} ${gtE}, ${pawnsE(n)} better in material than this move. `);
   for (const c of cm.cs) { if (parts.length >= 2) break; if (c.w >= (o.minW || 0)) parts.push([c.cont, c.plain, c.en]); }
-  return t + (parts.length ? L(`${BL} に比べて、${sentence(parts)}。`, `Compared with ${BL}, ${sentence(parts)}. `) : '');
+  return t + (parts.length ? L(`${BL} に比べて、数手先で${sp(sentence(parts))}。`, `Compared with ${BL}, a few moves on ${sentence(parts)}. `) : '');
 }
 // The engine's candidates in the position before mv, best first, with the move played among them.
 function candHtml(mv, r, prev, eb, ea) {
@@ -3631,7 +3663,7 @@ function altParts(mv, bestPv, altPv, minW, pawns) {
   const q = walk(mv.before, bestPv, 8), a = walk(mv.before, altPv, 8), me = mv.color;
   if (q.seq.length < 3 || a.seq.length < 3) return [];
   const dm = material(q.fen, me) - material(a.fen, me), parts = dm >= 1 && dm <= pawns + 0.5 && !unsettled(q.seq) && !unsettled(a.seq) ? [[`駒の損得でポーン${dm}個分損をし`, `駒の損得でポーン${dm}個分損をします`, `${SIDE[me]} is ${pawnsE(dm)} down in material`]] : [];
-  for (const x of contrasts(mv, feats(q.fen), feats(a.fen), L('その手順', 'that line'))) { if (parts.length >= 2) break; if (x.w >= minW) parts.push([x.cont, x.plain, x.en]); }
+  for (const x of contrasts(mv, feats(q.fen, q.seq), feats(a.fen, a.seq), L('その手順', 'that line'))) { if (parts.length >= 2) break; if (x.w >= minW) parts.push([x.cont, x.plain, x.en]); }
   return parts;
 }
 // Why the move played is the engine's first choice: how the next candidate compares and what it gives
