@@ -7601,7 +7601,7 @@ function ecoName(u) { const m = /\/openings\/([^"?#\s]+)/.exec(u || ''); if (!m)
 // hand): it is asked once more after a moment, and then what the other months hold is shown, with a word on what is missing.
 async function chesscomGames(u) {
   const lu = u.toLowerCase(), base = `https://api.chess.com/pub/player/${encodeURIComponent(lu)}/games/`;
-  let again = true, urls, last = null;
+  let again = true, urls, last = null, guess = false;
   const get = async url => {
     try { return await getJSON(url); } catch (e) { if (!again || !(e instanceof TypeError)) throw e; }
     again = false;
@@ -7611,6 +7611,7 @@ async function chesscomGames(u) {
   try { urls = ((await get(base + 'archives')).archives || []).map(String).filter(x => x.startsWith('https://api.chess.com/')).slice(-3).reverse(); }
   catch (e) {
     if (!(e instanceof TypeError)) throw e;
+    guess = true;
     const d = new Date();   // not even the list of months: this month and the two before it
     urls = [0, 1, 2].map(i => base + new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - i)).toISOString().slice(0, 7).replace('-', '/'));
   }
@@ -7618,7 +7619,7 @@ async function chesscomGames(u) {
   const miss = [];
   for (const url of urls) {
     try { gs = gs.concat(((await get(url)).games || []).filter(g => g.pgn && g.rules === 'chess').reverse()); }
-    catch (e) { last = e; miss.push(+url.slice(-2)); }
+    catch (e) { last = e; if (!guess || e instanceof TypeError) miss.push(+url.slice(-2)); }
     if (gs.length >= 20) break;
   }
   if (last && !gs.length) throw last;
@@ -7674,7 +7675,7 @@ async function accFetch() {
     const off = r.reason instanceof TypeError;
     if (!off) named = false;
     errs.push(j.label + ': ' + (!off ? r.reason && r.reason.message || L('読み込めませんでした', 'Could not load')
-      : j.site === 'chesscom' ? L('いまは対局を受け取れませんでした。少し待ってから「更新」を押してください。お急ぎなら、Chess.com の「共有」で PGN をコピーして、「貼り付け・ファイル」から開けます。', 'The games could not be fetched just now. Wait a little and press Refresh. In a hurry? Copy the PGN from "Share" on Chess.com and open it under "Paste / File".')
+      : j.site === 'chesscom' ? L(`いまは対局を受け取れませんでした。${had.length ? '' : 'ユーザー名のつづりを確かめて、'}少し待ってから「更新」を押してください。お急ぎなら、Chess.com の「共有」で PGN をコピーして、「貼り付け・ファイル」から開けます。`, `The games could not be fetched just now. ${had.length ? 'Wait' : 'Check the spelling of the name, wait'} a little and press Refresh. In a hurry? Copy the PGN from "Share" on Chess.com and open it under "Paste / File".`)
         : L('接続できませんでした。少し待ってから「更新」を押してください。', 'Could not connect. Wait a little and press Refresh.')));
     list = list.concat(had);
   });
