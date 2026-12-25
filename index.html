@@ -785,6 +785,14 @@ input[type=text]{min-height:44px}
 .logo:hover{filter:brightness(1.08)}
 #vHome{display:grid;gap:14px}
 .hts,.hg{display:grid;gap:7px}
+/* a game entered by hand: the row that opens it, and beside it the way to take it off the list */
+.mn{display:flex;border-radius:6px;background:#353330;overflow:hidden}
+.mn .gi{flex:1;min-width:0;grid-template-columns:44px minmax(0,1fr) auto;padding-right:8px;border-radius:0}
+.gtc.own{color:#8fb4d1}
+.mx{flex:none;display:grid;place-items:center;width:42px;padding:0;border:0;background:none;color:#8b8987;cursor:pointer}
+.mx:hover{background:#42403c;color:#fff}
+.mx svg{width:15px;height:15px}
+.mng{display:flex;align-items:center;gap:6px;min-height:40px;margin:0;padding:0 12px}
 .hh{display:flex;align-items:center;gap:8px;min-height:26px}
 .hh b{font-size:14.5px;color:var(--ink)}
 .lnk2{border:0;padding:4px 6px;margin-right:-6px;border-radius:4px;background:none;color:#c6c4c1;font-size:13px;font-weight:600;cursor:pointer}
@@ -1039,9 +1047,10 @@ button.srw{cursor:pointer}
 .evc.b{background:#312e2b}
 #card .coach .vh{min-height:132px}
 .vh .more{display:flex;width:max-content;margin:12px 0 0;padding:5px 9px 5px 13px;border-radius:5px;background:#f1f0ee;box-shadow:0 2px 0 #dcdad6;font-size:13.5px}
-.cact{padding-left:70px;gap:8px}
+.cact{padding-left:70px;gap:8px;flex-wrap:wrap}
 .cact .btn{min-height:44px;font-size:15px;font-weight:700}
-.cact .btn.pri,.cact .btn{flex:1 1 0}
+.cact .btn.pri,.cact .btn{flex:1 1 0;min-width:max-content}   /* with no room beside the others, a button goes to the next row */
+@media (max-width:1100px){.cact:has(.btn:nth-child(4)){padding-left:0}}
 #card .bd,.sum .bd,.mv .bd,.gtip .bd{text-shadow:none}
 /* the graph, and the table of both players */
 .fig{height:86px}
@@ -1165,6 +1174,7 @@ button.srw{cursor:pointer}
 .nav .nl{display:none}
 @media (max-width:899px) and (orientation:portrait),(max-width:759px) and (min-height:561px){
   .nav{grid-template-columns:1fr 1fr 1fr 2.1fr 1fr}
+  @media (max-width:350px){.nav{grid-template-columns:1fr 1fr 1fr 2.6fr 1fr}}
   .nav .nl{display:inline;font-size:16px;font-weight:700}
   .nav #nNext{gap:4px}
   .nav #nNext.go,.nav #nNext.go:hover{background:#81b64c;color:#fff;box-shadow:var(--lipg)}
@@ -1299,7 +1309,7 @@ button.srw{cursor:pointer}
       <details class="hq"><summary data-en="Arrows and engine lines">矢印とエンジンの読み</summary><div><p data-enk="h7">ゲームレビューの緑の矢印は、直前の手の代わりの最善手です。右上の虫めがねを押すと「分析」に切り替わり、エンジンの読みが出ます。盤上の青い矢印は、表示中の局面でのエンジンの次の手です（太い矢印が一番の候補、細い矢印が2番目の候補）。深さの横に「Lichess の保存データ」と出ているときは、Lichess が保存している Stockfish の解析（この端末で読んだ結果より深いもの）を使っています。</p><p class="legend"><span data-en="Next best move"><i class="lg1"></i>次の最善手</span><span data-en="Second choice (with 2 or more lines)"><i class="lg3"></i>2番目の候補手（候補を 2 以上にしたとき）</span><span data-en="Best move instead of the last move"><i class="lg2"></i>直前の手の代わりの最善手</span></p></div></details>
       <details class="hq"><summary data-en="Book moves and Lichess data">定跡の手と Lichess のデータ</summary><div><p data-enk="h8">序盤の定跡の手（定跡の一覧にある手と、マスターの対局で 3 局以上指された手）は、Chess.com と同じく「定跡」と判定します。</p><p data-enk="h9">定跡の手のカードには、その手がマスターの対局でどれくらい指されているかと、相手がよく返す手も出します。オープニングの名前が決まる手では、そのオープニングのねらいも説明します。「くわしく」を開くと、その局面でマスターが指した手ごとに、局数と勝敗の割合が見られます。</p><p class="net" data-enk="lich">設定の「序盤は Lichess のデータも使う」がオンのときは、序盤の局面（駒の配置）だけを Lichess に送って、2つのデータを取ってきます。<br>① マスターの対局：強い人どうしの対局で、その局面からどの手が何局指されたか。定跡の手の判定と、カードの「マスターの対局では…」の説明、「くわしく」の表に使います。<br>② 深い読みの記録：だれかが Lichess で同じ局面を Stockfish で深く読んだ結果で、Lichess が記録しています（Lichess ではクラウド評価と呼びます）。記録があれば、序盤の評価が最初から深くなります。</p></div></details>
       <details class="hq"><summary data-en="Words used in the explanations">解説に出てくることば</summary><div><p data-enk="h12">解説に出てくる形の意味です。<b>ピン</b>: 駒の後ろにもっと大事な駒（キングなど）があり、その駒が動くと後ろの駒が取られるので動けない状態。<b>串刺し</b>: 価値の高い駒（キングやクイーン）を狙ってよけさせ、後ろにある駒を取る形。<b>両取り（フォーク）</b>: 1つの駒で2つ以上の駒を同時に狙う手。<b>ディスカバードアタック</b>: 駒が動いて、後ろにいた味方の駒の筋が開き、その駒で相手を狙う手。</p><p data-enk="h11">解説は、エンジンの読み筋を実際にたどって、駒の損得と、両取り・ピン・串刺し・ディスカバードアタックなどの形を調べて作っています。定跡の判定には Lichess のマスター対局データを使います。</p></div></details>
-      <details class="hq"><summary data-en="Controls">操作のしかた</summary><div><p data-enk="hk"><b>棋譜を開く</b>: 「棋譜を読み込む」のほか、コピーした棋譜は Ctrl+V だけで、.pgn ファイルはページのどこに置いても開けます。左上のナイトのマークを押すと、自分の最近の対局やサンプルを選ぶ画面が開きます（いまの対局はそのまま残ります）。<br><b>手を進める</b>: 下のボタンか、← → キー。↑ で最初、↓ で最後の局面へ移ります。▶ を押すと、自動で進みます。<br><b>自分で指してみる</b>: 駒をドラッグするか、駒と行き先のマスを順に押します。元の手に戻るときは、「元の手に戻る」（スマホでは「戻る」）か Esc キー。<br><b>指し間違えた手を直す</b>（「自由に動かす」の盤）: 最後の手は、1手戻って正しい手を指すと入れ替わります。「この手を消す」か Backspace キーで消すこともできます。もっと前の手は、その手の前まで戻って正しい手を指し、「この手に直す」を押します。あとの手は、まだ指せる所まで残ります。変える前に戻すときは、「元に戻す」か Ctrl+Z。エンジンの候補手は、押しても盤で見られるだけで、棋譜には入りません。<br><b>手とマスの名前</b>: 解説の中の手にマウスを乗せると（スマホでは押すと）、その手を小さな盤で見られます。点線の付いたマスの名前（g7 など）なら、盤の上でそのマスが光ります。<br><b>グラフ</b>: 押したところの局面へ移ります。押したままなぞると、対局を早送りできます。<br><b>まとめの表</b>: 判定の数を押すと、その手へ順に移ります。<br><b>ミスを復習</b>: まとめの下のボタンを押すと、その側のミスが順に問題になります。盤の上で、もっと良い手を指してください。<br><b>矢印と印</b>: 右ボタンでドラッグすると矢印、右クリックでマスに印が付きます（Shift・Ctrl・Alt を押しながらだと色が変わります）。スマホでは、上のペンのボタンをオンにしてから描きます。盤を押すと消えます。<br><b>盤の反転</b>: 上の ⇅ ボタンか、F キー。</p></div></details>
+      <details class="hq"><summary data-en="Controls">操作のしかた</summary><div><p data-enk="hk"><b>棋譜を開く</b>: 「棋譜を読み込む」のほか、コピーした棋譜は Ctrl+V だけで、.pgn ファイルはページのどこに置いても開けます。左上のナイトのマークを押すと、自分の最近の対局やサンプルを選ぶ画面が開きます（いまの対局はそのまま残ります）。<br><b>手を進める</b>: 下のボタンか、← → キー。↑ で最初、↓ で最後の局面へ移ります。▶ を押すと、自動で進みます。<br><b>自分で指してみる</b>: 駒をドラッグするか、駒と行き先のマスを順に押します。元の手に戻るときは、「元の手に戻る」（スマホでは「戻る」）か Esc キー。<br><b>棋譜を盤で入れる</b>（「自由に動かす」の盤）: 指した手が、そのまま棋譜になります。入れ終えたら「ゲームレビュー」（スマホでは下の「レビュー」）を押すと、正確度や、ブリリアント・悪手の数がまとめて出ます。ほかの対局を開いても、入れた棋譜は、最初の画面の「自分で入れた棋譜」に残ります（保存先はこのブラウザの中です）。<br><b>指し間違えた手を直す</b>（「自由に動かす」の盤）: 最後の手は、1手戻って正しい手を指すと入れ替わります。「この手を消す」か Backspace キーで消すこともできます。もっと前の手は、その手の前まで戻って正しい手を指し、「この手に直す」を押します。あとの手は、まだ指せる所まで残ります。変える前に戻すときは、「元に戻す」か Ctrl+Z。エンジンの候補手は、押しても盤で見られるだけで、棋譜には入りません。<br><b>手とマスの名前</b>: 解説の中の手にマウスを乗せると（スマホでは押すと）、その手を小さな盤で見られます。点線の付いたマスの名前（g7 など）なら、盤の上でそのマスが光ります。<br><b>グラフ</b>: 押したところの局面へ移ります。押したままなぞると、対局を早送りできます。<br><b>まとめの表</b>: 判定の数を押すと、その手へ順に移ります。<br><b>ミスを復習</b>: まとめの下のボタンを押すと、その側のミスが順に問題になります。盤の上で、もっと良い手を指してください。<br><b>矢印と印</b>: 右ボタンでドラッグすると矢印、右クリックでマスに印が付きます（Shift・Ctrl・Alt を押しながらだと色が変わります）。スマホでは、上のペンのボタンをオンにしてから描きます。盤を押すと消えます。<br><b>盤の反転</b>: 上の ⇅ ボタンか、F キー。</p></div></details>
       <details class="hq"><summary data-en="How the analysis works, and what is sent">解析のしくみと通信</summary><div><p data-enk="f0">解析は2段階です。まず対局全体を浅く読んで（深さ 10）、数秒で仮の判定と点数を出します。次に、1手ずつ「解析の深さ」まで読み直して、判定と点数を確定します。読み直しが終わっていない手は、判定のアイコンのまわりで輪が回ります。確定したあとも、裏でさらに深く読み続けます。<span class="net">ページを開いてすぐの浅い読みは軽量版のエンジンが受け持ち、フル版が起動したら交代します。</span></p><p class="net pc" data-enk="f1">エンジン: Stockfish 19 フル版（WebAssembly 版 stockfish.js・GPLv3、<a href="engine/Copying.txt">ライセンス</a>）。解析はこの PC の中で行います。外部と通信するのは、連携したユーザーの公開対局を Chess.com・Lichess から読むときと、設定の「序盤は Lichess のデータも使う」がオンのときに序盤の局面を Lichess に問い合わせるときだけです。</p><p class="web" data-enk="f2">エンジン: Stockfish 19 フル版（npm の stockfish.js を unpkg.com から読み込みます・GPLv3、<a href="https://unpkg.com/stockfish@19.0.1/Copying.txt" target="_blank" rel="noopener noreferrer">ライセンス</a>）。初めて開いたときに約 95MB を読み込み（終わるまでは軽量版で解析します）、2回目からはブラウザに保存したものを使います。解析はこの端末の中で行います。外部と通信するのは、エンジンを読み込むときと、連携したユーザーの公開対局を Chess.com・Lichess から読むとき、設定の「序盤は Lichess のデータも使う」がオンのときに序盤の局面を Lichess に問い合わせるときだけです。</p><p class="lnk" data-enk="f3">エンジン: Stockfish 19 軽量版（npm の stockfish.js を unpkg.com から読み込みます・GPLv3、<a href="https://unpkg.com/stockfish@19.0.1/Copying.txt" target="_blank" rel="noopener noreferrer">ライセンス</a>）。このリンク版には大きなファイルを置けないので、PC 版のフル版より小さい神経網で形勢を判断します。解析はこの端末の中で行い、外部と通信するのはエンジンを読み込むときだけです。</p></div></details>
     </div>
   </div>
@@ -1389,7 +1399,7 @@ const pageWords = (() => {
     h12: `What the patterns in the explanations mean. <b>Pin</b>: a piece cannot move, because a more valuable piece (such as the king) stands behind it and would be taken. <b>Skewer</b>: an attack on a valuable piece (a king or queen) that makes it step aside, so that the piece behind it can be taken. <b>Fork</b>: a move that attacks two or more pieces at once with one piece. <b>Discovered attack</b>: a piece moves out of the way, opening the line of a piece behind it, which then attacks.`,
     h10b: `But how hard the positions were moves the accuracy of a single game up and down a lot. So the estimate starts from the rating recorded in the game and moves toward what the accuracy says: the longer the game, the further, about 40% of the way at 30 moves and never more than half. If the player's own rating is not recorded, it starts from the opponent's, or from 1500 if there is none, and goes three quarters of the way at 30 moves. The result is rounded to the nearest 50.`,
     h10c: `A side with fewer than 10 moves in the game gets no estimate, as that is too little to go on. The figures for the opening, middlegame and endgame are worked out the same way from that part's moves alone (none for parts with fewer than 4 moves). "Without worst move" is the figure had the costliest move been the best move, and "Without mistakes" had every inaccuracy, mistake, miss and blunder been the best move. "Actual" is the rating recorded in the game: an estimate 150 or more above it shows as "Above rating", 150 or more below it as "Below rating". Confidence is high from 30 moves, medium from 15, and low below that.`,
-    hk: `<b>Open a game</b>: press "Load a game", just press Ctrl+V to open a copied game, or drop a .pgn file anywhere on the page. The knight at the top left opens a screen with your latest games and a sample (the open game stays as it is).<br><b>Step through the moves</b>: the buttons at the bottom, or the ← → keys. ↑ goes to the first position and ↓ to the last. ▶ plays the game through on its own.<br><b>Try your own moves</b>: drag a piece, or press the piece and then the square. To return to the game, press "Back" or Esc.<br><b>Fix a wrong move</b> (on the free board): go back one and play the right move; it takes the place of the last one. "Remove" or the Backspace key takes the last move off. For a move further back, go to the position before it, play the right one and press "Use this move"; the moves after it stay as long as they can still be played. "Undo" or Ctrl+Z takes a change back. Pressing one of the engine's lines only shows it on the board; it never goes into your list.<br><b>Names of moves and squares</b>: hover over a move in the explanations (tap it on a phone) to see it on a small board. A square with a dotted line under it (such as g7) lights up on the board.<br><b>Graph</b>: press anywhere on it to go to that position, or drag along it to run through the game.<br><b>Summary table</b>: press a count to go through the moves it counts.<br><b>Practice the mistakes</b>: the buttons below the summary turn one side's mistakes into problems, one after another. Play a better move on the board.<br><b>Arrows and marks</b>: drag with the right button to draw an arrow, and right-click to mark a square (hold Shift, Ctrl or Alt for other colors). On a phone, turn on the pen button at the top first. A press on the board clears them.<br><b>Flip the board</b>: the ⇅ button at the top, or the F key.`,
+    hk: `<b>Open a game</b>: press "Load a game", just press Ctrl+V to open a copied game, or drop a .pgn file anywhere on the page. The knight at the top left opens a screen with your latest games and a sample (the open game stays as it is).<br><b>Step through the moves</b>: the buttons at the bottom, or the ← → keys. ↑ goes to the first position and ↓ to the last. ▶ plays the game through on its own.<br><b>Try your own moves</b>: drag a piece, or press the piece and then the square. To return to the game, press "Back" or Esc.<br><b>Enter a game on the board</b> (the free board): the moves you play there become its list of moves. When you are done, press "Game Review" ("Review" at the bottom on a phone) for the accuracy and the verdicts of the whole game. When you open another game, this one stays on the start screen, under "Games you entered" (it is kept in this browser).<br><b>Fix a wrong move</b> (on the free board): go back one and play the right move; it takes the place of the last one. "Remove" or the Backspace key takes the last move off. For a move further back, go to the position before it, play the right one and press "Use this move"; the moves after it stay as long as they can still be played. "Undo" or Ctrl+Z takes a change back. Pressing one of the engine's lines only shows it on the board; it never goes into your list.<br><b>Names of moves and squares</b>: hover over a move in the explanations (tap it on a phone) to see it on a small board. A square with a dotted line under it (such as g7) lights up on the board.<br><b>Graph</b>: press anywhere on it to go to that position, or drag along it to run through the game.<br><b>Summary table</b>: press a count to go through the moves it counts.<br><b>Practice the mistakes</b>: the buttons below the summary turn one side's mistakes into problems, one after another. Play a better move on the board.<br><b>Arrows and marks</b>: drag with the right button to draw an arrow, and right-click to mark a square (hold Shift, Ctrl or Alt for other colors). On a phone, turn on the pen button at the top first. A press on the board clears them.<br><b>Flip the board</b>: the ⇅ button at the top, or the F key.`,
     f0: `The analysis has two rounds. First the whole game is read quickly (depth 10), which gives provisional verdicts and scores within seconds. Then each move is read again to the "analysis depth", which settles them; until then a ring turns round the move's verdict icon. After that, the engine reads a little deeper in the background, and then rests. <span class="net">Right after the page opens, the quick reading is done by the lite engine; the full one takes over once it has started.</span>`,
     f1: `Engine: Stockfish 19 full (stockfish.js, WebAssembly build, GPLv3, <a href="engine/Copying.txt">license</a>). The analysis runs on this PC. The page talks to other sites only to read the public games of linked users from Chess.com and Lichess, and, when "Use Lichess data in the opening" is on in the settings, to ask Lichess about opening positions.`,
     f2: `Engine: Stockfish 19 full (the npm stockfish.js, loaded from unpkg.com, GPLv3, <a href="https://unpkg.com/stockfish@19.0.1/Copying.txt" target="_blank" rel="noopener noreferrer">license</a>). About 95 MB is loaded the first time (the lite engine analyzes until it is here); after that, the copy kept in the browser is used. The analysis runs on this device. The page talks to other sites only to load the engine, to read the public games of linked users from Chess.com and Lichess, and, when "Use Lichess data in the opening" is on in the settings, to ask Lichess about opening positions.`,
@@ -1942,7 +1952,7 @@ function evLoad() {
 // The moves tried on the board (a side line, or the moves played from a set-up position), for a reload.
 function lineKeep() {
   const u = ms => ms.map(m => m.uci);
-  store.set('ca.line', game.free && game.moves.length || br ? JSON.stringify({m: game.free ? u(game.moves) : [], b: br ? {at: br.at, idx: br.idx, ret: br.ret, look: br.look, u: u(br.moves)} : null}) : '');
+  store.set('ca.line', game.free && game.moves.length || br ? JSON.stringify({m: game.free ? u(game.moves) : [], b: br ? {at: br.at, idx: br.idx, ret: br.ret, look: br.look, u: u(br.moves)} : null, k: game.mine}) : '');
 }
 function lineBack(text) {
   let o; try { o = JSON.parse(text || 'null'); } catch (e) { return; }
@@ -1959,7 +1969,7 @@ function lineBack(text) {
     }
     return out;
   };
-  if (game.free) { for (const mv of run(game.start, o.m, [])) { game.moves.push(mv); game.fens.push(mv.after); } recBook(); }
+  if (game.free) { game.mine = o.k; for (const mv of run(game.start, o.m, [])) { game.moves.push(mv); game.fens.push(mv.after); } recBook(); }
   if (o.b && game.fens[o.b.at]) {
     const ms = run(game.fens[o.b.at], o.b.u, game.moves.slice(0, o.b.at).map(m => m.san));
     if (ms.length) br = {at: o.b.at, moves: ms, idx: Math.max(0, Math.min(o.b.idx | 0, ms.length)), ret: o.b.ret, look: o.b.look};
@@ -4416,7 +4426,7 @@ function onRev(R, l) {
 function reviewStart() {
   rev.token++;
   rev.q = game.fens.filter(f => !terminal(f));
-  rev.total = rev.q.length; rev.q = rev.q.filter(needsReview); rev.done = rev.total - rev.q.length; rev.extra = []; rev.side = new Set(); rev.look = rev.q.filter(unseen); rev.hot = false;
+  rev.total = rev.q.length; rev.q = rev.q.filter(needsReview); rev.done = rev.total - rev.q.length; rev.extra = []; rev.side = new Set(game.free && !game.rvw ? game.fens : []); rev.look = rev.q.filter(unseen); rev.hot = false;
   revSort();
   for (const R of rev.ws) if (R.busy && !R.stopping) { R.stopping = true; R.w.postMessage('stop'); }
   revNext();
@@ -4486,7 +4496,7 @@ function srcOf(h) {
 function loadText(text, opt) {
   opt = opt || {};
   const d = parseGame(text);
-  evKeep();
+  evKeep(); mineKeep();
   stopAuto(); quiz = null; cineStop(); evW = null;
   game = buildGame(d);
   game.sample = !!opt.sample;
@@ -4494,8 +4504,7 @@ function loadText(text, opt) {
   lineBack(opt.line);
   cur = Math.max(0, Math.min(opt.ply || 0, game.moves.length));
   if (!opt.back && ui.tab !== 'rev') { ui.tab = 'rev'; store.set('ca.tab', 'rev'); }   // another game opens on its review; a reload comes back to where it was
-  game.fresh = !cur && !br && !game.free && game.moves.length > 0 && ui.tab === 'rev';
-  if (game.fresh) cur = game.moves.length;
+  freshen();
   if (opt.flip != null) flipped = opt.flip;
   store.set('ca.pgn', opt.sample ? '' : text);
   store.set('ca.smp', opt.sample ? '1' : '');
@@ -4505,17 +4514,50 @@ function loadText(text, opt) {
   scanStart();
   lichessStudy(game);
 }
+// A game opened at its beginning shows its summary, beside the position it ended in.
+function freshen() {
+  game.fresh = !cur && !br && sumOk() && ui.tab === 'rev';
+  if (game.fresh) { cur = game.moves.length; game.rvw = true; }
+}
 function newFree(line, ply) {
-  evKeep();
+  evKeep(); mineKeep();
   stopAuto(); quiz = null; cineStop(); evW = null;
   game = buildGame({start: START, moves: [], headers: {}, free: true});
   br = null; sel = null; targets = new Set(); marks.clear();
   lineBack(line);
   cur = Math.max(0, Math.min(ply || 0, game.moves.length));
+  freshen();
   store.set('ca.pgn', ''); store.set('ca.smp', '');
   reviewStart();
-  goHold = true; go(null); goHold = false;
-  setView(blank() ? 'home' : 'move');
+  goHold = goLoad = true; go(null); goHold = goLoad = false;
+  setView(blank() ? 'home' : !cur && !br || game.fresh ? 'sum' : 'move');
+}
+/* ---------- the games entered by hand ---------- */
+// A game entered on the free board stays in this browser when another one is opened, for the start screen's list: its
+// moves, the opening and, once it has been read to the end, both sides' accuracy. A few moves tried out are not a game.
+let mineGone = null, mineAll = false;   // the one just taken off the list, until the start screen is opened again; the whole list shown
+const mineList = () => { try { const a = JSON.parse(store.get('ca.mine') || '[]'); return Array.isArray(a) ? a.filter(x => x && x.id && x.m && typeof x.m === 'string') : []; } catch (e) { return []; } };
+const mineSave = a => store.set('ca.mine', JSON.stringify(a.sort((p, q) => q.t - p.t).slice(0, 30)));
+const mineNow = () => ({s: game.start === START ? '' : game.start, m: game.moves.map(x => x.uci).join(' ')});
+function mineKeep() {
+  const n = game ? game.moves.length : 0;
+  if (!n || !game.free || n < 16 && !terminal(game.fens[n])) return;
+  const {s, m} = mineNow(), A = mineList(), was = A.find(y => y.id === game.mine) || A.find(y => y.s === s && y.m === m), same = !!was && was.m === m;
+  let a = same ? was.a : null;
+  if (!game.fens.some(needsReview)) {
+    tally();
+    const V = volWeights(), S = ['w', 'b'].map(c => scoreOf(c, V));
+    if (S[0] && S[1]) a = S.map(x => +x.acc.toFixed(1));
+  }
+  const x = {id: was ? was.id : Date.now().toString(36), t: same ? was.t : Date.now(), s, m, o: game.opening, a};
+  mineSave([x].concat(A.filter(y => y !== was && !(y.s === s && (m + ' ').startsWith(y.m + ' ')))));   // an earlier stand of the same game gives way to it
+}
+function mineOpen(id) {
+  const x = mineList().find(y => y.id === id);
+  if (!x) return;
+  const line = JSON.stringify({m: x.m.split(' '), k: x.id});
+  mineGone = null;
+  if (x.s) loadText(x.s, {line}); else newFree(line);
 }
 // Nothing opened and nothing played yet: the start screen's time.
 const blank = () => !!game && !!game.free && game.start === START && !game.moves.length && !br;
@@ -6457,8 +6499,8 @@ function actRow(mv, r) {
   const end = atEnd(), nk = b.length > 1 ? 0 : nextKey();
   if (nk > cur + 1) b.push(`<button class="btn" type="button" data-a="key">${L('次の注目の手', 'Next key move')}${IC_SKIP}</button>`);
   if (!end) b.push(`<button class="btn pri" type="button" data-a="next">${L('次へ', 'Next')}${IC_NEXT}</button>`);
-  else if (!br && !game.free && game.moves.length) b.push(`<button class="btn pri" type="button" data-a="sum">${L('まとめを見る', 'Summary')}</button>`);
   if (mv && lastOwn()) b.push(`<button class="btn" type="button" data-a="del" title="${L('棋譜からこの手を消して、1手前に戻ります（Backspace キー）', 'Takes this move off the list and goes back one (Backspace)')}">${L('この手を消す', 'Remove')}</button>`);
+  if (end && !br && sumOk()) b.push(`<button class="btn pri" type="button" data-a="sum"${game.free ? ` title="${L('正確度や、ブリリアント・悪手の数をまとめて見ます', 'The accuracy, and how many brilliant moves and blunders there were')}"` : ''}>${game.free ? L('ゲームレビュー', 'Game Review') : L('まとめを見る', 'Summary')}</button>`);
   return b.length ? `<div class="cact">${b.join('')}</div>` : '';
 }
 // Practising a weak move: the coach asks for a better one, and says how each try did. The buttons under the
@@ -6482,7 +6524,7 @@ function quizSay(mv, r) {
   return near(r) ? [ok(L('おしい！', 'So close!')), is + L('。もっと良い手があります', ', but there is a better move'), back] : [ng(L('残念…', 'Not quite…')), is, back];
 }
 // A verdict from the first round only: the review has yet to read its positions properly.
-const softRes = mv => !game.free && revBusy() && [mv.before, mv.after].some(f => { const e = !terminal(f) && cache.get(key(f)); return !!e && !!e.lines[0] && e.lines[0].d < rev.depth; });
+const softRes = mv => revBusy() && [mv.before, mv.after].some(f => { const e = !terminal(f) && cache.get(key(f)); return !!e && !!e.lines[0] && e.lines[0].d < rev.depth; });
 // The card comes in with an animation when its move or verdict changes (a new key). For about a
 // second after that, engine updates to the same card wait, so the animation is not cut short;
 // then the card is redrawn once with whatever changed.
@@ -6716,6 +6758,31 @@ function endNote(e) {
   return t.trim();
 }
 const atGameEnd = () => !br && !quiz && cur > 0 && cur === game.moves.length;
+// Is there a game to sum up? On the free board, once it is a few moves long or over.
+const sumOk = () => !!game && game.moves.length > 0 && (!game.free || game.moves.length >= 6 || !!terminal(game.fens[game.moves.length]));
+// The review's summary. For a game entered on the free board, the review starts over at move 1 from its last move.
+function openSum() {
+  if (!sumOk()) return;
+  const own = game.free;
+  if (own) {
+    stopAuto();
+    if (atGameEnd()) { game.fresh = true; store.set('ca.ply', '0'); drawNav(); }
+    if (!game.rvw) $('sb')._g = null;   // the first time, the numbers count up
+  }
+  setView('sum');
+  if (own) drawReview();
+}
+// The free board's positions are read quietly as its moves come in. Once its summary is on the screen it is a game under
+// review: what is still to be read shows as progress, and the numbers say that they may change.
+function freeRead() {
+  game.rvw = true;
+  if (game.fens.some(f => rev.side.has(f) && needsReview(f))) reviewStart();
+}
+// Back from it to the free board, as it was: there may be more moves to put in.
+function sumBack() {
+  if (game.fresh) { game.fresh = false; store.set('ca.ply', String(cur)); drawNav(); }
+  setView('move');
+}
 const IC_END = {
   win: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3.2 7.4l4.9 3.5L12 4.2l3.9 6.7 4.9-3.5-1.9 9.4H5.1zM5.2 18.4h13.6v2.2H5.2z"/></svg>',
   flag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5.4 3.2h2.3v17.6H5.4zM9 4.4c3.7-1.5 6.2 1.6 10.4.2v8.6C15.2 14.6 12.7 11.5 9 13z"/></svg>',
@@ -6767,12 +6834,12 @@ function drawScoreboard(S, busy, cnt) {
   const sb = $('sb');
   sb.classList.toggle('pv', busy);
   sb.classList.toggle('few', !ui.rows);
-  if (sb._g !== game) {
-    sb._g = game;
+  const won = (gameEnd() || {}).won;
+  if (sb._g !== game || sb._w !== won) {
+    sb._g = game; sb._w = won;
     const row = (k, a, b, mid, attr) => `<div class="sr"${attr || ''}><span class="k" data-p="${L('（仮）', ' (so far)')}">${k}</span>${a}<span class="ic">${mid || ''}</span>${b}</div>`;
     const two = (cls, s) => [`<span class="${cls}" data-s="${s}w"></span>`, `<span class="${cls}" data-s="${s}b"></span>`];
     const num = (k, c, cls) => `<button class="c" type="button" data-s="${k}${c}" data-c="${c}" data-v="${cls}" style="--c:${CLS[cls].c}" title="${L(`${SIDE[c]}の${CLS[cls].l}を順に見る`, `Go through ${SIDE[c]}'s moves: ${CLS[cls].l}`)}"></button>`;
-    const won = (gameEnd() || {}).won;
     const pl = c => `<span class="pl${won === c ? ' won' : ''}"><span class="av cg-wrap"><piece class="pawn ${c === 'w' ? 'white' : 'black'}" data-g="${GL.p}"></piece></span><b data-s="n${c}"></b></span>`;
     let t = row(L('対局者', 'Players'), pl('w'), pl('b')) +
       row(L('正確度', 'Accuracy'), ...['w', 'b'].map(c => `<span class="abr"><span class="ab ${c}"><b data-s="a${c}">–</b></span></span>`), '', ' data-pr') + '<i class="hr"></i>';
@@ -6857,14 +6924,14 @@ function drawSumCoach(S, cnt, busy) {
   setH($('sumCoach'), `<div class="coach">${COACH}<div class="vh"><p class="t">${t}</p>${s ? `<p class="s2">${s.replace(/。(?=[^<」）\s])/g, '。\u2005')}</p>` : ''}</div></div>`);
 }
 function drawDrill(look) {
-  if (game.free || look) { setH($('drl'), ''); return; }
+  if (look) { setH($('drl'), ''); return; }
   const D = game._drill, bt = ['w', 'b'].map(c => [c, weakOf(c).length]).filter(x => x[1]);
   const res = D ? `<p class="drr"><b>${L(`${SIDE[D.c]}の復習: ${D.n}問中 ${D.ok}問正解`, `${SIDE[D.c]}'s mistakes: ${D.ok} of ${D.n} solved`)}</b>${D.left.length ? `<button class="btn sm" type="button" data-l="1">${IC_RETRY}${L(`残り ${D.left.length}問をもう一度`, `Retry the other ${D.left.length}`)}</button>` : `<span>${L('全問正解です！', 'All solved!')}</span>`}</p>` : '';
   setH($('drl'), bt.length || D ? `<b class="drh">${L('ミスを復習', 'Practice the mistakes')}</b>${res}<div class="drb">${bt.map(([c, n]) => `<button class="btn" type="button" data-c="${c}"><span class="dot ${c}"></span>${L(`${SIDE[c]}のミス ${n}問`, `${SIDE[c]}: ${n} ${n > 1 ? 'problems' : 'problem'}`)}</button>`).join('')}</div>` : '');
 }
 function drawReview() {
   // after the first round the score is there, provisional: only the summary shows it, marked so
-  const cnt = tally(), busy = !game.free && revBusy(), look = revLooking(), W = volWeights();
+  const cnt = tally(), busy = revBusy(), look = busy && revLooking(), W = volWeights();
   const S = {w: scoreOf('w', W), b: scoreOf('b', W)};
   for (const c of ['w', 'b']) acc[c] = !busy && S[c] ? S[c].acc : null;
   // The depths this PC's engines have reached. Lichess cloud evaluations are left out, and so are
@@ -6993,10 +7060,10 @@ function chesscomUrl() {
 function drawNav() {
   const atStart = !br && cur === 0, atEnd = br ? br.idx >= br.moves.length : cur >= game.moves.length;
   $('nFirst').disabled = $('nPrev').disabled = atStart;
-  const toSum = atEnd && atGameEnd() && !game.free && ONE.matches;
+  const toSum = atEnd && atGameEnd() && sumOk() && ONE.matches;
   $('nNext').disabled = atEnd && !toSum; $('nLast').disabled = atEnd;
   $('nNext').classList.toggle('go', (!atEnd || toSum) && !quiz);
-  setH($('nNext').querySelector('.nl'), toSum ? L('まとめ', 'Summary') : L('次へ', 'Next'));
+  setH($('nNext').querySelector('.nl'), !toSum ? L('次へ', 'Next') : game.free ? L('レビュー', 'Review') : L('まとめ', 'Summary'));
   $('bStart').disabled = !game.moves.length;
   setH($('bStart'), !br && (game.fresh || !cur) ? L('レビュー開始', 'Start review') : !br && atEnd ? L('最初から見る', 'Review again') : L('レビューを続ける', 'Continue the review'));
   drawPlay();
@@ -7034,8 +7101,9 @@ const ui = {tab: 'rev', view: 'sum', from: 'sum', more: false, arr: true, rows: 
 // review's progress while there is something to say about it. Below: the way back from a side line,
 // where the card (which has its own) is not showing.
 function drawStat() {
-  const back = ui.tab === 'rev' && ui.view === 'move' && !!game && !game.free && game.moves.length > 0;
+  const toMoves = ui.view === 'sum' && !!game && game.free, back = ui.tab === 'rev' && (ui.view === 'move' || toMoves) && sumOk(), bk = toMoves ? L('盤に戻る', 'Back to the board') : L('まとめ', 'Summary');
   $('bBack').hidden = !back;
+  if ($('bBack').title !== bk) { $('bBack').title = bk; $('bBack').setAttribute('aria-label', bk); }
   // on the summary only while the review runs; after that, how deep it read stands at the summary's end
   const sum = ui.tab === 'rev' && ui.view === 'sum', busy = !$('prog').hidden;
   $('pstat').hidden = !busy;
@@ -7071,15 +7139,16 @@ function place() {
   const g = $('gwrap'), gs = sum ? $('gSum') : !ONE.matches ? $('gFoot') : rev ? $('gMove') : $('gAna');
   if (g.parentNode !== gs) { gTip(-1); gs.appendChild(g); }
   $('bStart').hidden = !sum; $('navRow').hidden = sum;
-  const page = home || sum && !!game && !game.free && game.moves.length > 0;
+  if (sum && game && game.free) freeRead();
+  const page = home || sum && !!game && game.moves.length > 0;
   if (document.body.classList.contains('sumv') !== page) { document.body.classList.toggle('sumv', page); if (page && ONE.matches) scrollTo(0, 0); }
   drawStat();
   document.body.classList.toggle('homev', home);
   if (home) drawHome();
 }
-for (const m of [WIDE, ONE]) m.addEventListener('change', () => { if (game) { place(); drawGraph(true); } });
+for (const m of [WIDE, ONE]) m.addEventListener('change', () => { if (game) { place(); drawNav(); drawGraph(true); } });
 function setView(v, quiet) {
-  if (v === 'sum' && (!game || game.free || !game.moves.length)) v = blank() ? 'home' : 'move';
+  if (v === 'sum' && !sumOk()) v = blank() ? 'home' : 'move';
   if (ui.view === v) { if (v === 'home') drawHome(); return; }
   scanStop();
   ui.view = v;
@@ -7100,7 +7169,7 @@ function setTab(t) {
 /* ---------- controls ---------- */
 $('nFirst').onclick = first;
 $('nPrev').onclick = prev;
-$('nNext').onclick = () => { if (ONE.matches && atGameEnd() && !game.free) setView('sum'); else next(); };
+$('nNext').onclick = () => { if (ONE.matches && atGameEnd() && sumOk()) openSum(); else next(); };
 $('nLast').onclick = last;
 $('nPlay').onclick = playThrough;
 $('bFlip').onclick = () => { flipped = !flipped; store.set('ca.flip', flipped ? '1' : '0'); cineStop(); renderAll(null); };
@@ -7255,7 +7324,7 @@ $('card').onclick = e => {
     else if (k === 'retry') startQuiz();
     else if (k === 'next') next();
     else if (k === 'key') { const n = nextKey(); if (n) { stopAuto(); cur = n - 1; step(); } }
-    else if (k === 'sum') setView('sum');
+    else if (k === 'sum') openSum();
     else if (k === 'more') toggleMore();
     else if (k === 'del') recDel();
     else if (k === 'best') {   // lay the best line from the position before the move, standing on its first move
@@ -7309,12 +7378,27 @@ $('sb').onclick = e => {
 // The panel's tabs, and the way between the review's summary and its move-by-move view.
 for (const t of document.querySelectorAll('.ptab')) t.onclick = () => setTab(t.dataset.v);
 $('bStart').onclick = () => { if (!br && (game.fresh || !cur || cur === game.moves.length)) begin(); else setView('move'); };
-$('bBack').onclick = () => setView('sum');
+$('bBack').onclick = () => { if (ui.view === 'sum') sumBack(); else openSum(); };
 /* ---------- the start screen ---------- */
 // What there is to open: the player's own latest games, a game to paste, a position to set up. It stands in for
 // the review while nothing is open, and the logo opens it over a game, which stays as it is.
 const IC_SHEET = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5.5 3.6c0-.7.6-1.3 1.3-1.3h7.4l4.3 4.3v13.8c0 .7-.6 1.3-1.3 1.3H6.8c-.7 0-1.3-.6-1.3-1.3z"/><path d="M8.6 10.4h6.8M8.6 13.6h6.8M8.6 16.8h4.2" fill="none" stroke="#5f8f35" stroke-width="1.7" stroke-linecap="round"/></svg>';
 const hmPc = (cls, t) => `<span class="hi ${cls} cg-wrap"><piece class="${t}" data-g=""></piece></span>`;
+const IC_PENC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.2 3.3a2 2 0 0 1 2.8 0l1.7 1.7a2 2 0 0 1 0 2.8l-1.6 1.6-4.5-4.5zM13.3 6.2l4.5 4.5-9.3 9.3-5.2.7.7-5.2z"/></svg>';
+const IC_X = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+function mineRow(x) {
+  const k = Math.ceil(x.m.split(' ').length / 2), off = L('一覧から消す', 'Remove from the list');
+  return `<div class="mn"><button class="gi" type="button" data-g="${esc(x.id)}"><span class="gtc own">${IC_PENC}<small>${fmtDay(x.t)}</small></span><span class="gps"><span class="gp me"><b>${esc(opName(x.o) || (x.s ? L('作った盤面から', 'From a set-up position') : L('棋譜', 'Game')))}</b></span><span class="gp"><small>${L(`${k}手目まで`, `${k} move${k > 1 ? 's' : ''}`)}</small></span></span>` +
+    (x.a ? `<span class="gac"><b>${(+x.a[0]).toFixed(1)}</b><b>${(+x.a[1]).toFixed(1)}</b></span>` : `<span class="gac rv">${L('レビュー', 'Review')}</span>`) + `</button><button class="mx" type="button" data-x="${esc(x.id)}" title="${off}" aria-label="${off}">${IC_X}</button></div>`;
+}
+// The games entered by hand, but for the one on the board: the latest three, or all of them.
+function mineHtml() {
+  const now = game.free && game.moves.length ? mineNow() : null, M = mineList().filter(x => !now || x.id !== game.mine && !(x.s === now.s && x.m === now.m));
+  if (!M.length && !mineGone) return '';
+  const V = mineAll ? M : M.slice(0, 3), h = V.map(mineRow);
+  if (mineGone) h.splice(V.filter(x => x.t > mineGone.t).length, 0, `<p class="note mng">${L('一覧から消しました。', 'Removed from the list.')} <button class="lnk2" type="button" data-h="mineback">${L('元に戻す', 'Undo')}</button></p>`);
+  return `<section class="hg"><div class="hh"><b>${L('自分で入れた棋譜', 'Games you entered')}</b><span class="st"></span>${M.length > V.length ? `<button class="lnk2" type="button" data-h="mineall">${L('すべて見る', 'See all')}</button>` : ''}</div>${h.join('')}</section>`;
+}
 function drawHome() {
   if (!game || ui.tab !== 'rev' || ui.view !== 'home') return;
   const mine = linked() && !LINK, nw = mine ? acct.list.filter(isNew).length : 0, G = mine ? acct.list.slice(0, 5) : [];
@@ -7322,26 +7406,30 @@ function drawHome() {
   const t = nw ? L(`新しい対局が ${nw} 局あります！`, nw > 1 ? `You have ${nw} new games!` : 'You have a new game!') : mine ? L('次はどの対局を見ましょうか？', 'Which game shall we look at next?') : L('対局を振り返りましょう！', "Let's look back at a game!");
   const s = mine ? L('対局を選ぶと、良かった手と悪かった手を、理由といっしょに説明します。', "Pick one, and I'll go through its good and bad moves with you, and why they were.") : L('対局を開くと、良かった手と悪かった手を、理由といっしょに説明します。', "Open one, and I'll go through its good and bad moves with you, and why they were.");
   let h = `<div class="coach">${COACH}<div class="vh"><p class="t">${t}</p><p class="s2">${s}</p></div></div>`;
-  if (!blank()) h += row('back', '<span class="hi k">' + IC_BACK + '</span>', L('いまの対局に戻る', 'Back to the open game'), game.free ? L('検討中の盤', 'The board you were exploring') : esc(nameOf('w')) + ' vs ' + esc(nameOf('b')));
+  if (!blank()) h += row('back', '<span class="hi k">' + IC_BACK + '</span>', L('いまの対局に戻る', 'Back to the open game'), game.free ? (game.moves.length ? L(`自分で入れた棋譜（${Math.ceil(game.moves.length / 2)}手目まで）`, `The moves you entered (${Math.ceil(game.moves.length / 2)})`) : L('検討中の盤', 'The board you were exploring')) : esc(nameOf('w')) + ' vs ' + esc(nameOf('b')));
   if (mine) h += `<section class="hg"><div class="hh"><b>${L('最近の対局', 'Latest games')}</b><span class="st">${acct.loading ? L('更新中…', 'Updating…') : ''}</span><button class="lnk2" type="button" data-h="mine">${L('すべて見る', 'See all')}</button></div>` +
     (G.length ? G.map((g, i) => gameRow(g, i)).join('') + (acct.errs.length && !acct.loading ? `<p class="note">${esc(acct.errs[0])} <button class="lnk2" type="button" data-h="again">${L('更新', 'Refresh')}</button></p>` : '') : acct.loading ? '<i class="gsk"></i>'.repeat(5) : `<p class="empty">${acct.errs.length ? esc(acct.errs[0]) + ` <button class="lnk2" type="button" data-h="again">${L('更新', 'Refresh')}</button>` : L('対局が見つかりませんでした。', 'No games found.')}</p>`) + '</section>';
-  h += `<div class="hts${mine ? ' two' : ''}">` + (mine || LINK ? '' : row('mine', '<span class="hi">' + IC_ME + '</span>', L('自分の対局を開く', 'Open your own games'), L('Chess.com か Lichess のユーザー名だけで', 'With just your Chess.com or Lichess username'))) +
+  h += mineHtml() + `<div class="hts${mine ? ' two' : ''}">` + (mine || LINK ? '' : row('mine', '<span class="hi">' + IC_ME + '</span>', L('自分の対局を開く', 'Open your own games'), L('Chess.com か Lichess のユーザー名だけで', 'With just your Chess.com or Lichess username'))) +
     row('paste', '<span class="hi g">' + IC_SHEET + '</span>', L('棋譜を貼り付ける', 'Paste a game'), L('コピーした棋譜（PGN）や .pgn ファイル', 'A copied game (PGN) or a .pgn file')) +
     row('sample', hmPc('o', 'queen white'), L('サンプルを見る', 'See a sample'), L('クイーンを捨てて勝った、モーフィーの名局', 'Morphy gives up his queen and wins')) +
     row('edit', hmPc('s4', 'knight black'), L('盤面を作る', 'Set up a position'), L('駒を好きな場所に並べて解析', 'Put the pieces where you like')) +
-    row('free', hmPc('s4', 'pawn white'), L('自由に動かす', 'Free board'), L('最初の配置から指して、1手ずつ評価', 'Play moves and see how good each one is')) + '</div>' +
+    row('free', hmPc('s4', 'pawn white'), L('自由に動かす', 'Free board'), L('指した手を1手ずつ評価、レビューも', 'Each move judged, and a full review')) + '</div>' +
     `<p class="note hov">${L('コピーした棋譜は、この画面で Ctrl+V（Mac は ⌘V）を押すだけでも開けます。', 'A copied game also opens with Ctrl+V (⌘V on a Mac) right here.')}</p>`;
   setH($('vHome'), h);
 }
 $('bHome').onclick = () => {
   stopAuto(); cineStop(); peekHide();
   if (ui.tab !== 'rev') setTab('rev');
-  if (ui.view !== 'home') { ui.from = ui.view; setView('home'); }
+  if (ui.view !== 'home') { mineGone = null; mineAll = false; ui.from = ui.view; setView('home'); }
   if (linked() && !LINK && !acct.loading && Date.now() - Math.max(acct.t, acct.tried) > 60000) accFetch();
 };
 $('vHome').onclick = e => {
-  const g = e.target.closest('.gi'), b = e.target.closest('[data-h]'), k = b && b.dataset.h;
-  if (g) openGame(+g.dataset.i);
+  const g = e.target.closest('.gi'), b = e.target.closest('[data-h]'), k = b && b.dataset.h, x = e.target.closest('.mx');
+  if (g && g.dataset.g) mineOpen(g.dataset.g);
+  else if (g) openGame(+g.dataset.i);
+  else if (x) { const A = mineList(); mineGone = A.find(y => y.id === x.dataset.x) || null; mineSave(A.filter(y => y !== mineGone)); drawHome(); }
+  else if (k === 'mineback') { if (mineGone) mineSave(mineList().concat(mineGone)); mineGone = null; drawHome(); }
+  else if (k === 'mineall') { mineAll = true; drawHome(); }
   else if (k === 'back') setView(ui.from);
   else if (k === 'mine') $('bMine').click();
   else if (k === 'again') { if (!acct.loading) accFetch(); }
@@ -7469,7 +7557,7 @@ document.addEventListener('keydown', e => {
   if (e.target.closest && e.target.closest('input,textarea,select')) return;
   if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'z') { if (recUndo()) { e.preventDefault(); unhold(); } return; }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  if ((e.key === 'Backspace' || e.key === 'Delete') && !e.repeat && lastOwn()) { e.preventDefault(); unhold(); recDel(); return; }
+  if ((e.key === 'Backspace' || e.key === 'Delete') && !e.repeat && lastOwn() && (ui.tab === 'ana' || ui.view === 'move')) { e.preventDefault(); unhold(); recDel(); return; }
   if (e.key === 'Escape' && peekOpen()) { e.preventDefault(); peekHide(); return; }
   // Esc closes the promotion picker if it is open, and otherwise goes back to the game's move.
   const onEsc = () => { if (!$('promo').hidden) { $('promo').hidden = true; clearSel(); drawBoard(); } else toMain(); };
