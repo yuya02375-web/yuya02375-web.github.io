@@ -1389,6 +1389,7 @@ button.srw{cursor:pointer}
   .sumv .panel{min-height:calc(100svh - 64px)}
   .sumv .pbody{padding-bottom:24px}
   .homev .grid{padding-bottom:0}
+  .sumv{background:#262522}
 }
 /* A phone held upright, on a move of the review (.rvm): everything about the move is on one screen, as in a chess
    app. From the top: the head, the eval bar, the coach with the bubble standing on the board, the board, the moves in
@@ -1420,7 +1421,7 @@ button.srw{cursor:pointer}
   .ebh .etxt.t,.ebh .etxt.b{font-size:12px;line-height:20px}
   .ebh .etxt.dk{left:5px}
   .ebh .etxt.lt{right:5px}
-  .rvm #card .coach{order:3;position:relative;z-index:32;display:grid;grid-template-columns:58px minmax(0,1fr);gap:13px;align-items:end;height:var(--ch);padding:0 9px 9px 7px;background:#252320}
+  .rvm #card .coach{order:3;position:relative;z-index:29;display:grid;grid-template-columns:58px minmax(0,1fr);gap:13px;align-items:end;height:var(--ch);padding:0 9px 9px 7px;background:#252320}
   .rvm .cav,.rvm .cav svg{width:58px}
   .rvm #card .coach .vh{min-height:min(74px,calc(var(--ch) - 14px));max-width:460px;padding:8px 12px 9px;border-radius:9px;box-shadow:0 0 0 1px rgba(37,35,32,.55),0 3px 12px rgba(0,0,0,.32)}
   .rvm .vh::before{bottom:22px;top:auto}
@@ -2611,8 +2612,17 @@ const CRUSH = wpCp(700), WON = wpCp(250), OPEN = wpCp(120);
 function greatGap(c) { const e = realElo(c) || 1500; return e <= 1000 ? 0.1 : e >= 2000 ? 0.15 : 0.1 + 0.05 * (e - 1000) / 1000; }
 // The verdicts follow chess.com's published rules: the expected points a move loses (0.02 excellent, 0.05
 // good, 0.10 inaccuracy, 0.20 mistake, more a blunder), and brilliant, great, miss, tricky and book.
+// The candidates before a move, as known by now. The position after it is read by a search of its own: a mate found there
+// moves the played move down the list, behind the next candidate, or to its top.
+function candsOf(mv) {
+  const eb = cache.get(key(mv.before)), ea = cache.get(key(mv.after)), l0 = eb && eb.lines[0], a = ea && ea.lines[0];
+  if (!l0 || !a || a.s.mate == null) return eb;
+  const own = l0.pv[0] === mv.uci, me = {d: a.d, s: {mate: a.s.mate < 0 ? 1 - a.s.mate : -a.s.mate}, pv: [mv.uci].concat(a.pv), src: a.src}, rest = eb.lines.filter(l => l && l.pv[0] !== mv.uci);
+  if (own ? a.s.mate > 0 && l0.s.mate == null && rest[0] : a.s.mate < 0 && !(l0.s.mate > 0 && l0.s.mate <= me.s.mate)) return Object.assign({}, eb, {lines: own ? [rest[0], me].concat(rest.slice(1)) : [me].concat(rest)});
+  return eb;
+}
 function classify(mv, prev) {
-  const eb = cache.get(key(mv.before));
+  const eb = candsOf(mv);
   if (!eb || !eb.lines[0]) return null;
   const t = terminal(mv.after);
   let wpOpp;
@@ -2630,7 +2640,7 @@ function classify(mv, prev) {
     cls = isBest ? 'best' : loss <= 0.02 ? 'excellent' : loss <= 0.05 ? 'good' : loss <= 0.1 ? 'inaccuracy' : loss <= 0.2 ? 'mistake' : 'blunder';
     // Allowing a forced mate is a blunder unless the game was already lost (as Lichess judges it).
     const am = t ? null : cache.get(key(mv.after)).lines[0].s;
-    if (am && am.mate > 0 && L0.s.mate == null) {
+    if (am && am.mate > 0 && L0.s.mate == null && !isBest) {
       const floor = L0.s.cp > -700 ? 'blunder' : L0.s.cp > -1000 ? 'mistake' : 'inaccuracy', R = ['best', 'excellent', 'good', 'inaccuracy', 'mistake', 'blunder'];
       if (R.indexOf(floor) > R.indexOf(cls)) cls = floor;
     }
@@ -4077,7 +4087,7 @@ function detail(mv, r, prev, ex) {
       l.ev = l.s ? evcOf(l.s, f) : '';
       l.html = stepsHtml(walk(f, l.pv, 8).seq, l.pv, l.from);
     }
-    const eb = cache.get(key(mv.before));
+    const eb = candsOf(mv);
     if (eb && eb.lines[0] && r.cls !== 'forced') ex.cands = candHtml(mv, r, prev, eb, cache.get(key(mv.after)));
     if (!ex.cmp && ex.cmpFor) ex.cmp = compareLines(mv, ex.cmpFor[0], ex.cmpFor[1]);
     const cm = ex.cmp, pts = cm ? [cm.mat].concat((cm.mat || cm.cs.some(x => x.w >= 4) ? cm.cs : []).slice(0, 4).map(x => x.detail)).filter(Boolean) : [];
@@ -4375,7 +4385,7 @@ function closeCall(mv, r, BL, L0, A0, prev, cm) {
 // Explanation for one move: {why, why2, idea, best, lines}. Kept per move until what it rests on changes.
 function explain(mv, r, prev) {
   if (r.cls === 'book') r = Object.assign({}, r, {cls: r.base});
-  const eb = cache.get(key(mv.before)), ea = cache.get(key(mv.after)), term = terminal(mv.after);
+  const eb = candsOf(mv), ea = cache.get(key(mv.after)), term = terminal(mv.after);
   const L0 = eb && eb.lines[0], A0 = !term && ea && ea.lines[0] ? ea.lines[0] : null, L1 = eb && eb.lines[1], A1 = r.cls === 'tricky' && ea ? ea.lines[1] : null;
   // a brilliant move's offer, taken (offerTaken)
   const tk = r.cls === 'brilliant' && !term ? offerTaken(mv) : null;
@@ -4985,6 +4995,7 @@ function loadText(text, opt) {
   reviewStart();
   goHold = goLoad = true; go(null); goHold = goLoad = false;
   setView(game.fresh || !cur && !br ? 'sum' : 'move');   // a new game opens on its summary, as a chess site's review does
+  if (phs()) toBoard(true);
   scanStart();
   lichessStudy(game);
 }
@@ -5005,6 +5016,7 @@ function newFree(line, ply) {
   reviewStart();
   goHold = goLoad = true; go(null); goHold = goLoad = false;
   setView(blank() ? 'home' : !cur && !br || game.fresh ? 'sum' : 'move');
+  if (phs()) toBoard(true);
 }
 /* ---------- the games entered by hand ---------- */
 // A game entered on the free board stays in this browser when another one is opened, for the start screen's list: its
@@ -8376,7 +8388,7 @@ $('card').onclick = e => {
     else if (k === 'more') toggleMore();
     else if (k === 'del') recDel();
     else if (k === 'best') {   // lay the best line from the position before the move, standing on its first move
-      const mv = curNode().move, e = mv && cache.get(key(mv.before)), l = e && e.lines[0];
+      const mv = curNode().move, e = mv && candsOf(mv), l = e && e.lines[0];
       if (l && l.pv[0]) showLine(true, l.pv.slice(0, 10), 1);
     }
     else if (k === 'qhint') { if (quiz) { quiz.hint = true; cardHtml = ''; enterUntil = 0; sched(); } }
