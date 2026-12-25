@@ -781,7 +781,7 @@ button.srw{cursor:pointer}
 /* side by side in a short window: the header, the player strips and the panel's frame give up some of their
    height to the board and the review */
 @media (min-width:760px) and (max-height:760px) and (min-height:561px) and (orientation:landscape){
-  :root{--lw:min(960px,max(380px,calc(100svh - 138px)),calc(100vw - 392px - clamp(0px,(100vw - 860px)*.3,44px)))}
+  :root{--lw:min(960px,max(380px,calc(100svh - 138px - var(--nh,0px))),calc(100vw - 392px - clamp(0px,(100vw - 860px)*.3,44px)))}
   .bar{padding:8px var(--px) 6px}
   .bar .btn,.bar .btn.ic{min-height:36px}
   .logo{width:34px;height:34px}
@@ -986,7 +986,7 @@ button.srw{cursor:pointer}
 .mv.on{background:#484644;box-shadow:inset 0 -2px 0 #8b8987}
 /* side by side: the site's menu down the left edge, the board as high as the window beside it */
 @media (min-width:900px) and (min-height:561px),(min-width:760px) and (orientation:landscape) and (min-height:561px){
-  :root{--mw:76px;--lw:min(1040px,max(380px,calc(100svh - 112px)),calc(100vw - var(--mw) - 52px - clamp(340px,33vw,430px)));--pw:calc(var(--lw) + 540px + 2*var(--px))}
+  :root{--mw:76px;--lw:min(1040px,max(380px,calc(100svh - 112px - var(--nh,0px))),calc(100vw - var(--mw) - 52px - clamp(340px,33vw,430px)));--pw:calc(var(--lw) + 540px + 2*var(--px))}
   body{padding-left:var(--mw)}
   .bar{position:fixed;left:0;top:0;bottom:0;z-index:20;width:var(--mw);max-width:none;margin:0;padding:12px 6px;flex-direction:column;align-items:stretch;gap:4px;background:#262421;overflow-y:auto;scrollbar-width:none}
   .bar h1{position:absolute;width:1px;height:1px;padding:0;clip-path:inset(50%)}
@@ -1019,7 +1019,7 @@ button.srw{cursor:pointer}
 }
 /* a short window: less air round everything */
 @media (min-width:760px) and (max-height:760px) and (min-height:561px) and (orientation:landscape){
-  :root{--lw:min(1040px,max(380px,calc(100svh - 96px)),calc(100vw - var(--mw) - 52px - clamp(320px,33vw,430px)))}
+  :root{--lw:min(1040px,max(380px,calc(100svh - 96px - var(--nh,0px))),calc(100vw - var(--mw) - 52px - clamp(320px,33vw,430px)))}
   .bar .btn,.bar .btn.ic{min-height:50px}
   .who{min-height:38px}
   .clk{min-height:32px;font-size:18px}
@@ -1071,6 +1071,16 @@ button.srw{cursor:pointer}
   .vh::before{top:20px;bottom:auto}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* On a phone the way on is always under the thumb: the green 次へ sits in the bar at the foot of the screen, not in
+   the card, where a long explanation would push it out of sight. */
+.nav .nl{display:none}
+@media (max-width:899px) and (orientation:portrait),(max-width:759px) and (min-height:561px){
+  .nav{grid-template-columns:1fr 1fr 1fr 2.1fr 1fr}
+  .nav .nl{display:inline;font-size:16px;font-weight:700}
+  .nav #nNext{gap:4px}
+  .nav #nNext.go,.nav #nNext.go:hover{background:#81b64c;color:#fff;box-shadow:var(--lipg)}
+  .cact [data-a=next],.cact:not(:has(.btn:not([data-a=next]))){display:none}
+}
 </style>
 </head>
 <body>
@@ -1165,7 +1175,7 @@ button.srw{cursor:pointer}
             <button class="btn ic" id="nFirst" type="button" aria-label="最初の局面" data-en-aria-label="First position"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 5.5v13M17.5 5.5 11 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             <button class="btn ic" id="nPrev" type="button" aria-label="1手戻る" data-en-aria-label="Previous move"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5.5 8.5 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             <button class="btn ic" id="nPlay" type="button" aria-pressed="false" title="自動で進める" data-en-title="Play through the game" aria-label="自動で進める" data-en-aria-label="Play through the game"><svg viewBox="0 0 24 24" aria-hidden="true" class="pl"><path d="M8 5.6v12.8L18.6 12z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" class="ps"><path d="M8.2 5.5v13M15.8 5.5v13" stroke="currentColor" stroke-width="3.8" stroke-linecap="round"/></svg></button>
-            <button class="btn ic" id="nNext" type="button" aria-label="1手進む" data-en-aria-label="Next move"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5l6.5 6.5L9 18.5" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="btn ic" id="nNext" type="button" aria-label="1手進む" data-en-aria-label="Next move"><span class="nl" data-en="Next">次へ</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5l6.5 6.5L9 18.5" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             <button class="btn ic" id="nLast" type="button" aria-label="最後の局面" data-en-aria-label="Last position"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 5.5v13M6.5 5.5 13 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           </div>
         </div>
@@ -1612,6 +1622,8 @@ const WPK = 0.0028, wpCp = cp => 1 / (1 + Math.exp(-WPK * cp));
 const wpS = s => s.mate != null ? (s.mate > 0 ? 1 : 0) : wpCp(s.cp);
 const neg = s => s.mate != null ? {mate: -s.mate} : {cp: -s.cp};
 const white = (s, f) => side(f) === 'w' ? s : neg(s);
+// a verdict's name where it ends a sentence (「b3 は良い手」)
+const clsJ = c => ({good: '良い手', excellent: '優秀な手'})[c] || CLS[c].l;
 const bdg = (c, extra) => `<span class="bd${extra ? ' ' + extra : ''}" style="--c:${CLS[c].c}" title="${CLS[c].l}">${CLS[c].g}</span>`;
 function fmt(s) {
   if (s.mate != null) return (s.mate > 0 ? 'M' : '−M') + Math.abs(s.mate);
@@ -2668,6 +2680,7 @@ function roomFor(fen, line) {
   const f3 = c.fen(), n = uciMove(c, line[2]);
   if (!n || n.piece === 'k' || n.from === m.to || (n.captured && n.to === m.from)) return null;
   if (!between(n.from, n.to).concat([n.to]).includes(m.from)) return null;
+  if (m.piece === 'p' && n.piece === 'b' && n.to === m.from) return null;   // a fianchetto: describeMove says so ("prepares to bring the bishop to g7")
   const plain = `${m.from} のマスをあけて、` + (n.piece === 'p' ? `ポーンを ${n.to} ${n.to === m.from ? 'に' : 'まで'}進められるようにする`
     : n.captured ? `次に${PNJ[n.piece]}で ${n.to} の${PNJ[n.captured]}を取れるようにする` : `次に${PNJ[n.piece]}を ${n.to} に動かせるようにする`);
   const plainE = `clears ${m.from}, so ` + (n.piece === 'p' ? `the pawn can advance to ${n.to}` : n.captured ? `the ${PN[n.piece]} can take the ${PN[n.captured]} on ${n.to} next` : `the ${PN[n.piece]} can go to ${n.to} next`);
@@ -3434,7 +3447,7 @@ function goodReason(cm, BL, o = {}) {
     : Lo ? L(`この手のあとは ${lt}読みで、${one(Lo) ? '' : '駒の損得で '}${BL} の場合よりポーン${n}個分損をします。`, `After this move, the engine expects ${ltE}, leaving ${S} ${pawnsE(n)} worse off in material than after ${BL}. `)
     : L(`${BL} なら${gt}読みで、${one(G) ? '' : '駒の損得で'}この手よりポーン${n}個分得です。`, `${BL} ${gtE}, ${pawnsE(n)} better in material than this move. `);
   for (const c of cm.cs) { if (parts.length >= 2) break; if (c.w >= (o.minW || 0)) parts.push([c.cont, c.plain, c.en]); }
-  return t + (parts.length ? L(`${BL} に比べて、数手先で${sp(sentence(parts))}。`, `Compared with ${BL}, a few moves on ${sentence(parts)}. `) : '');
+  return t + (parts.length ? L(`${BL} に比べて、数手先で${sp(sentence(parts))}。`, `Compared with ${BL}, a few moves later, ${sentence(parts)}. `) : '');
 }
 // The engine's candidates in the position before mv, best first, with the move played among them.
 function candHtml(mv, r, prev, eb, ea) {
@@ -6202,7 +6215,7 @@ function quizSay(mv, r) {
   const back = qBtn('qans', L('答えを見る', 'Show answer')) + qBtn('qback', IC_RETRY + L('もう一度', 'Try again'), true), D = quiz.set, done = !D ? qBtn('qdone', IC_BACK + L('元の手に戻る', 'Back to the game'), true) : qBtn('qquit', L('やめる', 'Stop')) + qBtn('qnext', (D.i + 1 < D.ks.length ? L('次の問題', 'Next problem') : L('結果を見る', 'See the result')) + IC_NEXT, true);
   if (quiz.shown) return [L(`答えは ${a}`, `The answer: ${a}`), L('エンジンの最善手です', "the engine's best move"), done];
   if (mv.uci === quiz.bad) return [ng(L('対局と同じ手です', 'Same as in the game')), L('別の手を探してみましょう', 'Look for a different move'), back];
-  const is = L(`${a} は${CLS[r.cls].l}です`, `${a} is ${CLS[r.cls].pe}`);
+  const is = L(`${a} は${clsJ(r.cls)}です`, `${a} is ${CLS[r.cls].pe}`);
   if (OKC.includes(r.cls)) return [ok(L('正解！', 'Correct!')), is, done];
   return near(r) ? [ok(L('おしい！', 'So close!')), is + L('。もっと良い手があります', ', but there is a better move'), back] : [ng(L('残念…', 'Not quite…')), is, back];
 }
@@ -6211,6 +6224,26 @@ const softRes = mv => !game.free && revBusy() && [mv.before, mv.after].some(f =>
 // The card comes in with an animation when its move or verdict changes (a new key). For about a
 // second after that, engine updates to the same card wait, so the animation is not cut short;
 // then the card is redrawn once with whatever changed.
+// The card says the point of an explanation; the rest of it waits for くわしく. The first sentence always
+// stays, then as many whole ones as fit in max letters (twice that in English). Markup does not count.
+function brief(t, max) {
+  if (!t || ui.more) return t || '';
+  if (LANG === 'en') max *= 2;
+  let n = 0, dep = 0, end = 0, len = 0;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (c === '<') { i = t.indexOf('>', i); if (i < 0) return t; continue; }
+    if (c === '&') { const e = t.indexOf(';', i); if (e > 0 && e - i < 8) i = e; }
+    n++;
+    if (c === '（' || c === '(') dep++; else if (c === '）' || c === ')') dep--;
+    // in English a full stop after a digit is a move number ("9. Bg5"), and dots in a row are Black's
+    if (dep > 0 || !(c === '。' || (LANG === 'en' && c === '.' && t[i + 1] === ' ' && !/[\d.]/.test(t[i - 1] || '')))) continue;
+    if (end && n > max) break;
+    end = i + 1; len = n;
+  }
+  // a lone short sentence left over is not worth hiding
+  return !end || n - len < 14 ? t : t.slice(0, end);
+}
 function drawCard() {
   const node = curNode(), mv = node.move, qc = quizChild();
   let h, lines = [], ck, qfx = '';
@@ -6230,7 +6263,7 @@ function drawCard() {
     if (!r) {
       h = head('#8b8987', plainBd('#8b8987', '…'), no, L('この手を解析中…', 'Analyzing this move…'), null, true) + (qc ? '' : actRow(mv, null));
     } else {
-      const C = CLS[r.cls], ex = explain(mv, r, prevOf());
+      const C = CLS[r.cls], ex = explain(mv, r, prevOf()), bad = BAD.includes(r.cls);
       // While practising, keep the answer hidden until it is found or asked for.
       const spoil = qc && !quiz.shown && !OKC.includes(r.cls);
       lines = ex.lines.filter(l => !(spoil && l.from === 'before'));
@@ -6251,9 +6284,9 @@ function drawCard() {
           (ex.cands && !spoil ? sec(L('エンジンの候補手', 'Top engine moves'), ex.cands) : '');
       }
       // くわしく, at the end of the line under the verdict, opens the chances and the lines.
-      h = head(C.c, bdg(r.cls, softRes(mv) ? 'xl soft' : 'xl'), qs ? qs[0] : L(`<span class="nw">${figSan(mv.san)}</span> は<em>${C.l}</em>`, `<span class="nw">${figSan(mv.san)}</span> is <em>${C.pe}</em>`), qs ? qs[1] : '', evChip(mv.after), false,
-          (why ? `<p class="why">${why}</p>` : '') + (ex.why2 && !spoil ? `<p class="why">${ex.why2}</p>` : '') +
-          (ex.idea && !spoil ? `<p class="why op">${IC_BOOK}<span>${ex.idea}</span></p>` : '') + (ex.best && !spoil ? `<p class="why"><b class="tag">${L('最善', 'Best')}</b>${ex.best}</p>` : '') +
+      h = head(C.c, bdg(r.cls, softRes(mv) ? 'xl soft' : 'xl'), qs ? qs[0] : L(`<span class="nw">${figSan(mv.san)}</span> は<em>${clsJ(r.cls)}</em>`, `<span class="nw">${figSan(mv.san)}</span> is <em>${C.pe}</em>`), qs ? qs[1] : '', evChip(mv.after), false,
+          (why ? `<p class="why">${brief(why, bad ? 110 : 80)}</p>` : '') + (ex.why2 && !spoil ? `<p class="why">${brief(ex.why2, 90)}</p>` : '') +
+          (ex.idea && !spoil ? `<p class="why op">${IC_BOOK}<span>${brief(ex.idea, 60)}</span></p>` : '') + (ex.best && !spoil ? `<p class="why"><b class="tag">${L('最善', 'Best')}</b>${brief(ex.best, 100)}</p>` : '') +
           `<button class="more" type="button" data-a="more" aria-controls="det">${L('くわしく', 'Details')}${IC_DOWN}</button>`) +
         (qs ? `<div class="cact">${qs[2]}</div>` : actRow(mv, r)) +
         // The chances and the lines wait folded, open or shut as the player last left them.
@@ -6604,6 +6637,7 @@ function drawNav() {
   const atStart = !br && cur === 0, atEnd = br ? br.idx >= br.moves.length : cur >= game.moves.length;
   $('nFirst').disabled = $('nPrev').disabled = atStart;
   $('nNext').disabled = $('nLast').disabled = atEnd;
+  $('nNext').classList.toggle('go', !atEnd && !quiz);
   $('bStart').disabled = !game.moves.length;
   setH($('bStart'), br || cur > 0 ? L('レビューを続ける', 'Continue the review') : L('レビュー開始', 'Start review'));
   drawPlay();
@@ -7010,6 +7044,8 @@ document.addEventListener('keydown', e => {
 });
 // Left while the full engine was still starting: that says nothing about whether it runs here (see boot).
 setInterval(() => { if (!document.hidden && !cine.kind) evKeep(); }, 10000);
+// a message over the page takes its height off the board, so that the clocks and the move buttons stay on the screen
+new ResizeObserver(() => { const h = $('notice').offsetHeight; document.documentElement.style.setProperty('--nh', h ? h + 12 + 'px' : '0px'); }).observe($('notice'));
 addEventListener('pagehide', () => { evKeep(); if (store.get('ca.full') === 'try') store.set('ca.full', ''); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { evKeep(); liveStop(); deepStop(); revEase(); } else if (game) { liveGo(curNode().fen); revNext(); } });
 new ResizeObserver(() => { if (game) drawGraph(true); }).observe($('gwrap'));
