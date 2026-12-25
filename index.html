@@ -94,6 +94,30 @@ a.btn:not([href]){opacity:.4;pointer-events:none}
 select{min-height:40px;border:1px solid var(--edge2);border-radius:6px;background:var(--panel3);color:var(--ink2);padding:0 8px;font-size:14px}
 .notice{max-width:calc(var(--pw) - 2*var(--px));margin:12px auto 0;padding:12px 16px;border-radius:8px;background:rgba(247,192,69,.12);color:#ffe3a3;border:1px solid rgba(247,192,69,.4)}
 .notice .prog{margin-top:9px}
+/* the engine on its way, on the first visit: a small card that moves nothing on the page. Beside the board it lies in the
+   menu down the left, on a phone at the foot of the first screen and of the summary */
+.notice.ld:not([hidden]){position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:38;display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:0 14px;box-sizing:border-box;width:236px;margin:0;padding:8px 12px 10px;border:1px solid #4b4844;border-radius:9px;background:#3a3733;color:#d6d4d1;font-size:12px;line-height:1.5;box-shadow:0 6px 18px rgba(0,0,0,.35);animation:ldin .3s ease-out}
+.notice.ld b{color:#fff;font-weight:700}
+.notice.ld .ldn{font-variant-numeric:tabular-nums}
+.notice.ld .prog{grid-column:1/-1;height:4px;margin-top:5px;background:#57534e}
+.notice.ld small,.notice.ld .lds{display:none}
+.homev .notice.ld:not([hidden]){bottom:calc(14px + env(safe-area-inset-bottom))}
+@keyframes ldin{from{opacity:0}}
+@media (min-width:900px) and (min-height:561px),(min-width:760px) and (orientation:landscape) and (min-height:561px){
+  .notice.ld:not([hidden]),.homev .notice.ld:not([hidden]){left:6px;bottom:80px;z-index:21;display:block;width:calc(var(--mw) - 12px);padding:7px 6px 8px;border:0;font-size:10px;line-height:1.45;text-align:center;box-shadow:none}
+  .notice.ld b,.notice.ld .ldn{display:block}
+  .notice.ld .ldl{display:none}
+  .notice.ld .lds{display:inline}
+}
+@media (min-width:1500px) and (min-height:561px){
+  .notice.ld:not([hidden]),.homev .notice.ld:not([hidden]){left:10px;width:calc(var(--mw) - 20px);padding:9px 11px 10px;font-size:12px;text-align:left}
+  .notice.ld .ldl{display:inline}
+  .notice.ld .lds{display:none}
+  .notice.ld small{display:block;margin-top:6px;color:#a3a09c;font-size:11px;line-height:1.45}
+}
+@media (orientation:landscape) and (max-height:560px){.notice.ld:not([hidden]){left:auto;right:max(24px,calc(env(safe-area-inset-right) + 12px));bottom:66px;padding:4px 10px 7px}.homev .notice.ld:not([hidden]){bottom:14px}.phs .notice.ld:not([hidden]){display:none}}
+@media (max-width:899px) and (orientation:portrait),(max-width:759px) and (min-height:561px){.notice.ld:not([hidden]){pointer-events:none}.phs .notice.ld:not([hidden]){display:none}}   /* beside a move there is no room for it */
+@media (max-width:599px) and (orientation:portrait){.notice.ld:not([hidden]){right:12px;width:auto;padding:4px 12px 8px}}
 .toast{display:flex;align-items:center;gap:12px;padding:6px 6px 6px 14px;border-radius:10px;background:#3c3936;color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.1);animation:tst .35s cubic-bezier(.2,1.2,.4,1)}
 .toast b{flex:1}
 .toast[hidden]{display:none}
@@ -4522,11 +4546,23 @@ function fillExplanation(ex, mv, r, prev, L0, A0, L1, term) {
 }
 
 /* ---------- engines ---------- */
-// A message over the page; part (0 to 1) adds a bar for how far something has come.
-function notice(msg, part) {
+// A message over the page.
+function notice(msg) {
   const n = $('notice');
+  n.classList.remove('ld'); n.title = '';
   n.textContent = msg; n.hidden = false;
-  if (part != null) n.insertAdjacentHTML('beforeend', `<div class="prog"><i style="width:${(part * 100).toFixed(1)}%"></i></div>`);
+}
+// How far the full engine has come, on the first visit: a small card out of the way of everything.
+function noticeLoad(got, total) {
+  const n = $('notice'), mb = x => Math.round(x / 1048576);
+  if (!n.classList.contains('ld')) {
+    n.classList.add('ld');
+    n.title = L('Stockfish 19 のフル版です。初めて開いたときだけ読み込みます。届くまでは軽量版で解析します。', 'Stockfish 19, the full version. It is loaded the first time only; the lite engine analyzes until it is here.');
+    n.innerHTML = `<b><span class="ldl">${L('エンジンを読み込み中', 'Loading the engine')}</span><span class="lds">${L('エンジン', 'Engine')}</span></b><span class="ldn"></span><div class="prog"><i></i></div><small>${L('初回だけです', 'First visit only')}</small>`;
+  }
+  n.hidden = false;
+  n.querySelector('.ldn').textContent = `${mb(got)} / ${mb(total)} MB`;
+  n.querySelector('.prog i').style.width = (got / total * 100).toFixed(1) + '%';
 }
 // The claude.ai link holds only its page. Its engine is the npm package's (the same Stockfish 19 lite),
 // from unpkg.com, a site such pages may load scripts from; a worker must come from the page's own
@@ -4558,8 +4594,7 @@ async function fullFile() {
   let cache = null, res = null;
   try { cache = await caches.open('ca-engine'); res = await cache.match(FULL_WASM); } catch (e) { cache = null; }
   if (res) return URL.createObjectURL(await res.blob());
-  const mb = n => Math.round(n / 1048576), msg = (got, total) => notice(L(`エンジン（Stockfish 19 フル版）を読み込んでいます… ${mb(got)} / ${mb(total)} MB（初めて開いたときだけです。届くまでは軽量版で解析します）`, `Loading the engine (Stockfish 19 full)… ${mb(got)} / ${mb(total)} MB (only the first time; the lite engine analyzes until it is here)`), got / total);
-  msg(0, FULL_SIZE);
+  noticeLoad(0, FULL_SIZE);
   rev.hold = false; revNext();   // a long wait: the small engine goes on with the second round meanwhile
   const r = await fetch(FULL_WASM);
   if (!r.ok || !r.body) throw new Error('HTTP ' + r.status);
@@ -4569,7 +4604,7 @@ async function fullFile() {
     const {done, value} = await rd.read();
     if (done) break;
     parts.push(value); got += value.length;
-    if (Date.now() - t > 200) { t = Date.now(); msg(got, total); }
+    if (Date.now() - t > 200) { t = Date.now(); noticeLoad(got, total); }
   }
   const blob = new Blob(parts, {type: 'application/wasm'});
   if (cache) try { await cache.put(FULL_WASM, new Response(blob, {headers: {'Content-Type': 'application/wasm'}})); } catch (e) {}
@@ -8598,7 +8633,7 @@ setInterval(() => { if (!document.hidden && !cine.kind && !reel.play) evKeep(); 
 // a message over the page takes its height off the board, so that the clocks and the move buttons stay on the screen
 let mainY = 0;
 new ResizeObserver(() => {
-  const h = $('notice').offsetHeight, y = document.querySelector('main').offsetTop, d = y - mainY;
+  const n = $('notice'), h = getComputedStyle(n).position === 'fixed' ? 0 : n.offsetHeight, y = document.querySelector('main').offsetTop, d = y - mainY;
   document.documentElement.style.setProperty('--nh', h ? h + 12 + 'px' : '0px');
   // on a phone the board stays where it is on the screen when a message comes or goes above it
   if (PHN.matches && mainY && d && scrollY > 8) {
