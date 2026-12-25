@@ -19,12 +19,13 @@
            one page for the result: the coach, the graph, the accuracy, the table of verdicts, one green button
    PICTURE the board itself: the moved piece's squares in its verdict colour, the icon on the square's corner
    COLOUR  warm dark greys (#302e2b ground, #262522 panels), green for the main action, the verdict hues for verdicts
-   TYPE    Segoe UI for Latin and numbers; Yu Gothic UI / Hiragino Sans / Noto Sans JP for Japanese
+   TYPE    the system's own face for Latin and numbers (Segoe UI, San Francisco, Roboto); Hiragino Sans or
+           Noto Sans JP for Japanese, never the narrow Yu Gothic UI unless nothing else is there
    LAYOUT  three of them. Side by side (WIDE): the board at the left, the review panel at its right with its
            controls at its foot. A phone held upright (ONE): the board from edge to edge, staying at the top of
            the screen while the review scrolls under it, the move buttons fixed at the foot. A low, wide
            screen (LOW, a phone on its side): the board as high as the screen, the rest beside it */
-:root{color-scheme:dark;--lip:0 2px 0 rgba(0,0,0,.28);--lipg:0 3px 0 #5d8a35;--bg:#302e2b;--panel:#262522;--panel2:#403d39;--panel3:#21201d;--ink:#ffffff;--ink2:#e2e0dc;--mute:#a5a39f;--faint:#7a7772;--edge:rgba(255,255,255,.07);--edge2:rgba(255,255,255,.13);--acc:#81b64c;--accd:#45753c;--focus:#a3d160;--live:#81b64c;--shd:#1c1b19;--num:"Segoe UI Variable Display","Segoe UI",system-ui,"Yu Gothic UI",sans-serif;--lt:#ebecd0;--dk:#739552;--lm0:#e9c832;--bar:28px;--px:16px;--lw:min(960px,max(400px,calc(100svh - 170px)),calc(100vw - 392px));--pw:calc(var(--lw) + 580px + 2*var(--px))}
+:root{color-scheme:dark;--lip:0 2px 0 rgba(0,0,0,.28);--lipg:0 3px 0 #5d8a35;--bg:#302e2b;--panel:#262522;--panel2:#403d39;--panel3:#21201d;--ink:#ffffff;--ink2:#e2e0dc;--mute:#a5a39f;--faint:#7a7772;--edge:rgba(255,255,255,.07);--edge2:rgba(255,255,255,.13);--acc:#81b64c;--accd:#45753c;--focus:#a3d160;--live:#81b64c;--shd:#1c1b19;--num:"Segoe UI Variable Display","Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,"Hiragino Sans","Noto Sans JP","BIZ UDPGothic",system-ui,sans-serif;--lt:#ebecd0;--dk:#739552;--lm0:#e9c832;--bar:28px;--px:16px;--lw:min(960px,max(400px,calc(100svh - 170px)),calc(100vw - 392px));--pw:calc(var(--lw) + 580px + 2*var(--px))}
 :root[data-board=midnight],.swb[data-v=midnight]{--lt:#dfe6f2;--dk:#7187b0}
 :root[data-board=wood],.swb[data-v=wood]{--lt:#ecd8b6;--dk:#a8784f}
 :root[data-board=amethyst],.swb[data-v=amethyst]{--lt:#ece3f6;--dk:#8d74c0}
@@ -33,8 +34,10 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink2);font:16px/1.55 "Segoe UI Variable Text","Segoe UI","Yu Gothic UI","Hiragino Sans","Noto Sans JP",Meiryo,system-ui,sans-serif;overflow-x:clip}
-button,select,input,textarea{font:inherit;color:inherit}
+body{display:flow-root;margin:0;background:var(--bg);color:var(--ink2);font:16px/1.55 "Segoe UI Variable Text","Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,"Hiragino Sans","Noto Sans JP","BIZ UDPGothic","Yu Gothic UI",Meiryo,system-ui,sans-serif;overflow-x:clip}
+/* Japanese: the kana and punctuation set to their own widths, with a little air between the letters */
+html[lang=ja] body{font-feature-settings:"palt";letter-spacing:.022em}
+button,select,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 ::selection{background:rgba(129,182,76,.4)}
 
@@ -65,7 +68,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 /* narrower: the header keeps to one row. The title goes first (a screen reader still has it), then the words
    on the games button (its picture and its count stay); .lw, .lw2 and .lw3 are words that go on small screens */
 @media(max-width:899px){.lwm{display:none}}
-@media(max-width:479px){.lw,.lw3{display:none}}
+@media(max-width:479px){.lw,.lw3{display:none}.tabs{gap:2px}.tab{padding:10px 9px;font-size:15px}}
 @media(max-width:699px){
   .bar h1{position:absolute;width:1px;height:1px;padding:0;clip-path:inset(50%)}
   .bar .logo{margin-right:auto}
@@ -73,7 +76,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 }
 @media(max-width:559px){
   .bar{gap:7px}
-  .bar .btn.ic,#bMine{width:42px;min-height:38px;padding:0}
+  .bar .btn.ic,#bMine{flex:0 1 42px;width:auto;min-width:30px;min-height:38px;padding:0}
   .bar .btn{min-height:38px}
   #bMine .bt{display:none}
   #bMine .nb{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 5px;font-size:11px;box-shadow:0 0 0 2px var(--bg)}
@@ -81,7 +84,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 }
 #card{container-type:inline-size}
 @container(max-width:372px){.vh .xs,.vh .xs+.dt{display:none}}
-@media(max-width:359px){.bar .logo{display:none}.bar{gap:6px}.bar #bFlip{margin-left:auto}}
+@media(max-width:359px){.bar{gap:5px}.bar .logo{width:34px;height:34px}.bar #bLoad{padding:0 10px}}
 /* the claude.ai link cannot reach other sites: what needs them (.net) is hidden there, and words meant only
    for the link (.lnk) are hidden elsewhere; words for this PC only (.pc) and for GitHub Pages only (.web) likewise */
 [data-link] .net,:root:not([data-link]) .lnk,[data-web] .pc,:root:not([data-web]) .web{display:none!important}
@@ -113,9 +116,8 @@ select{min-height:40px;border:1px solid var(--edge2);border-radius:6px;backgroun
 .who .elo{flex:none;color:var(--mute);font-size:14px}
 .cap{display:flex;align-items:center;min-height:18px;color:var(--mute);font-size:12px;font-weight:600}
 .cap .g{display:inline-flex;margin-right:5px}
-.cap piece{display:block;flex:none;width:18px;height:18px;margin-right:-9px;background-size:cover;background-repeat:no-repeat}
-.cap piece:last-child{margin-right:0}
-.cap piece.black{filter:drop-shadow(0 0 .8px rgba(255,255,255,.95)) drop-shadow(0 0 .5px rgba(255,255,255,.7))}   /* dark pieces on the dark page: a light rim */
+.cap .cp{display:block;flex:none;height:var(--cph,17px);width:calc(var(--cph,17px)*var(--a));margin-right:calc(var(--cph,17px)*-.26);background:center/contain no-repeat}
+.cap .cp:last-child{margin-right:0}
 .cap .df{margin-left:1px}
 .dot{display:inline-block;width:13px;height:13px;border-radius:50%;flex:none}
 .pn .dot{width:11px;height:11px}
@@ -184,7 +186,6 @@ piece.black.pawn{background-image:url("data:image/webp;base64,UklGRigUAABXRUJQVl
 .noimg piece.black{color:#1d1915}
 .noimg .logo piece::after{font-size:30px}
 .noimg .av piece::after{font-size:28px}
-.noimg .cap piece::after{font-size:14px}
 .arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;transition:opacity .2s}
 /* what the player draws: the marked squares lie under the pieces, the arrows (#draw, an .arrows) over them */
 .marks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;transition:opacity .2s}
@@ -194,16 +195,27 @@ piece.black.pawn{background-image:url("data:image/webp;base64,UklGRigUAABXRUJQVl
 .bd{display:inline-grid;place-items:center;flex:none;width:20px;height:20px;border-radius:50%;background:var(--c);color:#fff;font-family:var(--num);font-size:11.5px;font-weight:700;line-height:1;letter-spacing:-.06em;text-shadow:0 1px 0 rgba(0,0,0,.18)}
 .bd.xl{width:30px;height:30px;font-size:16px}
 .bd0{display:inline-block;flex:none;width:18px;height:18px}
+/* a square named in the explanation */
+.sqh{position:absolute;width:12.5%;height:12.5%;pointer-events:none;border-radius:calc(var(--sqpx,60px)*.07);background:rgba(255,166,32,.4);box-shadow:inset 0 0 0 calc(var(--sqpx,60px)*.075) #ff9d1f}
+.sqh.on{animation:sqh .42s cubic-bezier(.2,.9,.3,1)}
+@keyframes sqh{from{opacity:0;scale:1.5}}
+.sqn{padding:3px 1px;margin:-3px -1px;border-radius:3px;text-decoration:underline dotted #b9b2a8 1.5px;text-underline-offset:4px;cursor:pointer}
+@media (hover:hover){.sqn:hover{background:#ffe1ad}}
 .bdg{position:absolute;z-index:5;width:max(17px,calc(var(--sqpx,60px)*.4));translate:-50% -50%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff;font-family:var(--num);font-weight:700;font-size:max(9.5px,calc(var(--sqpx,60px)*.215));line-height:1;letter-spacing:-.06em;text-shadow:0 1px 0 rgba(0,0,0,.18);box-shadow:0 2px 3px rgba(0,0,0,.35);pointer-events:none}
 .bdg svg,.bd svg{width:62%;height:62%}
 .bdg.pop{animation:pop .3s cubic-bezier(.2,1.5,.4,1) both}
+.kbd.pop{animation-delay:.32s}
+.kbd svg{width:66%;height:66%}
+.kbd.hf{letter-spacing:0;font-size:max(10px,calc(var(--sqpx,60px)*.25))}
 .bdg.hop{animation:hop .35s ease}
 .bdg.big{animation:bigpop .75s cubic-bezier(.2,1.4,.35,1) both}
 .bdg.wait{visibility:hidden}
 @keyframes pop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
 @keyframes hop{40%{transform:scale(1.2)}}
 @keyframes bigpop{0%{transform:scale(.2);opacity:0}35%{transform:scale(2.3);opacity:1}100%{transform:scale(1);opacity:1}}
-.fg{font-style:normal;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","Apple Symbols","DejaVu Sans",sans-serif;font-weight:400;font-size:1.06em;line-height:1}
+/* the figures moves are written with, and the pieces taken: the board pieces' own outlines, filled flat
+   (GLY draws them). The letter itself stays in the text, out of sight, for copying and screen readers. */
+.fg{display:inline-block;height:1.04em;vertical-align:-.14em;margin-right:.08em;overflow:hidden;text-indent:9em;white-space:nowrap;font-style:normal;background:currentColor;-webkit-mask:center/contain no-repeat;mask:center/contain no-repeat}
 .promo{position:absolute;top:0;width:12.5%;height:50%;z-index:12;display:grid;grid-template-rows:repeat(4,1fr);background:#fff;border-radius:3px;box-shadow:0 6px 18px rgba(0,0,0,.5)}
 .promo button{position:relative;border:0;background:transparent;cursor:pointer;padding:0}
 .promo button:hover{background:rgba(0,0,0,.1)}
@@ -380,6 +392,7 @@ piece.black.pawn{background-image:url("data:image/webp;base64,UklGRigUAABXRUJQVl
 .st.busy::before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:var(--live);vertical-align:1px}
 @keyframes spin{to{transform:rotate(1turn)}}
 .lines{display:grid;gap:2px;min-height:92px;align-content:start;margin-top:-6px}
+.lines.off{min-height:0;margin-top:0;padding-bottom:6px}
 .ln{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:0;background:transparent;border-radius:4px;padding:6px;cursor:pointer;transition:background .12s}
 .ln:hover{background:rgba(255,255,255,.07)}
 .ln:first-child{background:rgba(255,255,255,.04)}
@@ -550,7 +563,11 @@ piece.black.pawn{background-image:url("data:image/webp;base64,UklGRigUAABXRUJQVl
 .mv.on .tu{color:#c9c6c1}
 .mv:hover{background:rgba(255,255,255,.07)}
 .mv.on{background:rgba(255,255,255,.17);box-shadow:inset 0 -2px 0 rgba(255,255,255,.45);color:#fff;font-weight:700}
-.res{padding:8px;text-align:center;color:var(--mute);font-weight:700}
+.res{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 8px 8px;color:var(--mute);font-size:13.5px;font-weight:600}
+.res b{padding:1px 9px;border-radius:4px;background:#403d39;color:var(--ink);font-family:var(--num);font-size:14px;font-weight:700}
+.vh .fin{display:flex;gap:8px;align-items:flex-start;padding-top:8px;border-top:1px solid #e6e3de}
+.vh .fin i{flex:none;display:grid;place-items:center;width:20px;height:20px;margin-top:2px;border-radius:50%;background:#8b8987;color:#fff;font:700 11px/1 var(--num)}
+.vh .fin svg{width:13px;height:13px}
 
 /* the review: progress, then a summary laid out like a chess site's game review */
 .prog{height:5px;border-radius:3px;background:#403d39;overflow:hidden}
@@ -645,7 +662,6 @@ piece.black.pawn{background-image:url("data:image/webp;base64,UklGRigUAABXRUJQVl
 .legend{margin:0;font-size:13px;color:var(--mute);display:flex;gap:4px 16px;flex-wrap:wrap}
 .legend i{display:inline-block;width:18px;height:6px;border-radius:2px;margin-right:6px;vertical-align:middle}
 .lg1{background:#4fa3ef}
-.lg2{background:#93c44d}
 .legend i.lg3{height:3px;background:#4fa3ef;opacity:.5}
 /* what folds open: a chevron at its end that turns */
 .rdet>summary::-webkit-details-marker,.hq>summary::-webkit-details-marker{display:none}
@@ -663,7 +679,7 @@ piece.black.pawn{background-image:url("data:image/webp;base64,UklGRigUAABXRUJQVl
 .dh{display:flex;align-items:center;gap:8px}
 .dh h2{flex:1;margin:0;font-size:21px;font-weight:700;color:var(--ink)}
 .tabs{display:flex;gap:6px;border-bottom:1px solid var(--edge2)}
-.tab{border:0;background:transparent;padding:10px 12px;font-weight:700;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px;color:var(--mute)}
+.tab{border:0;background:transparent;padding:10px 12px;white-space:nowrap;font-weight:700;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px;color:var(--mute)}
 .tab.on{color:var(--ink);border-bottom-color:var(--acc)}
 .tp{display:grid;gap:10px}
 /* setting up a position: the board between its two rows of pieces, the choices beside it */
@@ -672,8 +688,8 @@ piece.black.pawn{background-image:url("data:image/webp;base64,UklGRigUAABXRUJQVl
 .ed{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:18px;align-items:start}
 .edl{display:grid;gap:8px;width:min(100%,calc((100svh - 236px)/1.29));min-width:200px;margin:0 auto}
 .edp{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:4px;border-radius:8px;background:var(--panel3)}
-.edp button{position:relative;aspect-ratio:1;padding:0;border:0;border-radius:6px;background:rgba(255,255,255,.1);color:var(--mute);cursor:pointer;touch-action:none}
-.edp button:hover{background:rgba(255,255,255,.2)}
+.edp button{position:relative;aspect-ratio:1;padding:0;border:0;border-radius:6px;background:#736f6a;color:#e2e0dc;cursor:pointer;touch-action:none;transition:background .12s}
+.edp button:hover{background:#87837d}
 .edp button[aria-pressed=true]{background:#81b64c;color:#fff}
 .edp button svg{width:56%;height:56%;pointer-events:none}
 .edp piece,.edg piece{display:block;width:100%;height:100%;background-size:cover;background-repeat:no-repeat;pointer-events:none}
@@ -727,19 +743,73 @@ textarea{min-height:170px;resize:vertical;line-height:1.45}
 input[type=text]{min-height:44px}
 .drow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .drow input{flex:1;min-width:10em}
-.glist{display:grid;gap:6px;max-height:46svh;overflow:auto}
-.gi{display:grid;gap:2px;text-align:left;border:0;border-radius:6px;background:#302e2b;padding:10px 12px;cursor:pointer;transition:background .12s}
-.gi:hover{background:#3a3835}
-.gi .m{font-size:13px;color:var(--mute)}
-.gi .gt{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.gi.new{box-shadow:inset 3px 0 0 #e02f2f}
-.site{display:inline-block;padding:0 7px;border-radius:4px;font-size:12px;font-weight:700;line-height:1.75;color:#fff}
-.site.chesscom{background:#5d9948}
-.site.lichess{background:#55524e}
-.out{font-weight:700;font-size:14px}
-.out.win{color:#a3d160}
-.out.loss{color:#ff8f7f}
-.out.draw{color:var(--mute)}
+.glist{display:grid;grid-auto-rows:max-content;gap:6px;max-height:46svh;overflow:auto}
+.glist .err{min-height:auto;margin-bottom:2px;font-size:13.5px;line-height:1.55}
+/* a game of the player's in a list: the kind of game and its day, the players, the accuracy, the result */
+.gi{display:grid;grid-template-columns:44px minmax(0,1fr) auto 24px;align-items:center;gap:0 12px;width:100%;padding:7px 12px 7px 6px;border:0;border-radius:6px;background:#353330;color:#fff;text-align:left;cursor:pointer;transition:background .12s}
+.gi:hover,.ht:hover{background:#42403c}
+.gi:active,.ht:active{transform:translateY(1px)}
+.gtc{position:relative;display:grid;justify-items:center;gap:1px;color:#f0c02c}
+.gtc.rapid{color:#81b64c}
+.gtc svg{width:21px;height:21px}
+.gtc small{font-size:11px;line-height:1.3;color:#a5a39f;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gi.new .gtc::after{content:"";position:absolute;top:-2px;right:7px;width:9px;height:9px;border-radius:50%;background:#e02f2f;box-shadow:0 0 0 2px #353330}
+.gps{display:grid;gap:1px}
+.gp{display:flex;align-items:center;gap:7px;font-size:14px;line-height:1.5;color:#c6c4c1}
+.gp b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.gp.me{color:#fff}
+.gp.me b{font-weight:700}
+.gp small{flex:none;color:#989693;font-size:12.5px;font-variant-numeric:tabular-nums}
+@media(max-width:359px){#glist .gp small{display:none}}
+.gp i{flex:none;width:11px;height:11px;border-radius:2px;background:#fff}
+.gp i.b{background:#1c1b19;box-shadow:inset 0 0 0 1px #75716b}
+.gac{display:grid;justify-items:end;gap:1px;font-size:13.5px;line-height:1.55;color:#c6c4c1;font-variant-numeric:tabular-nums}
+.gac b{font-weight:600}
+.gac.rv{color:#a3d160;font-size:13px;font-weight:700}
+.out{display:grid;place-items:center;width:22px;height:22px;border-radius:4px;background:#8b8987;color:#fff;font:800 17px/1 var(--num)}
+.out.win{background:#81b64c}
+.out.loss{background:#d9392e}
+.gi .m{grid-column:2/-1;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;color:var(--mute)}
+/* the start screen */
+.logo{border:0;padding:0;cursor:pointer;transition:filter .15s}
+.logo:hover{filter:brightness(1.08)}
+#vHome{display:grid;gap:14px}
+.hts,.hg{display:grid;gap:7px}
+.hh{display:flex;align-items:center;gap:8px;min-height:26px}
+.hh b{font-size:14.5px;color:var(--ink)}
+.lnk2{border:0;padding:4px 6px;margin-right:-6px;border-radius:4px;background:none;color:#c6c4c1;font-size:13px;font-weight:600;cursor:pointer}
+.lnk2:hover{color:#fff;background:rgba(255,255,255,.07)}
+.ht{display:grid;grid-template-columns:44px minmax(0,1fr) 15px;align-items:center;gap:13px;width:100%;padding:8px 14px 8px 8px;border:0;border-radius:6px;background:#353330;color:#fff;text-align:left;cursor:pointer;transition:background .12s}
+.ht>svg{width:15px;height:15px;color:#8b8987}
+.hx{display:grid;gap:1px}
+.hx b{font-size:15.5px;font-weight:700;line-height:1.35}
+.hx small{font-size:12.5px;line-height:1.4;color:#a5a39f}
+.hi{display:grid;place-items:center;width:44px;height:44px;border-radius:5px;background:#5c8bb0;color:#fff;overflow:hidden}
+.hi svg{width:26px;height:26px}
+.hi piece{display:block;width:40px;height:40px;background-size:cover;background-repeat:no-repeat}
+.hi.g{background:#81b64c}
+.hi.o{background:#c8922a}
+.hi.k{background:#4b4845}
+.hi.k svg{width:21px;height:21px}
+.hi.s4{background:conic-gradient(var(--dk) 25%,var(--lt) 0 50%,var(--dk) 0 75%,var(--lt) 0)}
+.hts.two{grid-template-columns:1fr 1fr}
+.two .ht{grid-template-columns:38px minmax(0,1fr);gap:11px;padding:7px 8px 7px 7px}
+.two .ht>svg,.two .hx small{display:none}
+.two .hx b{font-size:14.5px}
+.two .hi{width:38px;height:38px}
+.two .hi svg{width:23px;height:23px}
+.two .hi piece{width:35px;height:35px}
+.gsk{display:block;height:57px;border-radius:6px;background:linear-gradient(100deg,#353330 35%,#403d3a 50%,#353330 65%) 0/200% 100%;animation:gsk 1.3s linear infinite}
+@keyframes gsk{from{background-position:140% 0}to{background-position:-60% 0}}
+.uw{display:flex;align-items:center;gap:8px}
+.uw .hx{flex:1;margin-left:4px}
+.uw .hx{min-width:0}
+.uw .hx b,.uw .hx small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#uRe svg{width:16px;height:16px}
+#uRe.on svg{animation:turn 1s linear infinite}
+@keyframes turn{to{rotate:360deg}}
+@media(max-width:479px){#uRe{padding:0 9px}#uRe span{display:none}}
+#uWho~.glist{max-height:calc(100svh - 270px)}
 .accg{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center}
 .accg label{font-weight:700;font-size:14px}
 .note{margin:0;font-size:13px;color:var(--mute)}
@@ -761,6 +831,7 @@ button.srw{cursor:pointer}
 [aria-checked=true]>.tgl::after{translate:19px 0}
 .sws{display:flex;gap:9px}
 .swb{flex:none;width:38px;height:38px;padding:0;border:0;border-radius:7px;background:conic-gradient(var(--dk) 0 25%,var(--lt) 0 50%,var(--dk) 0 75%,var(--lt) 0);cursor:pointer}
+@media(max-width:479px){.sws{flex:0 99 auto;gap:7px;min-width:160px}.swb{flex:0 1 38px;min-width:0;height:auto;aspect-ratio:1}}
 .swb[aria-pressed=true]{box-shadow:0 0 0 2px var(--panel),0 0 0 5px var(--acc)}
 .seg{flex:none;display:flex;padding:3px;border-radius:8px;background:var(--panel3)}
 .seg button{min-height:34px;padding:0 14px;border:0;border-radius:6px;background:none;color:var(--mute);font-size:14px;font-weight:700;cursor:pointer}
@@ -821,7 +892,7 @@ button.srw{cursor:pointer}
   .nm b{font-size:14px}
   .who .elo{font-size:13px}
   .cap{min-height:15px}
-  .cap piece{width:15px;height:15px;margin-right:-7px}
+  .cap{--cph:15px}
   .clk{min-width:4.6em;padding:3px 8px;font-size:16px}
   .bw{grid-template-columns:minmax(0,1fr);gap:0}
   .ebar{height:16px;border-radius:0}
@@ -867,23 +938,25 @@ button.srw{cursor:pointer}
    it, the move buttons at the review's foot as on a laptop */
 @media (orientation:landscape) and (max-height:560px){
   :root{--bar:22px;--lw:calc(100svh - 48px)}
-  body{display:grid;grid-template-columns:minmax(0,var(--lw)) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:14px;height:100svh;padding:0 max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));overflow:hidden}
-  .notice{grid-column:1/-1;margin:6px 0 0}
+  body{display:grid;grid-template-columns:minmax(0,var(--lw)) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);column-gap:14px;height:100svh;padding:0 max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));overflow:hidden}
+  .notice{grid-column:2;grid-row:2;width:100%;max-width:none;margin:0 0 6px;padding:7px 11px;font-size:12.5px;line-height:1.5}
   .bar{grid-column:2;grid-row:1;width:100%;max-width:none;margin:0;padding:6px 0;gap:6px}
   .bar h1{position:absolute;width:1px;height:1px;padding:0;clip-path:inset(50%)}
-  .bar .logo{display:none}
-  .bar #bFlip{margin-left:auto}
+  .bar .logo{width:34px;height:34px;margin-right:auto}
+  .bar .logo piece{width:27px;height:27px}
   .bar .btn,.bar .btn.ic{min-height:34px}
-  .bar .btn.ic{width:40px}
+  .bar .btn.ic,#bMine{flex:0 1 40px;width:auto;min-width:30px;padding:0}
+  #bMine .bt{display:none}
+  #bMine .nb{position:absolute;top:-4px;right:-5px;min-width:17px;height:17px;padding:0 5px;font-size:11px;box-shadow:0 0 0 2px var(--bg)}
   main.grid{display:contents}
-  .left{grid-column:1;grid-row:1/span 2;align-self:center;gap:2px}
+  .left{grid-column:1;grid-row:1/span 3;align-self:center;gap:2px}
   .who{min-height:32px}
   .av{width:28px;height:28px}
   .nm b{font-size:14px}
   .cap{min-height:14px}
-  .cap piece{width:14px;height:14px;margin-right:-7px}
+  .cap{--cph:14px}
   .clk{font-size:16px;padding:2px 8px}
-  .side{grid-column:2;grid-row:2}
+  .side{grid-column:2;grid-row:3}
   .panel{inset:0 0 8px}
   .ptab{min-height:36px;font-size:14px}
   .pstat{padding:6px 12px 0}
@@ -893,6 +966,8 @@ button.srw{cursor:pointer}
   .nav .btn{min-height:38px}
   #gFoot{display:none}
 }
+@media (orientation:landscape) and (max-height:560px) and (max-width:739px){.bar{gap:5px}.bar .lw,.bar .lw2,.bar .lw3{display:none}.bar .logo{width:32px;height:32px}.bar #bLoad{padding:0 9px}}
+@media (orientation:landscape) and (max-height:560px) and (max-width:619px){.bar{gap:3px}.bar .btn.ic,#bMine{min-width:26px}.bar #bLoad{flex:none;padding:0 8px;font-size:13px}}
 /* ---------- the look of a chess site's game review: flat greys, nothing raised but the buttons' lower edge ---------- */
 .sbt{display:none}
 .btn{border-radius:5px;transition:background .12s,color .12s}
@@ -927,6 +1002,10 @@ button.srw{cursor:pointer}
 .pstat{padding:12px 20px 0}
 .pbody{padding:20px 20px 16px;gap:16px}
 .pfoot{border-top:0;padding:10px 20px 18px}
+/* at the end of the scroll nothing is left under the fade above the foot */
+#vHome{padding-bottom:14px}
+#vSum::after{content:"";flex:none;height:10px}
+.bar #bLoad{flex:none}
 .nav{gap:6px;overflow:visible;background:none;box-shadow:none;border-radius:0}
 .nav .btn{border-radius:5px;background:#3a3835;color:#c6c4c1;min-height:46px}
 .nav .btn:hover{background:#504e4b;color:#fff}
@@ -1014,8 +1093,9 @@ button.srw{cursor:pointer}
   :root{--mw:164px}
   .bar .btn,.bar .btn.ic{flex-direction:row;justify-content:flex-start;gap:12px;min-height:46px;padding:0 12px;font-size:14.5px;text-align:left}
   .bar .logo{margin-left:10px}
+  .bar #bLoad{gap:12px;padding-right:0;white-space:nowrap}
   .bar .lw2{display:inline}
-  .bar #bMine .nb{top:13px}
+  .bar #bMine .nb{top:13px;right:3px}
 }
 /* a short window: less air round everything */
 @media (min-width:760px) and (max-height:760px) and (min-height:561px) and (orientation:landscape){
@@ -1079,14 +1159,19 @@ button.srw{cursor:pointer}
   .nav .nl{display:inline;font-size:16px;font-weight:700}
   .nav #nNext{gap:4px}
   .nav #nNext.go,.nav #nNext.go:hover{background:#81b64c;color:#fff;box-shadow:var(--lipg)}
-  .cact [data-a=next],.cact:not(:has(.btn:not([data-a=next]))){display:none}
+  .cact [data-a=next],.cact [data-a=sum],.cact:not(:has(.btn:not([data-a=next],[data-a=sum]))){display:none}
+  /* the summary has the screen to itself, as in a chess app: what one comes for, the accuracy, is in sight at once */
+  .sumv .left{display:none}
+  .sumv .panel{min-height:calc(100svh - 64px)}
+  .sumv .pbody{padding-bottom:24px}
+  .homev .grid{padding-bottom:0}
 }
 </style>
 </head>
 <body>
 <div class="notice" id="notice" hidden></div>
 <header class="bar">
-  <div class="logo cg-wrap" aria-hidden="true"><piece class="knight white" data-g="♞"></piece></div>
+  <button class="logo cg-wrap" id="bHome" type="button" aria-label="最初の画面" data-en-aria-label="Start screen" title="最初の画面" data-en-title="Start screen"><piece class="knight white" data-g="♞"></piece></button>
   <h1 data-enk="title">チェス解析ボード</h1>
   <button class="btn ic" id="bFlip" type="button" aria-label="盤を反転" data-en-aria-label="Flip board" data-en-title="Flip board (F key)" title="盤を反転（F キー）"><svg viewBox="0 0 24 24"><path d="M7.5 19V5M7.5 5 4 8.5M7.5 5 11 8.5M16.5 5v14m0 0L13 15.5m3.5 3.5 3.5-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sbt" data-en="Flip">盤を反転</span></button>
   <button class="btn ic" id="bEdt" type="button" aria-haspopup="dialog" aria-label="盤面を作る" data-en-aria-label="Set up a position" title="盤面を作る" data-en-title="Set up a position"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 13h7v7h-7z" fill="currentColor"/><path d="M4.9 13.9h5.2v5.2H4.9zM16.5 3.6v7M13 7.1h7" fill="none" stroke="currentColor" stroke-width="1.9"/></svg><span class="sbt" data-en="Set up">盤面</span></button>
@@ -1105,6 +1190,7 @@ button.srw{cursor:pointer}
           <div class="cam" id="cam">
             <div class="sqs" id="sqs"></div>
             <svg class="marks" id="marks" viewBox="0 0 8 8" aria-hidden="true"></svg>
+            <div class="sqh" id="sqh" aria-hidden="true" hidden></div>
             <div class="glo" id="glo" aria-hidden="true"></div>
             <div class="pcs" id="pcs"></div>
             <div class="cin" id="cin" aria-hidden="true"></div>
@@ -1133,6 +1219,7 @@ button.srw{cursor:pointer}
       </div>
       <div class="pstat" id="pstat" hidden><span class="st" id="rst"></span><div class="prog" id="prog" hidden><i id="progi"></i></div></div>
       <div class="pbody" id="pbody">
+        <div id="vHome" hidden></div>
         <div id="vSum">
           <div id="sumCoach"></div>
           <div id="gSum"><div class="fig" id="gwrap"><svg id="graph" role="img" aria-label="評価グラフ" data-en-aria-label="Evaluation graph"></svg><i class="gln" id="gln" hidden></i><div class="gtip" id="gtip" hidden></div></div></div>
@@ -1157,12 +1244,11 @@ button.srw{cursor:pointer}
           <div id="lAna"></div>
           <div class="opts">
             <div class="ext" data-en="Open this position in ">この局面を外部で開く <a class="btn sm" id="xLi" target="_blank" rel="noopener noreferrer">Lichess</a><a class="btn sm" id="xCc" target="_blank" rel="noopener noreferrer">Chess.com</a></div>
-            <p class="legend"><span data-en="Next best move"><i class="lg1"></i>次の最善手</span><span data-en="Best move instead of the last move"><i class="lg2"></i>直前の手の代わりの最善手</span><span data-en="Second choice (with 2 or more lines)"><i class="lg3"></i>2番目の候補手（候補を 2 以上にしたとき）</span></p>
           </div>
         </div>
         <div class="lbox" id="lbox"><div class="sheet" id="sheet"></div></div>
       </div>
-      <div class="pfoot">
+      <div class="pfoot" id="pfoot">
         <div id="gFoot"></div>
         <div class="toast" id="toast" role="status" hidden><b data-en="The score is in">採点が終わりました</b><button class="btn sm pri" id="tstGo" type="button" data-en="See it">結果を見る</button><button class="tx" id="tstX" type="button" aria-label="閉じる" data-en-aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
         <div class="tools" id="tools" hidden>
@@ -1207,7 +1293,7 @@ button.srw{cursor:pointer}
       <details class="hq"><summary data-en="Arrows and engine lines">矢印とエンジンの読み</summary><div><p data-enk="h7">ゲームレビューの緑の矢印は、直前の手の代わりの最善手です。右上の虫めがねを押すと「分析」に切り替わり、エンジンの読みが出ます。盤上の青い矢印は、表示中の局面でのエンジンの次の手です（太い矢印が一番の候補、細い矢印が2番目の候補）。深さの横に「Lichess の保存データ」と出ているときは、Lichess が保存している Stockfish の解析（この端末で読んだ結果より深いもの）を使っています。</p><p class="legend"><span data-en="Next best move"><i class="lg1"></i>次の最善手</span><span data-en="Second choice (with 2 or more lines)"><i class="lg3"></i>2番目の候補手（候補を 2 以上にしたとき）</span><span data-en="Best move instead of the last move"><i class="lg2"></i>直前の手の代わりの最善手</span></p></div></details>
       <details class="hq"><summary data-en="Book moves and Lichess data">定跡の手と Lichess のデータ</summary><div><p data-enk="h8">序盤の定跡の手（定跡の一覧にある手と、マスターの対局で 3 局以上指された手）は、Chess.com と同じく「定跡」と判定します。</p><p data-enk="h9">定跡の手のカードには、その手がマスターの対局でどれくらい指されているかと、相手がよく返す手も出します。オープニングの名前が決まる手では、そのオープニングのねらいも説明します。「くわしく」を開くと、その局面でマスターが指した手ごとに、局数と勝敗の割合が見られます。</p><p class="net" data-enk="lich">設定の「序盤は Lichess のデータも使う」がオンのときは、序盤の局面（駒の配置）だけを Lichess に送って、2つのデータを取ってきます。<br>① マスターの対局：強い人どうしの対局で、その局面からどの手が何局指されたか。定跡の手の判定と、カードの「マスターの対局では…」の説明、「くわしく」の表に使います。<br>② 深い読みの記録：だれかが Lichess で同じ局面を Stockfish で深く読んだ結果で、Lichess が記録しています（Lichess ではクラウド評価と呼びます）。記録があれば、序盤の評価が最初から深くなります。</p></div></details>
       <details class="hq"><summary data-en="Words used in the explanations">解説に出てくることば</summary><div><p data-enk="h12">解説に出てくる形の意味です。<b>ピン</b>: 駒の後ろにもっと大事な駒（キングなど）があり、その駒が動くと後ろの駒が取られるので動けない状態。<b>串刺し</b>: 価値の高い駒（キングやクイーン）を狙ってよけさせ、後ろにある駒を取る形。<b>両取り（フォーク）</b>: 1つの駒で2つ以上の駒を同時に狙う手。<b>ディスカバードアタック</b>: 駒が動いて、後ろにいた味方の駒の筋が開き、その駒で相手を狙う手。</p><p data-enk="h11">解説は、エンジンの読み筋を実際にたどって、駒の損得と、両取り・ピン・串刺し・ディスカバードアタックなどの形を調べて作っています。定跡の判定には Lichess のマスター対局データを使います。</p></div></details>
-      <details class="hq"><summary data-en="Controls">操作のしかた</summary><div><p data-enk="hk"><b>棋譜を開く</b>: 「棋譜を読み込む」のほか、コピーした棋譜は Ctrl+V だけで、.pgn ファイルはページのどこに置いても開けます。<br><b>手を進める</b>: 下のボタンか、← → キー。↑ で最初、↓ で最後の局面へ移ります。▶ を押すと、自動で進みます。<br><b>自分で指してみる</b>: 駒をドラッグするか、駒と行き先のマスを順に押します。元の手に戻るときは、「元の手に戻る」か Esc キー。<br><b>手の名前</b>: 解説の中の手にマウスを乗せると（スマホでは押すと）、その手を小さな盤で見られます。<br><b>グラフ</b>: 押したところの局面へ移ります。押したままなぞると、対局を早送りできます。<br><b>まとめの表</b>: 判定の数を押すと、その手へ順に移ります。<br><b>ミスを復習</b>: まとめの下のボタンを押すと、その側のミスが順に問題になります。盤の上で、もっと良い手を指してください。<br><b>矢印と印</b>: 右ボタンでドラッグすると矢印、右クリックでマスに印が付きます（Shift・Ctrl・Alt を押しながらだと色が変わります）。スマホでは、上のペンのボタンをオンにしてから描きます。盤を押すと消えます。<br><b>盤の反転</b>: 上の ⇅ ボタンか、F キー。</p></div></details>
+      <details class="hq"><summary data-en="Controls">操作のしかた</summary><div><p data-enk="hk"><b>棋譜を開く</b>: 「棋譜を読み込む」のほか、コピーした棋譜は Ctrl+V だけで、.pgn ファイルはページのどこに置いても開けます。左上のナイトのマークを押すと、自分の最近の対局やサンプルを選ぶ画面が開きます（いまの対局はそのまま残ります）。<br><b>手を進める</b>: 下のボタンか、← → キー。↑ で最初、↓ で最後の局面へ移ります。▶ を押すと、自動で進みます。<br><b>自分で指してみる</b>: 駒をドラッグするか、駒と行き先のマスを順に押します。元の手に戻るときは、「元の手に戻る」か Esc キー。<br><b>手とマスの名前</b>: 解説の中の手にマウスを乗せると（スマホでは押すと）、その手を小さな盤で見られます。点線の付いたマスの名前（g7 など）なら、盤の上でそのマスが光ります。<br><b>グラフ</b>: 押したところの局面へ移ります。押したままなぞると、対局を早送りできます。<br><b>まとめの表</b>: 判定の数を押すと、その手へ順に移ります。<br><b>ミスを復習</b>: まとめの下のボタンを押すと、その側のミスが順に問題になります。盤の上で、もっと良い手を指してください。<br><b>矢印と印</b>: 右ボタンでドラッグすると矢印、右クリックでマスに印が付きます（Shift・Ctrl・Alt を押しながらだと色が変わります）。スマホでは、上のペンのボタンをオンにしてから描きます。盤を押すと消えます。<br><b>盤の反転</b>: 上の ⇅ ボタンか、F キー。</p></div></details>
       <details class="hq"><summary data-en="How the analysis works, and what is sent">解析のしくみと通信</summary><div><p data-enk="f0">解析は2段階です。まず対局全体を浅く読んで（深さ 10）、数秒で仮の判定と点数を出します。次に、1手ずつ「解析の深さ」まで読み直して、判定と点数を確定します。読み直しが終わっていない手は、判定のアイコンのまわりで輪が回ります。確定したあとも、裏でさらに深く読み続けます。<span class="net">ページを開いてすぐの浅い読みは軽量版のエンジンが受け持ち、フル版が起動したら交代します。</span></p><p class="net pc" data-enk="f1">エンジン: Stockfish 19 フル版（WebAssembly 版 stockfish.js・GPLv3、<a href="engine/Copying.txt">ライセンス</a>）。解析はこの PC の中で行います。外部と通信するのは、連携したユーザーの公開対局を Chess.com・Lichess から読むときと、設定の「序盤は Lichess のデータも使う」がオンのときに序盤の局面を Lichess に問い合わせるときだけです。</p><p class="web" data-enk="f2">エンジン: Stockfish 19 フル版（npm の stockfish.js を unpkg.com から読み込みます・GPLv3、<a href="https://unpkg.com/stockfish@19.0.1/Copying.txt" target="_blank" rel="noopener noreferrer">ライセンス</a>）。初めて開いたときに約 95MB を読み込み（終わるまでは軽量版で解析します）、2回目からはブラウザに保存したものを使います。解析はこの端末の中で行います。外部と通信するのは、エンジンを読み込むときと、連携したユーザーの公開対局を Chess.com・Lichess から読むとき、設定の「序盤は Lichess のデータも使う」がオンのときに序盤の局面を Lichess に問い合わせるときだけです。</p><p class="lnk" data-enk="f3">エンジン: Stockfish 19 軽量版（npm の stockfish.js を unpkg.com から読み込みます・GPLv3、<a href="https://unpkg.com/stockfish@19.0.1/Copying.txt" target="_blank" rel="noopener noreferrer">ライセンス</a>）。このリンク版には大きなファイルを置けないので、PC 版のフル版より小さい神経網で形勢を判断します。解析はこの端末の中で行い、外部と通信するのはエンジンを読み込むときだけです。</p></div></details>
     </div>
   </div>
@@ -1253,6 +1339,8 @@ button.srw{cursor:pointer}
       </div>
     </div>
     <div class="tp" id="tpUser" hidden>
+      <div class="uw" id="uWho" hidden><span class="hi"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="6.3" r="3.7" fill="currentColor"/><path d="M2.8 17.4c.4-4.2 3.3-6.2 7.2-6.2s6.8 2 7.2 6.2z" fill="currentColor"/></svg></span><span class="hx"><b id="uNm"></b><small id="uSt"></small></span><button class="btn sm" id="uRe" type="button" aria-label="更新" data-en-aria-label="Refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 3.2v4.6h-4.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-en="Refresh">更新</span></button><button class="btn sm" id="uEd" type="button" data-en="Change">変更</button></div>
+      <div class="tp" id="uForm">
       <p class="note" data-en="Enter your username to list your recent games here; when you have new games, the button at the top shows how many. Only public games are read, so no sign-in or password is needed. One site is enough.">自分のユーザー名を入れると、最近の対局がここに並び、新しい対局があると上のボタンに件数が出ます。読むのは公開されている対局だけなので、ログインやパスワードは要りません。片方だけでもかまいません。</p>
       <div class="accg">
         <label for="uCc">Chess.com</label><input type="text" id="uCc" placeholder="ユーザー名" data-en-placeholder="Username" autocomplete="off" spellcheck="false">
@@ -1261,7 +1349,8 @@ button.srw{cursor:pointer}
       <div class="drow">
         <button class="btn pri" id="uGo" type="button" data-en="Save and show games">保存して対局を表示</button>
         <button class="btn" id="uOff" type="button" data-en="Disconnect">連携を解除</button>
-        <span class="st" id="uSt"></span>
+        <button class="btn" id="uNo" type="button" data-en="Cancel" hidden>やめる</button>
+      </div>
       </div>
       <div class="glist" id="glist"></div>
     </div>
@@ -1294,7 +1383,7 @@ const pageWords = (() => {
     h12: `What the patterns in the explanations mean. <b>Pin</b>: a piece cannot move, because a more valuable piece (such as the king) stands behind it and would be taken. <b>Skewer</b>: an attack on a valuable piece (a king or queen) that makes it step aside, so that the piece behind it can be taken. <b>Fork</b>: a move that attacks two or more pieces at once with one piece. <b>Discovered attack</b>: a piece moves out of the way, opening the line of a piece behind it, which then attacks.`,
     h10b: `But how hard the positions were moves the accuracy of a single game up and down a lot. So the estimate starts from the rating recorded in the game and moves toward what the accuracy says: the longer the game, the further, about 40% of the way at 30 moves and never more than half. If the player's own rating is not recorded, it starts from the opponent's, or from 1500 if there is none, and goes three quarters of the way at 30 moves. The result is rounded to the nearest 50.`,
     h10c: `A side with fewer than 10 moves in the game gets no estimate, as that is too little to go on. The figures for the opening, middlegame and endgame are worked out the same way from that part's moves alone (none for parts with fewer than 4 moves). "Without worst move" is the figure had the costliest move been the best move, and "Without mistakes" had every inaccuracy, mistake, miss and blunder been the best move. "Actual" is the rating recorded in the game: an estimate 150 or more above it shows as "Above rating", 150 or more below it as "Below rating". Confidence is high from 30 moves, medium from 15, and low below that.`,
-    hk: `<b>Open a game</b>: press "Load a game", just press Ctrl+V to open a copied game, or drop a .pgn file anywhere on the page.<br><b>Step through the moves</b>: the buttons at the bottom, or the ← → keys. ↑ goes to the first position and ↓ to the last. ▶ plays the game through on its own.<br><b>Try your own moves</b>: drag a piece, or press the piece and then the square. To return to the game, press "Back to the game" or Esc.<br><b>Move names</b>: hover over a move in the explanations (tap it on a phone) to see it on a small board.<br><b>Graph</b>: press anywhere on it to go to that position, or drag along it to run through the game.<br><b>Summary table</b>: press a count to go through the moves it counts.<br><b>Practice the mistakes</b>: the buttons below the summary turn one side's mistakes into problems, one after another. Play a better move on the board.<br><b>Arrows and marks</b>: drag with the right button to draw an arrow, and right-click to mark a square (hold Shift, Ctrl or Alt for other colors). On a phone, turn on the pen button at the top first. A press on the board clears them.<br><b>Flip the board</b>: the ⇅ button at the top, or the F key.`,
+    hk: `<b>Open a game</b>: press "Load a game", just press Ctrl+V to open a copied game, or drop a .pgn file anywhere on the page. The knight at the top left opens a screen with your latest games and a sample (the open game stays as it is).<br><b>Step through the moves</b>: the buttons at the bottom, or the ← → keys. ↑ goes to the first position and ↓ to the last. ▶ plays the game through on its own.<br><b>Try your own moves</b>: drag a piece, or press the piece and then the square. To return to the game, press "Back to the game" or Esc.<br><b>Names of moves and squares</b>: hover over a move in the explanations (tap it on a phone) to see it on a small board. A square with a dotted line under it (such as g7) lights up on the board.<br><b>Graph</b>: press anywhere on it to go to that position, or drag along it to run through the game.<br><b>Summary table</b>: press a count to go through the moves it counts.<br><b>Practice the mistakes</b>: the buttons below the summary turn one side's mistakes into problems, one after another. Play a better move on the board.<br><b>Arrows and marks</b>: drag with the right button to draw an arrow, and right-click to mark a square (hold Shift, Ctrl or Alt for other colors). On a phone, turn on the pen button at the top first. A press on the board clears them.<br><b>Flip the board</b>: the ⇅ button at the top, or the F key.`,
     f0: `The analysis has two rounds. First the whole game is read quickly (depth 10), which gives provisional verdicts and scores within seconds. Then each move is read again to the "analysis depth", which settles them; until then a ring turns round the move's verdict icon. After that, the engine reads a little deeper in the background, and then rests. <span class="net">Right after the page opens, the quick reading is done by the lite engine; the full one takes over once it has started.</span>`,
     f1: `Engine: Stockfish 19 full (stockfish.js, WebAssembly build, GPLv3, <a href="engine/Copying.txt">license</a>). The analysis runs on this PC. The page talks to other sites only to read the public games of linked users from Chess.com and Lichess, and, when "Use Lichess data in the opening" is on in the settings, to ask Lichess about opening positions.`,
     f2: `Engine: Stockfish 19 full (the npm stockfish.js, loaded from unpkg.com, GPLv3, <a href="https://unpkg.com/stockfish@19.0.1/Copying.txt" target="_blank" rel="noopener noreferrer">license</a>). About 95 MB is loaded the first time (the lite engine analyzes until it is here); after that, the copy kept in the browser is used. The analysis runs on this device. The page talks to other sites only to load the engine, to read the public games of linked users from Chess.com and Lichess, and, when "Use Lichess data in the opening" is on in the settings, to ask Lichess about opening positions.`,
@@ -1381,8 +1470,29 @@ const ORDER = ['brilliant','great','best','excellent','good','book','tricky','in
 const BAD = ['inaccuracy','mistake','blunder','miss'];
 // Moves are written with piece figures, as chess sites write them (♞f3 for Nf3).
 const FIG = {K: '♚', Q: '♛', R: '♜', B: '♝', N: '♞'};
-const figSan = s => esc(s).replace(/^[KQRBN]|=[QRBN]/g, m => m[0] === '=' ? '=<i class="fg">' + FIG[m[1]] + '</i>' : '<i class="fg">' + FIG[m] + '</i>');
-const figLine = s => esc(s).replace(/(^|\s)([KQRBN])(?=[a-h1-8x])/g, (m, a, p) => a + '<i class="fg">' + FIG[p] + '</i>').replace(/=([QRBN])/g, (m, p) => '=<i class="fg">' + FIG[p] + '</i>');
+const fig = k => `<i class="fg f${k.toLowerCase()}">${FIG[k]}</i>`;
+const figSan = s => esc(s).replace(/^[KQRBN]|=[QRBN]/g, m => m[0] === '=' ? '=' + fig(m[1]) : fig(m));
+const figLine = s => esc(s).replace(/(^|\s)([KQRBN])(?=[a-h1-8x])/g, (m, a, p) => a + fig(p)).replace(/=([QRBN])/g, (m, p) => '=' + fig(p));
+const figTxt = s => String(s || '').replace(/[♚♛♜♝♞]/g, c => fig('KQRBN'['♚♛♜♝♞'.indexOf(c)]));   // a written text with figures in it
+// The figures: [viewBox, outline]. As masks they take the colour of the text round them; the pieces taken are the
+// same outlines in the two sides' colours, with a rim that parts them where they overlap.
+const GLY = {k: ['6 2 88 92', 'M46.4 3H53.6V10.6H61V17.6H53.6V25.4H46.4V17.6H39V10.6H46.4ZM50 27.6C54.8 30.2 57.6 33 59 36.2C67.6 30.4 78.6 29.6 85.6 34.8C94.4 41.6 93 54.4 85 62C81.8 65 79 67.2 76.6 70.6Q50 64.8 23.4 70.6C21 67.2 18.2 65 15 62C7 54.4 5.6 41.6 14.4 34.8C21.4 29.6 32.4 30.4 41 36.2C42.4 33 45.2 30.2 50 27.6ZM24.6 77.2Q50 71.6 75.4 77.2Q84 81 84.4 88.4Q84.4 92 81 92H19Q15.6 92 15.6 88.4Q16 81 24 78.4Z'],
+  q: ['3 4 94 90', 'M50 5A8 8 0 0 1 53.8 20L59 43.6C62.6 39.2 64.8 34.2 66 28.2A7.4 7.4 0 1 1 74 28L73 45.2C77.2 42.4 80.4 38.8 83 34.6A7.2 7.2 0 1 1 90.4 37.4C84 47.6 79.4 58 77.4 70.4Q50 64.6 22.6 70.4C20.6 58 16 47.6 9.6 37.4A7.2 7.2 0 1 1 17 34.6C19.6 38.8 22.8 42.4 27 45.2L26 28A7.4 7.4 0 1 1 34 28.2C35.2 34.2 37.4 39.2 41 43.6L46.2 20A8 8 0 0 1 50 5ZM23.6 77.2Q50 71.4 76.4 77.2Q84 81 84.4 88.4Q84.4 92 81 92H19Q15.6 92 15.6 88.4Q16 81 24 78.4Z'],
+  r: ['10 8 80 86', 'M20 12H32.4V21H42.6V12H57.4V21H67.6V12H80V30.4Q76 36.6 69 39.4Q50 43.6 31 39.4Q24 36.6 20 30.4ZM33 45.6Q50 49 67 45.6C67.2 55.4 68.6 63 72.4 70.8Q50 66 27.6 70.8C31.4 63 32.8 55.4 33 45.6ZM25 77.4Q50 72.4 75 77.4Q84 81 84.4 88.4Q84.4 92 81 92H19Q15.6 92 15.6 88.4Q16 81 24 78.4Z'],
+  b: ['12 2 76 92', 'M50 3.4A7.4 7.4 0 0 1 55 16.2C62.4 24.6 74 34 74 48.4C74 55.8 70.4 61.2 65.2 65Q50 61.2 34.8 65C29.6 61.2 26 55.8 26 48.4C26 34 37.6 24.6 45 16.2A7.4 7.4 0 0 1 50 3.4ZM46.9 32.6V40H39.4V46.4H46.9V56H53.1V46.4H60.6V40H53.1V32.6ZM36 70.4Q50 66.8 64 70.4L66.4 73.6Q50 70.6 33.6 73.6ZM26 79Q50 74.8 74 79Q84 81 84.4 88.4Q84.4 92 81 92H19Q15.6 92 15.6 88.4Q16 81 24 78.4Z'],
+  n: ['6 5 86 89', 'M27 25C25.4 19 27.4 12.8 32.4 8.4C36.4 11.6 38.4 15.6 38.6 19.6C41 17 43.8 15.6 46.8 15.4C48 17.2 48.4 19 48 20.8C56 20.4 63.4 23.6 68.6 29.2C75 34.4 79.4 40.4 82 47.6C86.4 53.8 88.6 60.4 89 67.4C90.4 74.6 91 82.6 90.8 92H27.6C28 83 31.4 76.6 36.6 71.4C41.6 66.4 45.4 63.4 46 59.8C41.4 60.6 37.8 62.8 35.2 66.2C32.8 69.6 31 73.4 27.6 75.2C25.2 76.4 22.6 76.4 20.4 75.2C17.4 76 14 75 11.6 72.6C9.4 69.6 8.4 66 9.4 61.8C10.4 57.8 13.4 54.8 15.2 50.6C17 45.6 17.6 40.2 19.6 35.2C21.2 31.4 23.8 28 27 25ZM25.6 43.4C28.6 44.4 32.6 44.2 35 42.4C37.2 40.6 38 37.6 37.8 34.2C31.4 35.6 27 38.6 25.6 43.4Z'],
+  p: ['14 6 72 88', 'M50 8A17 17 0 0 1 60.6 38.4C66 39.4 69.6 41 70.8 43.6C69.4 48.6 65 50.6 61.4 51.4C62 60 65 66 70 71.2Q50 67.4 30 71.2C35 66 38 60 38.6 51.4C35 50.6 30.6 48.6 29.2 43.6C30.4 41 34 39.4 39.4 38.4A17 17 0 0 1 50 8ZM25.6 77.8Q50 73.6 74.4 77.8Q84 81 84.4 88.4Q84.4 92 81 92H19Q15.6 92 15.6 88.4Q16 81 24 78.4Z']};
+{
+  const uri = (k, a) => { const [x, y, w, h] = GLY[k][0].split(' ').map(Number), o = a ? 5 : 0;
+    return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='${x - o} ${y - o} ${w + 2 * o} ${h + 2 * o}'><path fill-rule='evenodd' ${a || ''} d='${GLY[k][1]}'/></svg>`)}")`; };
+  const ink = c => c === 'w' ? "fill='#f4f1ea' stroke='#24221f' stroke-width='7' paint-order='stroke'" : "fill='#45413d' stroke='#c9c4bc' stroke-width='7' paint-order='stroke'";
+  let css = '';
+  for (const k in GLY) {
+    const [, , w, h] = GLY[k][0].split(' ').map(Number);
+    css += `.fg.f${k}{width:${(w / h * 1.04).toFixed(3)}em;-webkit-mask-image:${uri(k)};mask-image:${uri(k)}}` + ['w', 'b'].map(c => `.cp.f${k}.s${c}{--a:${((w + 10) / (h + 10)).toFixed(3)};background-image:${uri(k, ink(c))}}`).join('');
+  }
+  document.head.appendChild(document.createElement('style')).textContent = css;
+}
 // Kinds of game by time; a list saved by an older version holds the Japanese names, read back here.
 const TC = {bullet: ['ブレット', 'Bullet'], blitz: ['ブリッツ', 'Blitz'], rapid: ['ラピッド', 'Rapid'], daily: ['デイリー', 'Daily'], classical: ['クラシカル', 'Classical'], correspondence: ['通信戦', 'Correspondence']};
 const tcName = v => { const k = TC[v] ? v : Object.keys(TC).find(x => TC[x][0] === v); return k ? L(...TC[k]) : v || ''; };
@@ -1602,7 +1712,7 @@ const OP_IDEA_EN = {
   'モダン・ベノニ': 'Black gives White the d5 square in the center in return for counterplay with the queenside pawns and the g7 bishop.',
   'ベンコ・ギャンビット': 'Black gives up the b-pawn to open the a- and b-files and keep up pressure on the queenside for a long time.'
 };
-const opIdea = n => L(OP_IDEA[n], OP_IDEA_EN[n]);
+const opIdea = n => figTxt(L(OP_IDEA[n], OP_IDEA_EN[n]));
 // The sample game's names, in English when the page is.
 const SAMPLE_EN = {'パリ': 'Paris', 'ポール・モーフィー': 'Paul Morphy', 'ブラウンシュヴァイク公とイズアール伯': 'Duke Karl of Brunswick & Count Isouard'};
 const hdrName = v => LANG === 'en' && SAMPLE_EN[v] || v;
@@ -1760,6 +1870,13 @@ function curNode() {
 }
 function pathMoves() { return br ? game.moves.slice(0, br.at).concat(br.moves.slice(0, br.idx)) : game.moves.slice(0, cur); }
 function prevOf() { const p = pathMoves(); return p.length > 1 ? p[p.length - 2] : null; }
+// A game just opened (game.fresh) shows the position it ended in, beside its summary, but is read and gone
+// through from its first move.
+const atPly = () => br ? br.at : game.fresh ? 0 : cur;
+// What the board shows: the position the player is on or, while a new game gets its first quick look, the one
+// the engines have got to (scanStart).
+let scanK = null;
+const shown = () => scanK == null ? curNode() : {fen: game.fens[scanK], move: scanK > 0 ? game.moves[scanK - 1] : null};
 
 /* ---------- evaluation cache ---------- */
 function parseInfo(l) {
@@ -3937,7 +4054,7 @@ function fillExplanation(ex, mv, r, prev, L0, A0, L1, term) {
     const nmL = nm ? opName(nm) : game.openingEn || '';
     const hd = L(`定跡の手です${nmE ? '（' + esc(nmE) + '）' : ''}。`, `A book move${nmL ? ` (${esc(nmL)})` : ''}. `);
     ex.why = BAD.includes(r.cls) ? hd + mastersText(mv) + ex.why : hd + ex.why + mastersText(mv) + repliesText(mv);
-    if (nm && nm !== bookInfo(sans.slice(0, -1)).name && OP_IDEA[nm]) ex.idea = L(`<b>${esc(nm)}</b>は、${OP_IDEA[nm]}`, `<b>${esc(opName(nm))}</b>: ${opIdea(nm)}`);
+    if (nm && nm !== bookInfo(sans.slice(0, -1)).name && OP_IDEA[nm]) ex.idea = L(`<b>${esc(nm)}</b>は、${opIdea(nm)}`, `<b>${esc(opName(nm))}</b>: ${opIdea(nm)}`);
   }
   if (mv.leftBook) ex.why += leftText(mv);
   if (A0 && !BAD.includes(r.cls)) ex.lines.unshift({pv: A0.pv, from: 'after', s: A0.s, title: L(`この手のあと（${O}の最善の応手）`, `After this move: ${O}'s best reply`)});
@@ -4127,7 +4244,7 @@ function needsReview(f) {
 // The order positions are read in: the moves on the screen and just after it, then the ones where the game
 // turned (the summary names them), then the rest as played.
 function revSort() {
-  const at = br ? br.at : cur, w = new Map();
+  const at = atPly(), w = new Map();
   game.fens.forEach((f, i) => { if (!w.has(f)) w.set(f, i >= at - 1 && i <= at + 3 ? 0 : 2); });
   for (const mv of game.moves) if (mv._res && (KEYM.includes(mv._res.cls) || BAD.includes(mv._res.cls))) for (const f of [mv.before, mv.after]) if (w.get(f) === 2) w.set(f, 1);
   const by = (a, b) => (w.get(a) || 0) - (w.get(b) || 0);
@@ -4167,7 +4284,7 @@ function revNext() {
 // by one of them; then they rest.
 // Nothing runs while the engine is switched off or the page is hidden.
 function deepCands() {
-  const at = br ? br.at : cur, m = new Map();
+  const at = atPly(), m = new Map();
   const add = (f, dist) => { const k = key(f), o = m.get(k); if (!o || dist < o.dist) m.set(k, {f, dist}); };
   const mv = curNode().move;
   if (mv) add(mv.before, 0);
@@ -4209,7 +4326,7 @@ function deepPick(R) {
 // Stop the deep search farthest from the move on screen; once it stops, revNext() gives that engine
 // the position that matters most now.
 function deepYield() {
-  const at = br ? br.at : cur;
+  const at = atPly();
   let far = null, fd = -1;
   for (const R of rev.ws) {
     if (!R.busy || !R.deep || R.stopping || R.xtra) continue;
@@ -4217,6 +4334,34 @@ function deepYield() {
     if (d > fd) { fd = d; far = R; }
   }
   if (far) { far.stopping = true; far.w.postMessage('stop'); }
+}
+// While a new game gets its first quick look, the board beside the summary plays through it in step with the
+// engines, as far as they have read it, with the clocks, the bar and the graph: what they are doing is seen,
+// not just told. It stays on the position the game ended in, and any step or press ends it.
+let scanT = 0;
+function scanStop(quiet) {
+  clearInterval(scanT); scanT = 0;
+  if (scanK == null) return;
+  scanK = null;
+  if (!quiet) { drawBoard(null); drawEval(); drawPlayers(); drawGraph(); }
+}
+function scanStart() {
+  const n = game.moves.length, g = game;
+  scanStop(true);
+  if (!game.fresh || n < 10 || rev.look.length < n / 2 || !WIDE.matches || RM.matches || document.hidden) return;
+  const known = k => k < n && wpWhite(g.fens[k + 1]) != null;
+  let last = performance.now();
+  const put = anim => { drawBoard(anim); drawEval(); drawPlayers(); drawGraph(); };
+  scanK = 0; put(null);
+  scanT = setInterval(() => {
+    const now = performance.now();
+    if (game !== g || !g.fresh || document.hidden || !WIDE.matches) { scanStop(game !== g); return; }
+    let k = scanK;
+    while (known(k)) k++;
+    const by = k - scanK > 24 ? 3 : k - scanK > 10 ? 2 : Math.min(1, k - scanK);
+    if (by) { last = now; scanK += by; put(by === 1 ? g.moves[scanK - 1] : null); }
+    if (scanK >= n || now - last > (scanK ? 2500 : 9000)) scanStop();   // the end, or the engines are not getting on
+  }, 50);
 }
 function deepStop() { for (const R of rev.ws) if (R.busy && R.deep && !R.stopping) { R.stopping = true; R.w.postMessage('stop'); } }
 // The page went out of sight: one engine goes on with the review, the others stop, and what they were
@@ -4332,15 +4477,19 @@ function loadText(text, opt) {
   stopAuto(); quiz = null; cineStop(); evW = null;
   game = buildGame(d);
   game.sample = !!opt.sample;
-  br = null; sel = null; targets = new Set(); marks.clear();
+  br = null; sel = null; targets = new Set(); marks.clear(); fxArm = -Infinity;
   lineBack(opt.line);
   cur = Math.max(0, Math.min(opt.ply || 0, game.moves.length));
+  if (!opt.back && ui.tab !== 'rev') { ui.tab = 'rev'; store.set('ca.tab', 'rev'); }   // another game opens on its review; a reload comes back to where it was
+  game.fresh = !cur && !br && !game.free && game.moves.length > 0 && ui.tab === 'rev';
+  if (game.fresh) cur = game.moves.length;
   if (opt.flip != null) flipped = opt.flip;
   store.set('ca.pgn', opt.sample ? '' : text);
   store.set('ca.smp', opt.sample ? '1' : '');
   reviewStart();
-  goHold = true; go(null); goHold = false;
-  setView(cur > 0 ? 'move' : 'sum');   // a new game opens on its summary, as a chess site's review does
+  goHold = goLoad = true; go(null); goHold = goLoad = false;
+  setView(game.fresh || !cur && !br ? 'sum' : 'move');   // a new game opens on its summary, as a chess site's review does
+  scanStart();
   lichessStudy(game);
 }
 function newFree(line, ply) {
@@ -4353,7 +4502,10 @@ function newFree(line, ply) {
   store.set('ca.pgn', ''); store.set('ca.smp', '');
   reviewStart();
   goHold = true; go(null); goHold = false;
+  setView(blank() ? 'home' : 'move');
 }
+// Nothing opened and nothing played yet: the start screen's time.
+const blank = () => !!game && !!game.free && game.start === START && !game.moves.length && !br;
 
 /* ---------- Lichess: opening book of master games and cloud evaluations ---------- */
 // Only the opening positions of the loaded game are sent, one request at a time; the local
@@ -4419,7 +4571,9 @@ async function lichessStudy(g) {
 
 /* ---------- navigation ---------- */
 function go(anim) {
-  cineStop(); peekHide();
+  cineStop(); peekHide(); scanStop(true); if (!$('sqh').hidden) sqLight('');
+  clearTimeout(startT);
+  if (!goLoad) game.fresh = false;
   const mv = curNode().move;
   revSort();
   // A big moment the player has just stepped onto gets its cut (cinePlay): the piece then slides in
@@ -4427,7 +4581,7 @@ function go(anim) {
   const ck = mv && !quiz && performance.now() - fxArm < 1500 ? cineKind(mv, resultOf(mv, prevOf())) : null;
   const slid = !!ck && !!anim && anim === mv && !RM.matches;
   cineNext = ck ? {mv, kind: ck, slid, at: performance.now()} : null;
-  if (ui.tab === 'rev' && ui.view === 'sum') setView('move', true);
+  if (ui.tab === 'rev' && ui.view !== 'move' && !(ui.view === 'home' && blank())) setView('move', true);
   if (document.hidden) renderAll(anim); else {
     drawBoard(anim); drawNav();
     // During a cut the card and the lists wait for the landing: they would give the verdict away, and cost the cut frames.
@@ -4436,18 +4590,22 @@ function go(anim) {
   if (anim) moveSound(anim, slid ? (CINE[ck].pre + CINE[ck].T) / 1000 : 0, !!ck);
   liveGo(curNode().fen);
   clearTimeout(focusT); focusT = setTimeout(deepFocus, 300);   // not on every step of a fast scroll
-  store.set('ca.ply', String(br ? br.at : cur)); lineKeep(); drillKeep();
+  store.set('ca.ply', String(atPly())); lineKeep(); drillKeep();
   store.set('ca.flip', flipped ? '1' : '0');
-  if (ONE.matches && !goHold) {
-    const y = document.querySelector('main').offsetTop + (innerHeight < 740 ? document.querySelector('.ptabs').offsetHeight : 0);
-    if (Math.abs(scrollY - y) > 2) scrollTo({top: y, behavior: RM.matches || scrollY > y + 1200 ? 'auto' : 'smooth'});
-  }
+  if (ONE.matches && !goHold) toBoard();
+}
+// On a phone: the page scrolled so that the board is at the top of the screen.
+function toBoard(now) {
+  const y = document.querySelector('main').offsetTop + (innerHeight < 740 ? document.querySelector('.ptabs').offsetHeight : 0);
+  if (Math.abs(scrollY - y) > 2) scrollTo({top: y, behavior: now || RM.matches || scrollY > y + 1200 ? 'auto' : 'smooth'});
 }
 let goHold = true;   // no scrolling: a game is being loaded, or the graph under the finger is being run along
+let goLoad = false;   // a game is being opened
 function clearSel() { sel = null; targets = new Set(); }
 // Any step the player takes stops a line that is replaying on its own.
 function next() { stopAuto(); step(); }
 function step() {
+  if (game.fresh) { begin(); return; }
   let mv = null;
   if (br) { if (br.idx < br.moves.length) { mv = br.moves[br.idx]; br.idx++; } }
   else if (cur < game.moves.length) { mv = game.moves[cur]; cur++; }
@@ -4460,6 +4618,12 @@ function prev() {
   else if (cur > 0) cur--;
   else return;
   clearSel(); go(null);
+}
+// The review from its first move: the pieces go back to the start, and the move is played.
+let startT = 0;
+function begin() {
+  stopAuto(); quiz = null; br = null; cur = 0; clearSel(); go(null);
+  if (RM.matches) next(); else startT = setTimeout(() => { if (!br && !cur && !quiz) next(); }, 380);
 }
 function first() { stopAuto(); quiz = null; br = null; cur = 0; clearSel(); go(null); }
 function last() { stopAuto(); quiz = null; if (br) br.idx = br.moves.length; else cur = game.moves.length; clearSel(); armFx(); go(null); }
@@ -4982,6 +5146,7 @@ function cineStop(done) {
   $('bdg').classList.remove('wait', 'big');
   if (cine.rest) { cine.rest = false; restSoon(); }   // the card and the lists, if the cut was cut off before they came
   if (cine.held) { cine.held = false; sched(); }
+  if (done === true) drawKings();
 }
 // The first cut a browser plays has its graphics chip build the programs (shaders) that draw the cut's
 // effects: the glows, the colour split, the lines bursting out, the flash, the impact frames, the blur on
@@ -5842,7 +6007,7 @@ for (const ev of ['pointerdown', 'keydown', 'touchend']) window.addEventListener
 /* ---------- board ---------- */
 const board = $('board');
 function drawBoard(anim) {
-  const node = curNode(), c = new Chess(node.fen), lm = node.move;
+  const node = shown(), c = new Chess(node.fen), lm = node.move;
   let kingSq = null;
   const b = c.board();
   if (c.in_check()) for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) { const p = b[r][f]; if (p && p.type === 'k' && p.color === c.turn()) kingSq = FILES[f] + (8 - r); }
@@ -5891,7 +6056,7 @@ function drawBoard(anim) {
       }
     }
   }
-  drawBadge(); drawArrows(); drawMarks();
+  drawBadge(); drawArrows(); drawMarks(); drawKings();
 }
 // An arrow in board units (a square is 1), drawn the way chess sites draw them: a thick
 // see-through shaft and a wide head. A knight's move goes along its long leg first, then turns.
@@ -5920,6 +6085,7 @@ function hintsHidden() {
 function drawArrows() {
   const node = curNode(), f = node.fen;
   let h = '';
+  if (ui.tab === 'rev' && ui.view !== 'move') { if ($('arrows').dataset.h) { $('arrows').dataset.h = ''; $('arrows').innerHTML = ''; } return; }   // beside the summary the board only shows
   if (atQuiz()) {   // practising: no engine hints, only the ring when a hint was asked for
     if (quiz.hint) { const a = sq2xy(quiz.best.slice(0, 2)); h = `<circle cx="${a.x + 0.5}" cy="${a.y + 0.5}" r="0.42" fill="none" stroke="#ffc94d" stroke-width="0.09"/>`; }
     $('arrows').dataset.h = h; $('arrows').innerHTML = h;
@@ -5946,7 +6112,7 @@ function drawArrows() {
 // colour (--lmc).
 let bdgMv = null, bdgCls = '';
 function drawBadge() {
-  const el = $('bdg'), mv = curNode().move, r = mv ? resultOf(mv, prevOf()) : null;
+  const el = $('bdg'), mv = scanK == null ? curNode().move : null, r = mv ? resultOf(mv, prevOf()) : null;
   if (!r || (quizChild() && !tryReady(mv))) { el.hidden = true; bdgMv = null; board.style.removeProperty('--lmc'); return; }
   const xy = sq2xy(mv.to), C = CLS[r.cls], fresh = mv !== bdgMv, changed = r.cls !== bdgCls;
   if (fresh || changed) {
@@ -6005,7 +6171,7 @@ function markStart(e) {
   const s = evSq(e);
   if (!s) return;
   e.preventDefault();
-  stopAuto(); cineStop();
+  stopAuto(); cineStop(); scanStop();
   dr = {from: s, to: s, id: e.pointerId, c: e.shiftKey ? 1 : e.ctrlKey ? 2 : e.altKey ? 3 : 0};
   try { board.setPointerCapture(e.pointerId); } catch (err) {}
 }
@@ -6040,7 +6206,7 @@ board.addEventListener('pointerdown', e => {
   if (e.target.closest('.promo')) return;
   if (e.button === 2 || (pen && e.button === 0)) { markStart(e); return; }
   if (e.button !== 0) return;
-  stopAuto(); cineStop();
+  stopAuto(); cineStop(); scanStop();
   if (marks.delete(curNode().fen)) drawMarks();
   if (!$('promo').hidden) { $('promo').hidden = true; clearSel(); drawBoard(); return; }
   const s = evSq(e);
@@ -6101,13 +6267,13 @@ let evW = null;
 // has been read EV_MIN plies deep the bar stays where it was, rather than dropping to the middle and back.
 const EV_MIN = 8;
 function drawEval() {
-  const f = curNode().fen, e = cache.get(key(f)), l = e && e.lines[0];
+  const f = shown().fen, e = cache.get(key(f)), l = e && e.lines[0];
   let w = wpWhite(f);
   const wait = !terminal(f) && (!l || l.d < EV_MIN && l.s.mate == null);
   $('ebar').classList.toggle('wait', wait);
   if (wait && evW != null) { $('ebar').classList.toggle('fl', flipped); return; }
   if (w != null) {
-    if (evW != null && Math.abs(w - evW) >= 0.2 && !RM.matches) restart($('ebar'), 'flash');
+    if (evW != null && Math.abs(w - evW) >= 0.2 && !RM.matches && scanK == null) restart($('ebar'), 'flash');
     evW = w;
   } else w = 0.5;
   $('ebar').style.setProperty('--w', (w * 100).toFixed(1) + '%');
@@ -6121,7 +6287,7 @@ function drawEngine() {
   // Rewrite the lines only when they change, so a click on one is not lost to a redraw.
   const setL = html => { if (html !== LN.dataset.h && !uiHold) { LN.dataset.h = html; LN.innerHTML = html; } };
   $('bEng').textContent = live.on ? 'ON' : 'OFF';
-  $('bEng').setAttribute('aria-pressed', String(live.on));
+  $('bEng').setAttribute('aria-pressed', String(live.on)); LN.classList.toggle('off', !live.on);
   st.classList.toggle('busy', !!live.w && live.on && live.ready && !t && !atQuiz());
   if (!live.w) { st.textContent = L('エンジン未起動', 'Engine not running'); setL(''); return; }
   if (!live.on) { st.textContent = L('停止中', 'Stopped'); setL(L('<p class="empty">ON にすると、表示中の局面を深く読みます。棋譜のほかの局面も、裏で読み足します。</p>', '<p class="empty">Turn it ON to analyze the position on the board deeply. The other positions of the game are also analyzed more deeply in the background.</p>')); return; }
@@ -6245,12 +6411,13 @@ function brief(t, max) {
   return !end || n - len < 14 ? t : t.slice(0, end);
 }
 function drawCard() {
+  if (ui.tab === 'rev' && ui.view !== 'move') return;   // out of sight: its explanation is the costly part of a redraw
   const node = curNode(), mv = node.move, qc = quizChild();
   let h, lines = [], ck, qfx = '';
   if (atQuiz()) { h = quizPrompt(); ck = 'q|' + quiz.fen; }
   else if (!mv) {
-    const sub = game.sample ? L('サンプル: オペラ座の一局（モーフィー、1858年）', 'Sample: the Opera Game (Morphy, 1858)') : game.moves.length ? L('「次へ」か右矢印キーで1手ずつ進めます。', 'Press "Next" or the right arrow key to step through the moves.') : L('駒を動かすと、その手の評価が出ます。', 'Move a piece to see how good the move is.');
-    h = head('#8b8987', plainBd('#8b8987', GL.p), L('開始局面', 'Starting position'), esc(sub)) + actRow(null, null);
+    const sub = game.sample ? L('サンプル: オペラ座の一局（モーフィー、1858年）', 'Sample: the Opera Game (Morphy, 1858)') : game.moves.length ? L('「次へ」か右矢印キーで1手ずつ進めます。', 'Press "Next" or the right arrow key to step through the moves.') : L('盤の駒を動かすと、その手が良いか悪いかを説明します。', 'Move a piece on the board, and I will say how good the move is.');
+    h = head('#8b8987', plainBd('#8b8987', GL.p), blank() ? L('自由に指してみましょう', 'Try some moves') : L('開始局面', 'Starting position'), esc(sub)) + actRow(null, null);
     ck = 'start|' + node.fen + '|' + game.moves.length;
   } else {
     let r = resultOf(mv, prevOf());
@@ -6291,12 +6458,14 @@ function drawCard() {
         (qs ? `<div class="cact">${qs[2]}</div>` : actRow(mv, r)) +
         // The chances and the lines wait folded, open or shut as the player last left them.
         `<div class="det" id="det"><div class="cb">${winBar(mv, r)}</div>${more}</div>`;
+      if (atGameEnd()) { const e = gameEnd(); if (e && e.how !== 'mate') h = h.replace('<button class="more"', () => `<p class="why fin"><i>${e.won ? e.how === 'time' ? IC_END.clock : IC_END.flag : '½'}</i><span>${endNote(e)}</span></p><button class="more"`); }
       if (qc && !quiz.shown) qfx = mv.uci === quiz.bad ? 'wrong' : OKC.includes(r.cls) ? 'correct' : near(r) ? 'close' : 'wrong';
     }
   }
   // The way back sits on the side line's row; while practising, the practice box has its own.
   const back = br && !qc && !atQuiz() ? `<button class="btn sm ret" type="button" data-a="main">${IC_BACK}${L(esc(retName()) + '戻る', 'Back to ' + esc(retName()))}</button>` : '';
   if (br) h += `<div class="brn"><div class="brh"><b>${L('検討中の手順', 'Exploring a line')}</b>${back}</div>${br.moves.map((m, i) => `<button class="bm${i === br.idx - 1 ? ' on' : ''}" type="button" data-b="${i + 1}">${m.color === 'w' || i === 0 ? esc(moveNo(m.before)) + ' ' : ''}${figSan(m.san)}</button>`).join('')}</div>`;
+  h = sqNames(h.replace(/。(?=[^<」）\s])/g, '。\u2005'));   // the proportional setting leaves no air after a full stop
   if (uiHold) return;
   const el = $('card'), now = performance.now();
   if (ck !== cardKey) {
@@ -6327,6 +6496,23 @@ function drawCard() {
     moreAnim = false;
   }
 }
+// The squares an explanation names ("the pawn on g7") light up on the board: with the mouse over the name, or for
+// a moment at a tap. Not in the names of moves, which have a preview of their own.
+const sqIn = t => t.replace(/<button[\s\S]*?<\/button>|<i class="fg[\s\S]*?<\/i>[a-hx1-8=+#]*|<[^>]+>|[^<]+/g, m => m[0] === '<' ? m : m.replace(/(^|[^A-Za-z0-9#=+.-])([a-h][1-8])(?![A-Za-z0-9])/g, '$1<span class="sqn" data-q="$2">$2</span>'));
+const sqNames = h => h.replace(/<p class="why[\s\S]*?<\/p>/g, sqIn);
+let sqT = 0;
+function sqLight(q, ms) {
+  const el = $('sqh');
+  clearTimeout(sqT);
+  if (!q) { el.hidden = true; return; }
+  const v = sq2xy(q);
+  el.style.left = v.x * 12.5 + '%'; el.style.top = v.y * 12.5 + '%';
+  el.hidden = false;
+  if (!RM.matches) restart(el, 'on');
+  if (ms) sqT = setTimeout(() => { el.hidden = true; }, ms);
+}
+$('card').addEventListener('pointerover', e => { if (e.pointerType === 'touch') return; const s = e.target.closest('.sqn'); if (s) sqLight(s.dataset.q); else if (!$('sqh').hidden) sqLight(''); });
+$('card').addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') sqLight(''); });
 // The next move's explanation (and くわしく, when open) is worked out while the page is idle, so stepping
 // on shows it at once: a first look at a move costs tens of milliseconds, more on a phone.
 let warmJob = 0;
@@ -6361,7 +6547,7 @@ function drawList(scroll) {
   // The opening's name heads the scoresheet, and scrolls away with the first moves.
   const nbk = ms.filter(m => m.book).length;
   const opRow = on ? `<p class="lh"${game.openingEn ? ` title="${esc(game.openingEn)}"` : ''}>${IC_BOOK}<span>${esc(on)}</span>${nbk ? `<small class="bkn">${L(`定跡 ${nbk} 手`, `${nbk} book move${nbk === 1 ? '' : 's'}`)}</small>` : ''}</p>` : '';
-  if (!ms.length) { sh._rows = null; sh.innerHTML = opRow + L('<p class="empty">まだ手がありません。盤上で駒を動かすと検討できます。</p>', '<p class="empty">No moves yet. Move a piece on the board to explore.</p>'); return; }
+  if (!ms.length) { sh._rows = null; sh.innerHTML = opRow + (ui.tab === 'rev' ? '' : L('<p class="empty">まだ手がありません。盤上で駒を動かすと検討できます。</p>', '<p class="empty">No moves yet. Move a piece on the board to explore.</p>')); return; }
   // Each move with its verdict icon in front, as a chess site's review lists them.
   const cell = k => {
     if (k >= ms.length) return '<span></span>';
@@ -6373,7 +6559,9 @@ function drawList(scroll) {
   if (side(game.start) === 'b') { rows.push(`<div class="mr"><span class="n">${no}.</span><span></span>${cell(0)}</div>`); i = 1; no++; }
   for (; i < ms.length; i += 2, no++) rows.push(`<div class="mr"><span class="n">${no}.</span>${cell(i)}${cell(i + 1)}</div>`);
   const res = game.headers.Result;
-  if (res && res !== '*') rows.push(`<div class="res">${esc(res)}</div>`);
+  const fin = gameEnd();
+  if (fin) rows.push(`<div class="res"><b>${fin.won ? fin.won === 'w' ? '1–0' : '0–1' : '½–½'}</b><span>${endWords(fin)}</span></div>`);
+  else if (res && res !== '*') rows.push(`<div class="res"><b>${esc(res)}</b></div>`);
   // Only the rows that changed are written: rebuilding the whole list on every step made stepping through a game stutter.
   const old = sh._rows;
   if (!old || old.length !== rows.length || sh.children.length !== rows.length) sh.innerHTML = rows.join('');
@@ -6388,10 +6576,77 @@ function listScroll() {
   const sh = $('sheet');
   const el = sh.querySelector('.mv.on');
   if (el) {
-    const top = el.offsetTop, bot = top + el.offsetHeight;
+    const top = el.offsetTop, bot = top + el.offsetHeight, last = cur === game.moves.length;
     if (top < sh.scrollTop + 4) sh.scrollTop = el.closest('.mr') === sh.querySelector('.mr') ? 0 : top - 8;   // the first row: the opening's name too
+    else if (last) sh.scrollTop = Math.min(sh.scrollHeight - sh.clientHeight, top - 4);   // the last move: how the game ended too
     else if (bot > sh.scrollTop + sh.clientHeight - 4) sh.scrollTop = bot - sh.clientHeight + 8;
   } else if (!br && cur === 0) sh.scrollTop = 0;
+}
+/* ---------- how the game ended ---------- */
+// {won: 'w', 'b' or null for a draw; how}, from the last position, the result and the note on the ending that
+// Chess.com ("erik won by resignation") and Lichess ("Time forfeit") write. how stays null when nothing says it;
+// null altogether for a game that has not ended.
+function gameEnd() {
+  const n = game.moves.length, f = game.fens[n], t = n && f ? terminal(f) : null, h = game.headers, s = String(h.Termination || '').toLowerCase();
+  if (t === 'mate') return {won: other(side(f)), how: 'mate'};
+  const won = {'1-0': 'w', '0-1': 'b'}[h.Result], li = !!(game.src && game.src.site === 'lichess');
+  if (!n || (!won && h.Result !== '1/2-1/2' && t !== 'draw')) return null;
+  if (won) return {won, how: /resign/.test(s) ? 'resign' : /time/.test(s) ? 'time' : /abandon/.test(s) ? 'left' : li && s === 'normal' ? 'resign' : null};
+  if (t === 'draw') return {won: null, how: new Chess(f).in_stalemate() ? 'stale' : 'insuf'};
+  if (game._rep == null) { const k = game.fens.map(x => x.split(' ').slice(0, 4).join(' ')), z = k[n]; game._rep = k.filter(x => x === z).length >= 3; }
+  return {won: null, how: /agree/.test(s) ? 'agree' : /repet/.test(s) || game._rep ? 'rep' : /50|fifty/.test(s) ? 'fifty' : /time/.test(s) ? 'timeins' : /insuf/.test(s) ? 'insuf' : li && s === 'normal' ? 'agree' : null};
+}
+const ENDS = {mate: ['チェックメイト', 'checkmate'], resign: ['投了', 'resignation'], time: ['時間切れ', 'timeout'], left: ['対局の放棄', 'abandonment'], agree: ['合意', 'agreement'], rep: ['同じ局面の繰り返し', 'repetition'],
+  stale: ['ステイルメイト', 'stalemate'], insuf: ['駒不足', 'insufficient material'], fifty: ['50手ルール', 'the 50-move rule'], timeins: ['時間切れ（相手は駒不足）', 'timeout against insufficient material']};
+// 「投了で白の勝ち」, "White won by resignation": the ending in a few words
+const endWords = e => { const d = e.how && ENDS[e.how];
+  return e.won ? L((d ? d[0] + 'で' : '') + SIDE[e.won] + 'の勝ち', SIDE[e.won] + ' won' + (d ? ' by ' + d[1] : '')) : L((d ? d[0] + 'で' : '') + '引き分け', 'Draw' + (d ? ' by ' + d[1] : '')); };
+// What the coach says of the ending under the last move, and whether the board had pointed another way.
+function endNote(e) {
+  const W = e.won && SIDE[e.won], Z = e.won && SIDE[other(e.won)], f = game.fens[game.moves.length], w = wpWhite(f), ev = evalText(f);
+  let t = {resign: L(`ここで${Z}が投了し、${W}の勝ちになりました。`, `${Z} resigned here, so ${W} won. `), time: L(`ここで${Z}の持ち時間が切れ、${W}の勝ちになりました。`, `${Z} ran out of time here, so ${W} won. `),
+    left: L(`ここで${Z}が対局をやめ、${W}の勝ちになりました。`, `${Z} left the game here, so ${W} won. `), agree: L('ここで引き分けに合意しました。', 'The players agreed to a draw here. '), rep: L('同じ局面が3回現れて、引き分けになりました。', 'The same position came up three times, so the game was a draw. '),
+    stale: L('指せる手がひとつもない「ステイルメイト」で、引き分けになりました。', 'There is no legal move left: stalemate, so the game was a draw. '), insuf: L('どちらにもチェックメイトできるだけの駒がなく、引き分けになりました。', 'Neither side has enough pieces left to give checkmate, so the game was a draw. '),
+    fifty: L('駒を取る手もポーンの手もないまま50手が過ぎ、引き分けになりました。', 'Fifty moves passed without a capture or a pawn move, so the game was a draw. '), timeins: L('持ち時間が切れましたが、相手にチェックメイトできるだけの駒がなく、引き分けになりました。', 'Time ran out, but the opponent had too few pieces to give checkmate, so the game was a draw. ')}[e.how]
+    || (e.won ? L(`この対局は${W}の勝ちです。`, `${W} won this game. `) : L('この対局は引き分けです。', 'This game was a draw. '));
+  if (w != null && !terminal(f)) {
+    const z = e.won ? (e.won === 'w' ? 1 - w : w) : 0;   // the losing side's chances
+    if (e.won && z >= 0.62) t += L(`評価は ${ev} で、形勢は${Z}のほうが良い局面でした。`, `Yet at ${ev} the position favored ${Z}. `);
+    else if (e.won && z >= 0.42 && e.how === 'resign') t += L(`評価は ${ev} で、まだ互角に戦える局面でした。`, `Yet at ${ev} the game was still level. `);
+    else if (!e.won && Math.abs(w - 0.5) >= 0.18) t += L(`評価は ${ev} で、${SIDE[w > 0.5 ? 'w' : 'b']}が勝ちを狙える局面でした。`, `At ${ev}, ${SIDE[w > 0.5 ? 'w' : 'b']} could have played on for a win. `);
+  }
+  return t.trim();
+}
+const atGameEnd = () => !br && !quiz && cur > 0 && cur === game.moves.length;
+const IC_END = {
+  win: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3.2 7.4l4.9 3.5L12 4.2l3.9 6.7 4.9-3.5-1.9 9.4H5.1zM5.2 18.4h13.6v2.2H5.2z"/></svg>',
+  flag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5.4 3.2h2.3v17.6H5.4zM9 4.4c3.7-1.5 6.2 1.6 10.4.2v8.6C15.2 14.6 12.7 11.5 9 13z"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.3" fill="none" stroke="currentColor" stroke-width="2.8"/><path d="M12 7.2v5.2l3.3 1.9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
+// The marks on the two kings once a game is over: a crown for the winner; for the loser what ended it (# for
+// checkmate, a flag, a clock); ½ on both for a draw. Also on any checkmate played out while exploring.
+let kbKey = '';
+function drawKings() {
+  const node = curNode(), f = node.fen, e = cine.kind || scanK != null || atQuiz() ? null : atGameEnd() ? gameEnd() : node.move && terminal(f) === 'mate' ? {won: other(side(f)), how: 'mate'} : null;
+  const k = e ? f + '|' + flipped + '|' + ONE.matches + '|' + e.won + e.how : '';
+  if (k === kbKey) return;
+  const fresh = !!k && k.replace(/\|(true|false)/g, '') !== kbKey.replace(/\|(true|false)/g, '');
+  kbKey = k;
+  for (const b of board.querySelectorAll('.kbd')) b.remove();
+  if (!e) return;
+  const m = bmap(f);
+  for (const q in m) {
+    if (m[q].t !== 'k') continue;
+    const c = m[q].c, xy = sq2xy(q), won = e.won === c, el = document.createElement('div'), own = node.move && node.move.to === q;
+    el.className = 'bdg kbd' + (fresh && !RM.matches ? ' pop' : '') + (e.won ? '' : ' hf');
+    el.style.setProperty('--c', !e.won ? '#8b8987' : won ? '#81b64c' : '#e0372c');
+    el.innerHTML = !e.won ? '½' : won ? IC_END.win : e.how === 'mate' || !e.how ? '#' : e.how === 'time' ? IC_END.clock : IC_END.flag;
+    if (e.won && !won && !e.how) el.innerHTML = IC_END.flag;
+    el.title = endWords(e);
+    el.style.left = (Math.max(ONE.matches ? 0.24 : 0, Math.min(xy.x + (own ? 0.1 : 0.9), ONE.matches ? 7.76 : 8)) * 12.5).toFixed(3) + '%';   // the verdict's icon has the right corner of the square moved to
+    el.style.top = ((xy.y + 0.1) * 12.5).toFixed(3) + '%';
+    $('bdg').before(el);
+  }
 }
 /* ---------- scoring: the score cards, and the score reveal ---------- */
 const KEYM = ['brilliant', 'great', 'tricky', 'miss', 'blunder', 'mistake'];   // moves worth going back to
@@ -6419,7 +6674,7 @@ function drawScoreboard(S, busy, cnt) {
     const row = (k, a, b, mid, attr) => `<div class="sr"${attr || ''}><span class="k" data-p="${L('（仮）', ' (so far)')}">${k}</span>${a}<span class="ic">${mid || ''}</span>${b}</div>`;
     const two = (cls, s) => [`<span class="${cls}" data-s="${s}w"></span>`, `<span class="${cls}" data-s="${s}b"></span>`];
     const num = (k, c, cls) => `<button class="c" type="button" data-s="${k}${c}" data-c="${c}" data-v="${cls}" style="--c:${CLS[cls].c}" title="${L(`${SIDE[c]}の${CLS[cls].l}を順に見る`, `Go through ${SIDE[c]}'s moves: ${CLS[cls].l}`)}"></button>`;
-    const won = {'1-0': 'w', '0-1': 'b'}[game.headers.Result];
+    const won = (gameEnd() || {}).won;
     const pl = c => `<span class="pl${won === c ? ' won' : ''}"><span class="av cg-wrap"><piece class="pawn ${c === 'w' ? 'white' : 'black'}" data-g="${GL.p}"></piece></span><b data-s="n${c}"></b></span>`;
     let t = row(L('対局者', 'Players'), pl('w'), pl('b')) +
       row(L('正確度', 'Accuracy'), ...['w', 'b'].map(c => `<span class="abr"><span class="ab ${c}"><b data-s="a${c}">–</b></span></span>`), '', ' data-pr') + '<i class="hr"></i>';
@@ -6499,7 +6754,9 @@ function drawSumCoach(S, cnt, busy) {
       L('1手ずつ見ていきましょう。', "Let's go through it move by move.");
     if (busy) s += `</p><p class="s2 pv">${L('いま、1手ずつくわしく読み直しています。判定と点数は、少し変わることがあります。', 'Each move is now being read more deeply, so verdicts and scores may still change a little.')}`;
   }
-  setH($('sumCoach'), `<div class="coach">${COACH}<div class="vh"><p class="t">${t}</p>${s ? `<p class="s2">${s}</p>` : ''}</div></div>`);
+  const fin = game.moves.length ? gameEnd() : null;
+  if (fin) s = L(endWords(fin) + 'の一局。', endWords(fin) + '. ') + s;
+  setH($('sumCoach'), `<div class="coach">${COACH}<div class="vh"><p class="t">${t}</p>${s ? `<p class="s2">${s.replace(/。(?=[^<」）\s])/g, '。\u2005')}</p>` : ''}</div></div>`);
 }
 function drawDrill(look) {
   if (game.free || look) { setH($('drl'), ''); return; }
@@ -6536,7 +6793,7 @@ function drawReview() {
     return;
   }
   drawScoreboard(S, busy, cnt);
-  if (!busy) autoScore(S);
+  if (!busy) { accKeep(S); autoScore(S); }
 }
 // A smooth line through the points; control points stay within each step's rise, so the line
 // never overshoots past 0% or 100%.
@@ -6558,7 +6815,7 @@ function drawGraph(measure) {
   if (!W || !H) return;
   const n = game.fens.length, X = i => n > 1 ? i / (n - 1) * W : W / 2, pad = 6, Y = w => pad + (H - 2 * pad) * (1 - w);
   const pts = [];
-  for (let i = 0; i < n; i++) { const w = wpWhite(game.fens[i]); if (w == null) break; pts.push([X(i), Y(w)]); }
+  for (let i = 0; i < (scanK == null ? n : scanK + 1); i++) { const w = wpWhite(game.fens[i]); if (w == null) break; pts.push([X(i), Y(w)]); }
   let h = '';
   if (pts.length > 1) {
     const d = smoothPath(pts);
@@ -6567,12 +6824,15 @@ function drawGraph(measure) {
   h += `<line x1="0" x2="${W}" y1="${H / 2}" y2="${H / 2}" stroke="#8b8987" stroke-opacity=".7"/>`;
   game.moves.forEach((mv, k) => {
     const r = mv._res;
-    if (!r || !KEYM.includes(r.cls)) return;
+    if (!r || !KEYM.includes(r.cls) || scanK != null && k >= scanK) return;
     const w = wpWhite(mv.after);
     if (w != null) h += `<circle cx="${X(k + 1).toFixed(1)}" cy="${Y(w).toFixed(1)}" r="4" fill="${CLS[r.cls].c}"/>`;
   });
   const ci = br ? br.at : cur, cx = X(ci).toFixed(1);
-  if (ui.tab === 'rev' && ui.view === 'sum') { setG(s, h); return; }
+  if (ui.tab === 'rev' && ui.view === 'sum') {
+    if (scanK != null) h += `<line x1="${X(scanK).toFixed(1)}" x2="${X(scanK).toFixed(1)}" y1="0" y2="${H}" stroke="#81b64c" stroke-width="2"/>`;
+    setG(s, h); return;
+  }
   h += `<line x1="${cx}" x2="${cx}" y1="0" y2="${H}" stroke="#81b64c" stroke-width="2"/>`;
   if (pts[ci]) h += `<circle cx="${cx}" cy="${pts[ci][1].toFixed(1)}" r="5" fill="#fff" stroke="#81b64c" stroke-width="2.5"/>`;
   setG(s, h);
@@ -6603,16 +6863,16 @@ const fmtClk = t => {
   return h ? `${h}:${String(m).padStart(2, '0')}:${ss}` : t < 10 ? `${m}:${s.toFixed(1).padStart(4, '0')}` : `${m}:${ss}`;
 };
 function clockOf(c) {
-  for (let i = (br ? br.at : cur) - 1; i >= 0; i--) { const m = game.moves[i]; if (m.color === c && m.clk != null) return m.clk; }
+  for (let i = (scanK ?? (br ? br.at : cur)) - 1; i >= 0; i--) { const m = game.moves[i]; if (m.color === c && m.clk != null) return m.clk; }
   return game.tc;
 }
 function drawPlayers() {
-  const h = game.headers, P = {w: {n: hdrName(h.White) || SIDE.w, e: h.WhiteElo}, b: {n: hdrName(h.Black) || SIDE.b, e: h.BlackElo}}, f = curNode().fen, M = takenOf(f);
-  const clocks = game.moves.some(m => m.clk != null), ticking = !terminal(f) && (!!br || cur < game.moves.length);
+  const h = game.headers, P = {w: {n: hdrName(h.White) || SIDE.w, e: h.WhiteElo}, b: {n: hdrName(h.Black) || SIDE.b, e: h.BlackElo}}, f = shown().fen, M = takenOf(f);
+  const clocks = game.moves.some(m => m.clk != null), ticking = !terminal(f) && (!!br || scanK != null || cur < game.moves.length);
   const pc = (t, c) => `<piece class="${PN[t]} ${c === 'w' ? 'white' : 'black'}" data-g="${GL[t]}"></piece>`;
   const one = c => {
     const o = c === 'w' ? 'b' : 'w', adv = c === 'w' ? M.bal : -M.bal, tm = clocks ? clockOf(c) : null;
-    const caps = M.took[c].filter(x => x[1]).map(([t, k]) => `<span class="g">${pc(t, o).repeat(k)}</span>`).join('');
+    const caps = M.took[c].filter(x => x[1]).map(([t, k]) => `<span class="g">${`<i class="cp f${t} s${o}"></i>`.repeat(k)}</span>`).join('');
     return `<span class="av cg-wrap">${pc('p', c)}</span><span class="pi"><span class="nm"><b>${esc(P[c].n)}</b>${P[c].e && P[c].e !== '?' ? `<span class="elo">(${esc(P[c].e)})</span>` : ''}</span>` +
       `<span class="cap cg-wrap">${caps}${adv > 0 ? `<span class="df">+${adv}</span>` : ''}</span></span><span class="sp"></span>` +
       (tm != null ? `<span class="clk${ticking && side(f) === c ? ' on' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="2.8"/><path d="M12 7v5.3l3 1.7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>${fmtClk(tm)}</span>` : '');
@@ -6636,10 +6896,12 @@ function drawNav() {
   if (br) $('bMain').title = L(retName() + '戻ります（Esc キー）', 'Back to ' + retName() + ' (Esc)');
   const atStart = !br && cur === 0, atEnd = br ? br.idx >= br.moves.length : cur >= game.moves.length;
   $('nFirst').disabled = $('nPrev').disabled = atStart;
-  $('nNext').disabled = $('nLast').disabled = atEnd;
-  $('nNext').classList.toggle('go', !atEnd && !quiz);
+  const toSum = atEnd && atGameEnd() && !game.free && ONE.matches;
+  $('nNext').disabled = atEnd && !toSum; $('nLast').disabled = atEnd;
+  $('nNext').classList.toggle('go', (!atEnd || toSum) && !quiz);
+  setH($('nNext').querySelector('.nl'), toSum ? L('まとめ', 'Summary') : L('次へ', 'Next'));
   $('bStart').disabled = !game.moves.length;
-  setH($('bStart'), br || cur > 0 ? L('レビューを続ける', 'Continue the review') : L('レビュー開始', 'Start review'));
+  setH($('bStart'), !br && (game.fresh || !cur) ? L('レビュー開始', 'Start review') : !br && atEnd ? L('最初から見る', 'Review again') : L('レビューを続ける', 'Continue the review'));
   drawPlay();
   drawStat();
   $('xLi').href = lichessUrl();
@@ -6649,7 +6911,7 @@ function drawNav() {
   $('xCc').title = own('chesscom') ? L('Chess.com の対局ページを開きます', 'Open the game on Chess.com') : L('Chess.com の解析ボードでこの局面を開きます', 'Open this position on the Chess.com analysis board');
 }
 function renderAll(anim) { drawBoard(anim); drawNav(); drawRest(); }
-function drawRest() { cancelAnimationFrame(restF); clearTimeout(restT); restF = restT = 0; drawEval(); drawEngine(); drawCard(); drawList(false); drawReview(); drawGraph(); drawPlayers(); listScroll(); }
+function drawRest() { cancelAnimationFrame(restF); clearTimeout(restT); restF = restT = 0; drawEval(); drawEngine(); drawCard(); drawList(false); drawReview(); drawGraph(); drawPlayers(); drawKings(); listScroll(); }
 // On a step the board comes first, so the piece sets off at once; the card, whose words take longest to
 // work out, and the lists follow right after that frame. A quicker next step takes the place of this one's.
 let restF = 0, restT = 0;
@@ -6670,7 +6932,7 @@ setInterval(() => { if (slowDirty && game && !cine.kind && !document.hidden && p
 // move with the coach) and the engine's analysis. The scoresheet is a single element, moved into
 // whichever view is showing, and so is the graph: over the summary's table, else over the controls, or
 // under the card where the review lies under the board.
-const ui = {tab: 'rev', view: 'sum', more: false, arr: true, rows: false};
+const ui = {tab: 'rev', view: 'sum', from: 'sum', more: false, arr: true, rows: false};   // view: home (the start screen), sum (the summary) or move; from: the one the start screen was opened over
 // The rows around the views. Above: the way back to the summary while going move by move, and the
 // review's progress while there is something to say about it. Below: the way back from a side line,
 // where the card (which has its own) is not showing.
@@ -6684,26 +6946,34 @@ function drawStat() {
   $('tools').hidden = !br || move;
 }
 function place() {
-  const rev = ui.tab === 'rev', sum = rev && ui.view === 'sum';
-  $('vSum').hidden = !sum; $('vMove').hidden = !rev || sum; $('vAna').hidden = rev;
+  const rev = ui.tab === 'rev', sum = rev && ui.view === 'sum', home = rev && ui.view === 'home';
+  $('vHome').hidden = !home; $('vSum').hidden = !sum; $('vMove').hidden = !rev || sum || home; $('vAna').hidden = rev; $('pfoot').hidden = home;
   for (const t of document.querySelectorAll('.ptab')) { const on = t.dataset.v === ui.tab; t.classList.toggle('on', on); t.setAttribute('aria-selected', String(on)); }
   const l = $('lbox'), ls = rev ? $('lRev') : $('lAna');
   if (l.parentNode !== ls) ls.appendChild(l);
   const g = $('gwrap'), gs = sum ? $('gSum') : !ONE.matches ? $('gFoot') : rev ? $('gMove') : $('gAna');
   if (g.parentNode !== gs) { gTip(-1); gs.appendChild(g); }
   $('bStart').hidden = !sum; $('navRow').hidden = sum;
+  const page = home || sum && !!game && !game.free && game.moves.length > 0;
+  if (document.body.classList.contains('sumv') !== page) { document.body.classList.toggle('sumv', page); if (page && ONE.matches) scrollTo(0, 0); }
   drawStat();
+  document.body.classList.toggle('homev', home);
+  if (home) drawHome();
 }
 for (const m of [WIDE, ONE]) m.addEventListener('change', () => { if (game) { place(); drawGraph(true); } });
 function setView(v, quiet) {
-  if (v === 'sum' && (!game || game.free || !game.moves.length)) v = 'move';
-  if (ui.view === v) return;
+  if (v === 'sum' && (!game || game.free || !game.moves.length)) v = blank() ? 'home' : 'move';
+  if (ui.view === v) { if (v === 'home') drawHome(); return; }
+  scanStop();
   ui.view = v;
   place();
   $('pbody').scrollTop = 0;
+  if (ONE.matches && !quiet && !goHold) { if (v === 'move') toBoard(true); else scrollTo(0, 0); }
   if (!quiet) { drawList(true); drawGraph(true); cardKey = ''; sched(); }
 }
 function setTab(t) {
+  scanStop();
+  if (t === 'ana' && game && game.fresh) { game.fresh = false; store.set('ca.ply', String(cur)); drawNav(); }   // to be analyzed: the position on the board
   ui.tab = t === 'ana' ? 'ana' : 'rev';
   store.set('ca.tab', ui.tab);
   place();
@@ -6713,7 +6983,7 @@ function setTab(t) {
 /* ---------- controls ---------- */
 $('nFirst').onclick = first;
 $('nPrev').onclick = prev;
-$('nNext').onclick = next;
+$('nNext').onclick = () => { if (ONE.matches && atGameEnd() && !game.free) setView('sum'); else next(); };
 $('nLast').onclick = last;
 $('nPlay').onclick = playThrough;
 $('bMain').onclick = toMain;
@@ -6857,6 +7127,8 @@ document.addEventListener('focusout', e => { if (peekOpen() && !peek.tap && e.ta
 addEventListener('scroll', e => { const t = e.target; if (peekOpen() && (t === document || t.contains(peek.chip))) peekPlace(); }, {capture: true, passive: true});
 addEventListener('resize', () => { if (peekOpen()) peekPlace(); });
 $('card').onclick = e => {
+  const sq = e.target.closest('.sqn');
+  if (sq) { sqLight(sq.dataset.q, 1800); return; }
   const a = e.target.closest('[data-a]');
   if (a) {
     const k = a.dataset.a;
@@ -6920,8 +7192,48 @@ $('sb').onclick = e => {
 // The score reveal's buttons; a move chip there goes to that move.
 // The panel's tabs, and the way between the review's summary and its move-by-move view.
 for (const t of document.querySelectorAll('.ptab')) t.onclick = () => setTab(t.dataset.v);
-$('bStart').onclick = () => { setView('move'); if (!br && cur === 0 && game.moves.length) next(); };
+$('bStart').onclick = () => { if (!br && (game.fresh || !cur || cur === game.moves.length)) begin(); else setView('move'); };
 $('bBack').onclick = () => setView('sum');
+/* ---------- the start screen ---------- */
+// What there is to open: the player's own latest games, a game to paste, a position to set up. It stands in for
+// the review while nothing is open, and the logo opens it over a game, which stays as it is.
+const IC_SHEET = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5.5 3.6c0-.7.6-1.3 1.3-1.3h7.4l4.3 4.3v13.8c0 .7-.6 1.3-1.3 1.3H6.8c-.7 0-1.3-.6-1.3-1.3z"/><path d="M8.6 10.4h6.8M8.6 13.6h6.8M8.6 16.8h4.2" fill="none" stroke="#5f8f35" stroke-width="1.7" stroke-linecap="round"/></svg>';
+const hmPc = (cls, t) => `<span class="hi ${cls} cg-wrap"><piece class="${t}" data-g=""></piece></span>`;
+function drawHome() {
+  if (!game || ui.tab !== 'rev' || ui.view !== 'home') return;
+  const mine = linked() && !LINK, nw = mine ? acct.list.filter(isNew).length : 0, G = mine ? acct.list.slice(0, 5) : [];
+  const row = (k, ic, t, s) => `<button class="ht" type="button" data-h="${k}">${ic}<span class="hx"><b>${t}</b><small>${s}</small></span>${IC_NEXT}</button>`;
+  const t = nw ? L(`新しい対局が ${nw} 局あります！`, nw > 1 ? `You have ${nw} new games!` : 'You have a new game!') : mine ? L('次はどの対局を見ましょうか？', 'Which game shall we look at next?') : L('対局を振り返りましょう！', "Let's look back at a game!");
+  const s = mine ? L('対局を選ぶと、良かった手と悪かった手を、理由といっしょに説明します。', "Pick one, and I'll go through its good and bad moves with you, and why they were.") : L('対局を開くと、良かった手と悪かった手を、理由といっしょに説明します。', "Open one, and I'll go through its good and bad moves with you, and why they were.");
+  let h = `<div class="coach">${COACH}<div class="vh"><p class="t">${t}</p><p class="s2">${s}</p></div></div>`;
+  if (!blank()) h += row('back', '<span class="hi k">' + IC_BACK + '</span>', L('いまの対局に戻る', 'Back to the open game'), game.free ? L('検討中の盤', 'The board you were exploring') : esc(nameOf('w')) + ' vs ' + esc(nameOf('b')));
+  if (mine) h += `<section class="hg"><div class="hh"><b>${L('最近の対局', 'Latest games')}</b><span class="st">${acct.loading ? L('更新中…', 'Updating…') : ''}</span><button class="lnk2" type="button" data-h="mine">${L('すべて見る', 'See all')}</button></div>` +
+    (G.length ? G.map((g, i) => gameRow(g, i)).join('') + (acct.errs.length && !acct.loading ? `<p class="note">${esc(acct.errs[0])} <button class="lnk2" type="button" data-h="again">${L('更新', 'Refresh')}</button></p>` : '') : acct.loading ? '<i class="gsk"></i>'.repeat(5) : `<p class="empty">${acct.errs.length ? esc(acct.errs[0]) + ` <button class="lnk2" type="button" data-h="again">${L('更新', 'Refresh')}</button>` : L('対局が見つかりませんでした。', 'No games found.')}</p>`) + '</section>';
+  h += `<div class="hts${mine ? ' two' : ''}">` + (mine || LINK ? '' : row('mine', '<span class="hi">' + IC_ME + '</span>', L('自分の対局を開く', 'Open your own games'), L('Chess.com か Lichess のユーザー名だけで', 'With just your Chess.com or Lichess username'))) +
+    row('paste', '<span class="hi g">' + IC_SHEET + '</span>', L('棋譜を貼り付ける', 'Paste a game'), L('コピーした棋譜（PGN）や .pgn ファイル', 'A copied game (PGN) or a .pgn file')) +
+    row('sample', hmPc('o', 'queen white'), L('サンプルを見る', 'See a sample'), L('クイーンを捨てて勝った、モーフィーの名局', 'Morphy gives up his queen and wins')) +
+    row('edit', hmPc('s4', 'knight black'), L('盤面を作る', 'Set up a position'), L('駒を好きな場所に並べて解析', 'Put the pieces where you like')) +
+    row('free', hmPc('s4', 'pawn white'), L('自由に動かす', 'Free board'), L('最初の配置から指して、1手ずつ評価', 'Play moves and see how good each one is')) + '</div>' +
+    `<p class="note hov">${L('コピーした棋譜は、この画面で Ctrl+V（Mac は ⌘V）を押すだけでも開けます。', 'A copied game also opens with Ctrl+V (⌘V on a Mac) right here.')}</p>`;
+  setH($('vHome'), h);
+}
+$('bHome').onclick = () => {
+  stopAuto(); cineStop(); peekHide();
+  if (ui.tab !== 'rev') setTab('rev');
+  if (ui.view !== 'home') { ui.from = ui.view; setView('home'); }
+  if (linked() && !LINK && !acct.loading && Date.now() - Math.max(acct.t, acct.tried) > 60000) accFetch();
+};
+$('vHome').onclick = e => {
+  const g = e.target.closest('.gi'), b = e.target.closest('[data-h]'), k = b && b.dataset.h;
+  if (g) openGame(+g.dataset.i);
+  else if (k === 'back') setView(ui.from);
+  else if (k === 'mine') $('bMine').click();
+  else if (k === 'again') { if (!acct.loading) accFetch(); }
+  else if (k === 'paste') openDlg('tpPaste');
+  else if (k === 'sample') $('dSample').click();
+  else if (k === 'edit') $('bEdt').click();
+  else if (k === 'free') { newFree(); setView('move'); }
+};
 // The settings (the gear in the header): how the page looks and sounds, its language, how the engine
 // reads. Each takes effect at once and is kept in this browser.
 const BOARDS = ['green', 'midnight', 'wood', 'amethyst', 'gray'];
@@ -6946,7 +7258,7 @@ $('cLang').onclick = e => {
   store.set('ca.lang', LANG);
   try { const u = new URL(location.href); if (u.searchParams.has('lang')) { u.searchParams.delete('lang'); history.replaceState(history.state, '', u.href); } } catch (x) {}
   $('sb')._g = null;   // the summary table is built once per game: build it again
-  drawMine();
+  drawMine(); renderGames();
   renderAll();
   if (bdgCls && CLS[bdgCls]) $('bdg').title = CLS[bdgCls].l;   // the verdict icon on the board is drawn once per move
 };
@@ -7072,10 +7384,10 @@ function showTab(t) {
   $('tpEdit').hidden = t !== 'tpEdit';
   $('ovl').querySelector('.dlg').classList.toggle('wide', t === 'tpEdit');
   $('dlgT').textContent = t === 'tpUser' ? L('自分の対局', 'My games') : t === 'tpEdit' ? L('盤面を作る', 'Set up a position') : L('棋譜を読み込む', 'Load a game');
-  if (t === 'tpUser') renderGames();
+  if (t === 'tpUser') { acct.edit = false; renderGames(); }
   if (t === 'tpEdit') { edOpen(); return; }
   // On a phone the keyboard would pop up over the dialog at once: there the field waits for a tap.
-  if (!matchMedia('(pointer: coarse)').matches) setTimeout(() => (t !== 'tpUser' ? $('pgnIn') : acct.cc || acct.li ? $('uGo') : $('uCc')).focus(), 0);
+  if (!matchMedia('(pointer: coarse)').matches) setTimeout(() => (t !== 'tpUser' ? $('pgnIn') : linked() ? $('uRe') : $('uCc')).focus(), 0);
 }
 function closeDlg() { $('ovl').hidden = true; }
 function tryLoad(text, opt) {
@@ -7237,7 +7549,7 @@ $('ovl').addEventListener('pointerdown', e => { if (e.target === $('ovl')) close
 $('ovl').querySelectorAll('.tab').forEach(t => t.onclick = () => showTab(t.dataset.t));
 $('dGo').onclick = () => tryLoad($('pgnIn').value, {flip: false});
 $('dSample').onclick = () => tryLoad(SAMPLE, {sample: true, ply: 31, flip: false});
-$('dFree').onclick = () => { newFree(); closeDlg(); };
+$('dFree').onclick = () => { newFree(); setTab('rev'); setView('move'); closeDlg(); };
 // a game from outside the dialog; one that cannot be read opens the dialog, with the text and what is wrong with it
 function takeGame(t) {
   $('pgnIn').value = t;
@@ -7285,23 +7597,38 @@ async function getJSON(url) {
   return r.json();
 }
 function ecoName(u) { const m = /\/openings\/([^"?#\s]+)/.exec(u || ''); if (!m) return ''; try { return decodeURIComponent(m[1]).replace(/-/g, ' ').slice(0, 60); } catch (e) { return ''; } }
+// Chess.com turns some requests down at its door, most often the one for the newest month (the older ones it has at
+// hand): it is asked once more after a moment, and then what the other months hold is shown, with a word on what is missing.
 async function chesscomGames(u) {
-  const lu = u.toLowerCase();
-  const a = await getJSON(`https://api.chess.com/pub/player/${encodeURIComponent(lu)}/games/archives`);
+  const lu = u.toLowerCase(), base = `https://api.chess.com/pub/player/${encodeURIComponent(lu)}/games/`;
+  let again = true, urls, last = null;
+  const get = async url => {
+    try { return await getJSON(url); } catch (e) { if (!again || !(e instanceof TypeError)) throw e; }
+    again = false;
+    await new Promise(r => setTimeout(r, 900));
+    return getJSON(url);
+  };
+  try { urls = ((await get(base + 'archives')).archives || []).map(String).filter(x => x.startsWith('https://api.chess.com/')).slice(-3).reverse(); }
+  catch (e) {
+    if (!(e instanceof TypeError)) throw e;
+    const d = new Date();   // not even the list of months: this month and the two before it
+    urls = [0, 1, 2].map(i => base + new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - i)).toISOString().slice(0, 7).replace('-', '/'));
+  }
   let gs = [];
-  for (const url of (a.archives || []).slice(-3).reverse()) {
-    if (!String(url).startsWith('https://api.chess.com/')) continue;
-    const m = await getJSON(url);
-    gs = gs.concat((m.games || []).filter(g => g.pgn && g.rules === 'chess').reverse());
+  const miss = [];
+  for (const url of urls) {
+    try { gs = gs.concat(((await get(url)).games || []).filter(g => g.pgn && g.rules === 'chess').reverse()); }
+    catch (e) { last = e; miss.push(+url.slice(-2)); }
     if (gs.length >= 20) break;
   }
-  return gs.slice(0, 20).map(g => {
+  if (last && !gs.length) throw last;
+  return Object.assign(gs.slice(0, 20).map(g => {
     const W = g.white || {}, B = g.black || {}, me = String(B.username || '').toLowerCase() === lu ? 'b' : 'w', res = (me === 'w' ? W : B).result;
     return {site: 'chesscom', id: 'c:' + (g.uuid || g.url), url: g.url, pgn: String(g.pgn),
       white: W.username || '?', black: B.username || '?', we: W.rating, be: B.rating, me,
       out: res === 'win' ? 'win' : DRAWS.includes(res) ? 'draw' : 'loss', t: (g.end_time || 0) * 1000,
       tc: g.time_class || '', open: ecoName(g.eco)};
-  });
+  }), {miss});
 }
 async function lichessGames(u) {
   const lu = u.toLowerCase();
@@ -7330,21 +7657,71 @@ async function accFetch() {
   if (acct.li) jobs.push({site: 'lichess', label: L('Lichess（' + acct.li + '）', 'Lichess (' + acct.li + ')'), p: lichessGames(acct.li)});
   const rs = await Promise.allSettled(jobs.map(j => j.p));
   if (tok !== acct.tok) return;
-  let list = [];
+  let list = [], dead = 0, named = true;
   const errs = [];
   rs.forEach((r, i) => {
-    const j = jobs[i];
-    if (r.status === 'fulfilled') { list = list.concat(r.value); return; }
-    errs.push(j.label + ': ' + (r.reason instanceof TypeError ? L('接続できませんでした', 'Could not connect') : r.reason && r.reason.message || L('読み込めませんでした', 'Could not load')));
-    list = list.concat(acct.list.filter(g => g.site === j.site));
+    const j = jobs[i], had = acct.list.filter(g => g.site === j.site);
+    if (r.status === 'fulfilled') {
+      list = list.concat(r.value);
+      const m = r.value.miss;
+      if (!m || !m.length) return;
+      errs.push(j.label + L(`: ${m.join('・')}月の対局だけ、受け取れませんでした。少し待ってから「更新」を押してください。`, `: the games of ${m.map(x => new Date(2000, x - 1).toLocaleDateString('en-US', {month: 'long'})).join(' and ')} could not be fetched. Wait a little and press Refresh.`));
+      const ids = new Set(r.value.map(g => g.id));
+      list = list.concat(had.filter(g => !ids.has(g.id)));
+      return;
+    }
+    dead++;
+    const off = r.reason instanceof TypeError;
+    if (!off) named = false;
+    errs.push(j.label + ': ' + (!off ? r.reason && r.reason.message || L('読み込めませんでした', 'Could not load')
+      : j.site === 'chesscom' ? L('いまは対局を受け取れませんでした。少し待ってから「更新」を押してください。お急ぎなら、Chess.com の「共有」で PGN をコピーして、「貼り付け・ファイル」から開けます。', 'The games could not be fetched just now. Wait a little and press Refresh. In a hurry? Copy the PGN from "Share" on Chess.com and open it under "Paste / File".')
+        : L('接続できませんでした。少し待ってから「更新」を押してください。', 'Could not connect. Wait a little and press Refresh.')));
+    list = list.concat(had);
   });
   acct.list = list.sort((a, b) => b.t - a.t).slice(0, 40);
   acct.errs = errs; acct.loading = false;
-  if (errs.length < jobs.length) acct.t = Date.now();
+  if (dead < jobs.length) acct.t = Date.now();
+  if (dead === jobs.length && !list.length && !named) acct.edit = true;   // no such player: the name is to be put right
   accSave(); drawMine(); renderGames();
 }
 const IC_ME = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="6.3" r="3.7" fill="currentColor"/><path d="M2.8 17.4c.4-4.2 3.3-6.2 7.2-6.2s6.8 2 7.2 6.2z" fill="currentColor"/></svg>';
+// The accuracy of the games reviewed here, by the game's address, for the lists of games.
+let accs = new Map();
+try { accs = new Map(JSON.parse(store.get('ca.accs') || '[]')); } catch (e) {}
+function accKeep(S) {
+  const u = game.src && game.src.url;
+  if (!u || !S.w || !S.b) return;
+  const v = [+S.w.acc.toFixed(1), +S.b.acc.toFixed(1)], o = accs.get(u);
+  if (o && o[0] === v[0] && o[1] === v[1]) return;
+  accs.delete(u); accs.set(u, v);
+  store.set('ca.accs', JSON.stringify([...accs].slice(-200)));
+}
+const IC_TC = {
+  bullet: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.9 4.6c2.3-1.5 4.7-1.9 6.4-1.5.4 1.7 0 4.1-1.5 6.4l-7.6 7.6-4.9-4.9zM5 13.5l5.5 5.5-1.7 1.7-5.5-5.5z"/></svg>',
+  blitz: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.8 1.8 4.9 13.6h5.6L9 22.2l9.3-12.3h-5.9z"/></svg>',
+  rapid: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.4 1.6h5.2v2.2h-1.4v1.5a8.6 8.6 0 1 1-2.4 0V3.8H9.4z"/><path d="M12 9.2v4.9l3.1 1.8" fill="none" stroke="#262522" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  daily: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.9" fill="currentColor"/><path d="M12 2.2v2.6M12 19.2v2.6M2.2 12h2.6M19.2 12h2.6M5.1 5.1l1.8 1.8M17.1 17.1l1.8 1.8M5.1 18.9l1.8-1.8M17.1 6.9l1.8-1.8" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>'
+};
+const tcKind = t => /bullet/i.test(t) ? 'bullet' : t === 'blitz' ? 'blitz' : t === 'daily' || t === 'correspondence' ? 'daily' : 'rapid';
+const fmtDay = ms => { const d = new Date(ms), now = d.getFullYear() === new Date().getFullYear(); return L(now ? `${d.getMonth() + 1}/${d.getDate()}` : `${d.getFullYear()}/${d.getMonth() + 1}`, d.toLocaleDateString('en-US', now ? {month: 'short', day: 'numeric'} : {month: 'short', year: '2-digit'})); };
+const OUTM = {win: '+', loss: '−', draw: '='};
+// One of the player's games in a list: the kind of game and its day, the two players, the accuracy of both once it
+// has been reviewed here, and how it ended for the player (+, − or =).
+function gameRow(g, i, more) {
+  const nw = isNew(g), a = accs.get(g.url), out = OUT[g.out] ? g.out : 'draw', k = tcKind(g.tc);
+  const pl = (c, n, e) => `<span class="gp${g.me === c ? ' me' : ''}"><i class="${c}"></i><b>${esc(n)}</b>${e ? `<small>${esc(e)}</small>` : ''}</span>`;
+  return `<button class="gi${nw ? ' new' : ''}" type="button" data-i="${i}" title="${esc([tcName(g.tc), fmtDate(g.t), OUT[out], nw ? L('新着', 'New') : ''].filter(Boolean).join(' · '))}">` +
+    `<span class="gtc ${k}">${IC_TC[k]}<small>${fmtDay(g.t)}</small></span><span class="gps">${pl('w', g.white, g.we)}${pl('b', g.black, g.be)}</span>` +
+    (a ? `<span class="gac"><b>${a[0].toFixed(1)}</b><b>${a[1].toFixed(1)}</b></span>` : `<span class="gac rv">${L('レビュー', 'Review')}</span>`) + `<span class="out ${out}">${OUTM[out]}</span>` +
+    (more ? `<span class="m">${esc([g.site === 'lichess' ? 'Lichess' : 'Chess.com', tcName(g.tc), g.open].filter(Boolean).join(' · '))}</span>` : '') + '</button>';
+}
+function openGame(i) {
+  const g = acct.list[i];
+  if (!g) return;
+  loadText(g.pgn, {flip: g.me === 'b'}); markSeen(g.id); closeDlg(); drawMine();
+}
 function drawMine() {
+  drawHome();
   const b = $('bMine'), n = linked() ? acct.list.filter(isNew).length : 0;
   const h = IC_ME + `<span class="bt">${linked() ? L('自分の対局', 'My games') : L('<span class="lwm">Chess.com・Lichess </span>連携', 'Connect<span class="lwm"> Chess.com · Lichess</span>')}</span>` + (n ? `<span class="nb">${n}</span>` : '');
   if (b.dataset.h !== h) { b.dataset.h = h; b.innerHTML = h; }
@@ -7354,18 +7731,15 @@ function drawMine() {
 function renderGames() {
   if ($('ovl').hidden || $('tpUser').hidden) return;
   let h = acct.errs.map(e => `<p class="err">${esc(e)}</p>`).join('');
-  $('uOff').hidden = !linked();
+  const form = !linked() || acct.edit;
+  $('uOff').hidden = $('uNo').hidden = !linked(); $('uForm').hidden = !form; $('uWho').hidden = form;
+  $('uNm').textContent = acct.cc && acct.li && acct.cc.toLowerCase() !== acct.li.toLowerCase() ? acct.cc + ' / ' + acct.li : acct.cc || acct.li;
   if (!linked()) h += L('<p class="note">ユーザー名を入れて「保存して対局を表示」を押してください。</p>', '<p class="note">Enter your username and press "Save and show games".</p>');
-  else if (!acct.list.length) h += `<p class="note">${acct.loading ? L('読み込み中…', 'Loading…') : L('対局が見つかりませんでした。', 'No games found.')}</p>`;
-  h += acct.list.map((g, i) => {
-    const nw = isNew(g), opp = g.me === 'w' ? g.black : g.white, oe = g.me === 'w' ? g.be : g.we;
-    const meta = [fmtDate(g.t), tcName(g.tc), g.me === 'w' ? L('白番', 'as White') : L('黒番', 'as Black'), g.open, seen.has(g.id) ? L('レビュー済み', 'Reviewed') : ''].filter(Boolean).join(' · ');
-    return `<button class="gi${nw ? ' new' : ''}" type="button" data-i="${i}"><span class="gt"><span class="site ${g.site === 'lichess' ? 'lichess' : 'chesscom'}">${g.site === 'lichess' ? 'Lichess' : 'Chess.com'}</span>` +
-      `<span class="out ${OUT[g.out] ? g.out : 'draw'}">${OUT[g.out] || ''}</span><span>vs <b>${esc(opp)}</b>${oe ? ' (' + esc(oe) + ')' : ''}</span>${nw ? L('<span class="nb">新着</span>', '<span class="nb">New</span>') : ''}</span>` +
-      `<span class="m">${esc(meta)}</span></button>`;
-  }).join('');
+  else if (!acct.list.length && (acct.loading || !acct.errs.length)) h += `<p class="note">${acct.loading ? L('読み込み中…', 'Loading…') : L('対局が見つかりませんでした。', 'No games found.')}</p>`;
+  h += acct.list.map((g, i) => gameRow(g, i, true)).join('');
   $('glist').innerHTML = h;
-  $('uSt').textContent = acct.loading ? L('更新中…', 'Updating…') : acct.t ? L(new Date(acct.t).toLocaleTimeString('ja-JP', {hour: '2-digit', minute: '2-digit'}) + ' に更新', 'Updated ' + new Date(acct.t).toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit'})) : '';
+  $('uSt').textContent = [acct.loading ? L('更新中…', 'Updating…') : acct.t ? L(new Date(acct.t).toLocaleTimeString('ja-JP', {hour: '2-digit', minute: '2-digit'}) + ' に更新', 'Updated ' + new Date(acct.t).toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit'})) : '', acct.cc && 'Chess.com', acct.li && 'Lichess'].filter(Boolean).join(' · ');
+  $('uRe').classList.toggle('on', !!acct.loading);
 }
 function accSubmit() {
   const cc = $('uCc').value.trim(), li = $('uLi').value.trim(), bad = [cc, li].filter(u => u && !USER_RE.test(u));
@@ -7374,22 +7748,26 @@ function accSubmit() {
   if (cc.toLowerCase() !== acct.cc.toLowerCase() || li.toLowerCase() !== acct.li.toLowerCase()) {
     acct.list = acct.list.filter(g => g.site === 'chesscom' ? cc && cc.toLowerCase() === acct.cc.toLowerCase() : li && li.toLowerCase() === acct.li.toLowerCase());
     acct.since = Date.now();   // only games that end from now on count as new
+    acct.t = 0;
   }
-  acct.cc = cc; acct.li = li; acct.errs = [];
+  acct.cc = cc; acct.li = li; acct.errs = []; acct.edit = false;
   accSave(); drawMine(); accFetch();
 }
 $('uGo').onclick = accSubmit;
+$('uRe').onclick = () => { if (!acct.loading) accFetch(); };
+$('uEd').onclick = () => { acct.edit = true; $('uCc').value = acct.cc; $('uLi').value = acct.li; renderGames(); (acct.cc ? $('uCc') : $('uLi')).focus(); };
+$('uNo').onclick = () => { acct.edit = false; renderGames(); };
 for (const id of ['uCc', 'uLi']) $(id).addEventListener('keydown', e => { if (e.key === 'Enter') accSubmit(); });
 $('uOff').onclick = () => {
   acct.tok++;
-  Object.assign(acct, {cc: '', li: '', list: [], t: 0, since: 0, loading: false, errs: []});
+  Object.assign(acct, {cc: '', li: '', list: [], t: 0, since: 0, loading: false, errs: [], edit: false});
   $('uCc').value = $('uLi').value = '';
   accSave(); drawMine(); renderGames();
 };
 $('glist').onclick = e => {
-  const b = e.target.closest('.gi'), g = b && acct.list[+b.dataset.i];
-  if (!g) return;
-  try { loadText(g.pgn, {flip: g.me === 'b'}); markSeen(g.id); closeDlg(); drawMine(); }
+  const b = e.target.closest('.gi');
+  if (!b) return;
+  try { openGame(+b.dataset.i); }
   catch (err) { $('glist').insertAdjacentHTML('afterbegin', `<p class="err">${esc(err.message)}</p>`); }
 };
 $('bMine').onclick = () => { openDlg('tpUser'); if (linked() && !acct.loading && Date.now() - Math.max(acct.t, acct.tried) > 60000) accFetch(); };
@@ -7443,7 +7821,7 @@ function boot() {
   // A reload comes back to what was on the screen; with nothing opened yet, to the starting position.
   const saved = store.get('ca.pgn'), smp = store.get('ca.smp') === '1', line = store.get('ca.line'), ply = +store.get('ca.ply') || 0;
   evLoad();
-  try { if (saved || smp) loadText(saved || SAMPLE, {sample: !saved, ply, line}); else newFree(line, store.get('ca.smp') == null ? 0 : ply); }
+  try { if (saved || smp) loadText(saved || SAMPLE, {sample: !saved, ply, line, back: true}); else newFree(line, store.get('ca.smp') == null ? 0 : ply); }
   catch (e) { newFree(); }
   try { drillBack(); } catch (e) { /* the practice can be started again */ }
   if (linked() && !LINK) accFetch();
