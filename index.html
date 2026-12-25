@@ -1778,25 +1778,29 @@ function putEval(f, o) {
 }
 // What has been read of the game on the screen stays in the browser, so a reload goes on from there instead
 // of analyzing it all again. src 'kept': read by the full engine before the reload (dropSmall leaves those).
+// The last dozen games or so are kept, the latest last (evBag).
 let keepN = 0, keepWas = 0;
+const evBag = new Map(), EV_BAG = 900;
 function evKeep() {
   if (!game || keepN === keepWas) return;
   keepWas = keepN;
   const full = !!fullWasm && rev.ws.length > 0 && rev.ws.every(R => !R.small), ks = new Set();
   for (const f of game.fens.concat(br ? br.moves.map(m => m.after) : [], game.moves.filter(m => m._tkF).map(m => m._tkF), rev.extra)) ks.add(key(f));
-  const out = [];
   for (const k of [...ks].slice(0, 500)) {
     const e = cache.get(k);
     if (!e || !e.lines[0]) continue;
-    out.push([k, e.lines.slice(0, 3).filter(Boolean).map(l => [l.s.mate != null ? 'm' + l.s.mate : l.s.cp, l.d, l.src === 'cloud' ? 'c' : full || l.src === 'kept' ? 'k' : '', l.pv.slice(0, 16).join(' ')])]);
+    evBag.delete(k);
+    evBag.set(k, [k, e.lines.slice(0, 3).filter(Boolean).map(l => [l.s.mate != null ? 'm' + l.s.mate : l.s.cp, l.d, l.src === 'cloud' ? 'c' : full || l.src === 'kept' ? 'k' : '', l.pv.slice(0, 16).join(' ')])]);
   }
-  store.set('ca.ev', JSON.stringify(out));
+  for (const k of evBag.keys()) { if (evBag.size <= EV_BAG) break; evBag.delete(k); }
+  store.set('ca.ev', JSON.stringify([...evBag.values()]));
 }
 function evLoad() {
   try {
-    for (const [k, ls] of JSON.parse(store.get('ca.ev') || '[]')) {
+    for (const row of JSON.parse(store.get('ca.ev') || '[]')) {
+      const [k, ls] = row;
       const lines = ls.map(([v, d, src, pv]) => ({s: typeof v === 'string' ? {mate: +v.slice(1)} : {cp: v}, pv: pv.split(' '), d, src: src === 'c' ? 'cloud' : src === 'k' ? 'kept' : undefined}));
-      if (lines.length && lines.every(l => l.d > 0 && l.pv[0] && Number.isFinite(l.s.mate != null ? l.s.mate : l.s.cp))) cache.set(k, {lines});
+      if (lines.length && lines.every(l => l.d > 0 && l.pv[0] && Number.isFinite(l.s.mate != null ? l.s.mate : l.s.cp))) { cache.set(k, {lines}); evBag.set(k, row); }
     }
   } catch (e) { /* unreadable: it is analyzed again */ }
 }
@@ -3978,13 +3982,13 @@ function newEngine() {
   return blobWorker(PKG + (wasm ? 'stockfish-19-lite-single.js' : 'stockfish-19-asm.js'), wasm ? PKG + 'stockfish-19-lite-single.wasm' : '');
 }
 // The small engines go: the full one is up, or (on a phone, to save memory) about to start. What the small ones
-// read counts as a first look only.
+// read to the review's depth stands, so the count does not go back to 0; the full one then reads it deeper (deepPick).
 function dropSmall(w) {
   for (const R of rev.ws) if (R.small) R.w.terminate();
   rev.ws = rev.ws.filter(R => !R.small);
   if (live.w) live.w.terminate();
   live.w = w; live.mpvSent = 0; live.next = live.curFen = null; live.small = live.ready = live.running = live.stopping = live.restart = false;
-  for (const e of cache.values()) for (const l of e.lines) if (l && l.src !== 'cloud' && l.src !== 'kept') l.d = Math.min(l.d, LOOK);
+  for (const e of cache.values()) for (const l of e.lines) if (l && l.src !== 'cloud' && l.src !== 'kept') l.d = Math.min(l.d, rev.depth);
   if (game) reviewStart();
 }
 function startEngines() {
@@ -4279,6 +4283,7 @@ function srcOf(h) {
 function loadText(text, opt) {
   opt = opt || {};
   const d = parseGame(text);
+  evKeep();
   stopAuto(); quiz = null; cineStop(); evW = null;
   game = buildGame(d);
   game.sample = !!opt.sample;
@@ -4294,6 +4299,7 @@ function loadText(text, opt) {
   lichessStudy(game);
 }
 function newFree(line, ply) {
+  evKeep();
   stopAuto(); quiz = null; cineStop(); evW = null;
   game = buildGame({start: START, moves: [], headers: {}, free: true});
   br = null; sel = null; targets = new Set(); marks.clear();
@@ -4385,7 +4391,7 @@ function go(anim) {
   if (anim) moveSound(anim, slid ? (CINE[ck].pre + CINE[ck].T) / 1000 : 0, !!ck);
   liveGo(curNode().fen);
   clearTimeout(focusT); focusT = setTimeout(deepFocus, 300);   // not on every step of a fast scroll
-  store.set('ca.ply', String(br ? br.at : cur)); lineKeep();
+  store.set('ca.ply', String(br ? br.at : cur)); lineKeep(); drillKeep();
   store.set('ca.flip', flipped ? '1' : '0');
   if (ONE.matches && !goHold) {
     const y = document.querySelector('main').offsetTop + (innerHeight < 740 ? document.querySelector('.ptabs').offsetHeight : 0);
@@ -4533,14 +4539,17 @@ function drillStart(c, ks) {
   drillGo({c, ks, i: -1, ok: 0, left: [], g: game});
 }
 function drillGo(D) {
+  drillOn = null;
   // a verdict can have changed for the better since the set was made: that problem is left out
   while (++D.i < D.ks.length) {
     const k = D.ks[D.i], mv = game.moves[k - 1], r = resultOf(mv, game.moves[k - 2] || null);
     if (!r || !r.bestUci || !BAD.includes(r.cls)) { D.ks.splice(D.i--, 1); continue; }
     setView('move'); br = null; cur = k; startQuiz();
     quiz.set = D;
+    drillKeep();
     return;
   }
+  store.set('ca.drill', '');
   quiz = null; br = null; cur = D.ks[D.ks.length - 1] || cur; clearSel(); go(null);
   if (!D.ks.length) return;
   game._drill = {c: D.c, n: D.ks.length, ok: D.ok, left: D.left};
@@ -4548,6 +4557,26 @@ function drillGo(D) {
   drawDrill(false);
   $('drl').scrollIntoView({block: 'center', behavior: RM.matches ? 'auto' : 'smooth'});
   if (!D.left.length) { fx.confetti(120); snd.play('fanfare'); }
+}
+// A practice left halfway: the summary offers what is left of it, and a reload goes back to the same problem.
+let drillOn = null;
+const drillPart = D => ({c: D.c, n: D.ks.length, ok: D.ok, left: D.left.concat(D.ks.slice(D.i))});
+function drillKeep() {
+  const D = quiz && quiz.set;
+  if (!D && !drillOn) return;
+  const X = D || drillOn;
+  if (X.g === game) {
+    if (!D && X.i < X.ks.length) game._drill = drillPart(X);
+    store.set('ca.drill', X.i < X.ks.length ? JSON.stringify({id: gameId(), on: D ? 1 : 0, c: X.c, ks: X.ks, i: X.i, ok: X.ok, left: X.left}) : '');
+  }
+  drillOn = D || null;
+}
+function drillBack() {
+  let o; try { o = JSON.parse(store.get('ca.drill') || 'null'); } catch (e) { return; }
+  if (!o || !Array.isArray(o.ks) || !Array.isArray(o.left) || o.id !== gameId() || !(o.i < o.ks.length)) return;
+  const mv = game.moves[o.ks[o.i] - 1], r = mv && resultOf(mv, game.moves[o.ks[o.i] - 2] || null);
+  if (o.on && r && r.bestUci && BAD.includes(r.cls)) { goHold = true; drillGo({c: o.c, ks: o.ks, i: o.i - 1, ok: o.ok, left: o.left, g: game}); goHold = false; }
+  else game._drill = drillPart(o);
 }
 function drillNext() {
   const D = quiz && quiz.set;
@@ -7348,6 +7377,7 @@ function boot() {
   evLoad();
   try { if (saved || smp) loadText(saved || SAMPLE, {sample: !saved, ply, line}); else newFree(line, store.get('ca.smp') == null ? 0 : ply); }
   catch (e) { newFree(); }
+  try { drillBack(); } catch (e) { /* the practice can be started again */ }
   if (linked() && !LINK) accFetch();
 }
 boot();
