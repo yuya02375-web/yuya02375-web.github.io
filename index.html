@@ -1774,6 +1774,57 @@ function putEval(f, o) {
   const i = (o.multipv || 1) - 1, old = e.lines[i];
   if (old && old.d > o.depth) return;
   e.lines[i] = {s: o.mate != null ? {mate: o.mate} : {cp: o.cp}, pv: o.pv, d: o.depth, src: o.src};
+  keepN++;
+}
+// What has been read of the game on the screen stays in the browser, so a reload goes on from there instead
+// of analyzing it all again. src 'kept': read by the full engine before the reload (dropSmall leaves those).
+let keepN = 0, keepWas = 0;
+function evKeep() {
+  if (!game || keepN === keepWas) return;
+  keepWas = keepN;
+  const full = !!fullWasm && rev.ws.length > 0 && rev.ws.every(R => !R.small), ks = new Set();
+  for (const f of game.fens.concat(br ? br.moves.map(m => m.after) : [], game.moves.filter(m => m._tkF).map(m => m._tkF), rev.extra)) ks.add(key(f));
+  const out = [];
+  for (const k of [...ks].slice(0, 500)) {
+    const e = cache.get(k);
+    if (!e || !e.lines[0]) continue;
+    out.push([k, e.lines.slice(0, 3).filter(Boolean).map(l => [l.s.mate != null ? 'm' + l.s.mate : l.s.cp, l.d, l.src === 'cloud' ? 'c' : full || l.src === 'kept' ? 'k' : '', l.pv.slice(0, 16).join(' ')])]);
+  }
+  store.set('ca.ev', JSON.stringify(out));
+}
+function evLoad() {
+  try {
+    for (const [k, ls] of JSON.parse(store.get('ca.ev') || '[]')) {
+      const lines = ls.map(([v, d, src, pv]) => ({s: typeof v === 'string' ? {mate: +v.slice(1)} : {cp: v}, pv: pv.split(' '), d, src: src === 'c' ? 'cloud' : src === 'k' ? 'kept' : undefined}));
+      if (lines.length && lines.every(l => l.d > 0 && l.pv[0] && Number.isFinite(l.s.mate != null ? l.s.mate : l.s.cp))) cache.set(k, {lines});
+    }
+  } catch (e) { /* unreadable: it is analyzed again */ }
+}
+// The moves tried on the board (a side line, or the moves played from a set-up position), for a reload.
+function lineKeep() {
+  const u = ms => ms.map(m => m.uci);
+  store.set('ca.line', game.free && game.moves.length || br ? JSON.stringify({m: game.free ? u(game.moves) : [], b: br ? {at: br.at, idx: br.idx, ret: br.ret, u: u(br.moves)} : null}) : '');
+}
+function lineBack(text) {
+  let o; try { o = JSON.parse(text || 'null'); } catch (e) { return; }
+  if (!o) return;
+  const run = (f, us, sans) => {
+    const c = new Chess(f), out = [];
+    for (const x of us || []) {
+      const before = c.fen(), lc = c.moves().length, m = uciMove(c, x);
+      if (!m) break;
+      const mv = mkMove(m, before, c.fen(), lc);
+      sans.push(mv.san);
+      if (game.start === START) mv.book = bookInfo(sans).len >= sans.length;
+      out.push(mv);
+    }
+    return out;
+  };
+  if (game.free) for (const mv of run(game.start, o.m, [])) { game.moves.push(mv); game.fens.push(mv.after); }
+  if (o.b && game.fens[o.b.at]) {
+    const ms = run(game.fens[o.b.at], o.b.u, game.moves.slice(0, o.b.at).map(m => m.san));
+    if (ms.length) br = {at: o.b.at, moves: ms, idx: Math.max(0, Math.min(o.b.idx | 0, ms.length)), ret: o.b.ret};
+  }
 }
 // Lichess writes castling as the king taking its own rook (e1h1); chess.js wants e1g1.
 function normPv(f, ucis) {
@@ -3933,7 +3984,7 @@ function dropSmall(w) {
   rev.ws = rev.ws.filter(R => !R.small);
   if (live.w) live.w.terminate();
   live.w = w; live.mpvSent = 0; live.next = live.curFen = null; live.small = live.ready = live.running = live.stopping = live.restart = false;
-  for (const e of cache.values()) for (const l of e.lines) if (l && l.src !== 'cloud') l.d = Math.min(l.d, LOOK);
+  for (const e of cache.values()) for (const l of e.lines) if (l && l.src !== 'cloud' && l.src !== 'kept') l.d = Math.min(l.d, LOOK);
   if (game) reviewStart();
 }
 function startEngines() {
@@ -4158,7 +4209,7 @@ function onRev(R, l) {
 function reviewStart() {
   rev.token++;
   rev.q = game.fens.filter(f => !terminal(f));
-  rev.total = rev.q.length; rev.done = 0; rev.extra = []; rev.side = new Set(); rev.look = rev.q.filter(unseen); rev.hot = false;
+  rev.total = rev.q.length; rev.q = rev.q.filter(needsReview); rev.done = rev.total - rev.q.length; rev.extra = []; rev.side = new Set(); rev.look = rev.q.filter(unseen); rev.hot = false;
   revSort();
   for (const R of rev.ws) if (R.busy && !R.stopping) { R.stopping = true; R.w.postMessage('stop'); }
   revNext();
@@ -4232,19 +4283,23 @@ function loadText(text, opt) {
   game = buildGame(d);
   game.sample = !!opt.sample;
   br = null; sel = null; targets = new Set(); marks.clear();
+  lineBack(opt.line);
   cur = Math.max(0, Math.min(opt.ply || 0, game.moves.length));
   if (opt.flip != null) flipped = opt.flip;
   store.set('ca.pgn', opt.sample ? '' : text);
+  store.set('ca.smp', opt.sample ? '1' : '');
   reviewStart();
   goHold = true; go(null); goHold = false;
   setView(cur > 0 ? 'move' : 'sum');   // a new game opens on its summary, as a chess site's review does
   lichessStudy(game);
 }
-function newFree() {
+function newFree(line, ply) {
   stopAuto(); quiz = null; cineStop(); evW = null;
   game = buildGame({start: START, moves: [], headers: {}, free: true});
-  br = null; cur = 0; sel = null; targets = new Set(); marks.clear();
-  store.set('ca.pgn', '');
+  br = null; sel = null; targets = new Set(); marks.clear();
+  lineBack(line);
+  cur = Math.max(0, Math.min(ply || 0, game.moves.length));
+  store.set('ca.pgn', ''); store.set('ca.smp', '');
   reviewStart();
   goHold = true; go(null); goHold = false;
 }
@@ -4330,7 +4385,7 @@ function go(anim) {
   if (anim) moveSound(anim, slid ? (CINE[ck].pre + CINE[ck].T) / 1000 : 0, !!ck);
   liveGo(curNode().fen);
   clearTimeout(focusT); focusT = setTimeout(deepFocus, 300);   // not on every step of a fast scroll
-  store.set('ca.ply', String(br ? br.at : cur));
+  store.set('ca.ply', String(br ? br.at : cur)); lineKeep();
   store.set('ca.flip', flipped ? '1' : '0');
   if (ONE.matches && !goHold) {
     const y = document.querySelector('main').offsetTop + (innerHeight < 740 ? document.querySelector('.ptabs').offsetHeight : 0);
@@ -6893,8 +6948,9 @@ document.addEventListener('keydown', e => {
   if (k) { e.preventDefault(); unhold(); k(); }
 });
 // Left while the full engine was still starting: that says nothing about whether it runs here (see boot).
-addEventListener('pagehide', () => { if (store.get('ca.full') === 'try') store.set('ca.full', ''); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) { liveStop(); deepStop(); revEase(); } else if (game) { liveGo(curNode().fen); revNext(); } });
+setInterval(() => { if (!document.hidden && !cine.kind) evKeep(); }, 10000);
+addEventListener('pagehide', () => { evKeep(); if (store.get('ca.full') === 'try') store.set('ca.full', ''); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { evKeep(); liveStop(); deepStop(); revEase(); } else if (game) { liveGo(curNode().fen); revNext(); } });
 new ResizeObserver(() => { if (game) drawGraph(true); }).observe($('gwrap'));
 // When the card above the scoresheet grows (its verdict comes in, くわしく opens), the sheet loses
 // rows at its foot: keep the move in view if it was in view before. A list scrolled away from the
@@ -7287,9 +7343,11 @@ function boot() {
     }
     startEngines();
   });
-  const saved = store.get('ca.pgn');
-  try { if (saved) loadText(saved, {ply: +store.get('ca.ply') || 0}); else loadText(SAMPLE, {sample: true, ply: 31, flip: false}); }
-  catch (e) { loadText(SAMPLE, {sample: true, ply: 31, flip: false}); }
+  // A reload comes back to what was on the screen; with nothing opened yet, to the starting position.
+  const saved = store.get('ca.pgn'), smp = store.get('ca.smp') === '1', line = store.get('ca.line'), ply = +store.get('ca.ply') || 0;
+  evLoad();
+  try { if (saved || smp) loadText(saved || SAMPLE, {sample: !saved, ply, line}); else newFree(line, store.get('ca.smp') == null ? 0 : ply); }
+  catch (e) { newFree(); }
   if (linked() && !LINK) accFetch();
 }
 boot();
