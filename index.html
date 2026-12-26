@@ -1523,6 +1523,22 @@ button.srw{cursor:pointer}
 .dtx .why .bd{width:18px;height:18px;margin-right:5px;vertical-align:-4px}
 .dtx .why.op{padding:8px 10px;border-radius:6px;background:rgba(255,255,255,.05)}
 .dtx .why.op svg{width:15px;height:15px;margin-right:6px;vertical-align:-2px;color:#a5a29e}
+/* The bubble as chess.com's is now: plain words of one weight, the moves in them unboxed until pointed at, the score of
+   a side that is behind in a dark box; while the review reads on, a thin line under the head and no words. */
+#card .vh .mvl{padding:1px 2px;margin:0 -1px;background:none;font-weight:600}
+#card .vh .mvl:hover,#card .vh .mvl:focus-visible,#card .vh .mvl.pk{background:#e4e2df}
+#card .vh .sqn{text-decoration:none}
+#card .vh .sqn:hover,#card .vh .sqn:focus-visible{background:#e4e2df}
+.vh .evc.b{background:#312e2b;color:#fff}
+.pstat.mini{position:absolute;left:0;right:0;top:51px;height:3px;padding:0;z-index:6}
+.pstat.mini .st{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.pstat.mini .prog{height:3px;border-radius:0}
+.sum .ab,.sum .elv b{display:inline-block;min-width:84px;padding:7px 8px;font-size:19px}
+@media (min-width:600px){
+  #card .vh .t{font-weight:600}
+  #card .vh .why{font-weight:500;font-size:15.5px;line-height:1.55}
+}
+@container (min-width:0){.cact .btn[data-a=key]{flex:0 0 46px;min-width:46px;padding:0}.cact .btn[data-a=key] .kw{display:none}}
 </style>
 </head>
 <body>
@@ -2246,17 +2262,29 @@ const rev = {side: new Set(), look: [], hold: false, ws: [], q: [], token: 0, de
 // At 10 plies a winning combination can still look like a blunder, at SURE they no longer do: with several
 // engines the whole look goes that deep (about four seconds), with one or two (a phone) only the positions around
 // a strong verdict do, right after the look (lookAgain), and that verdict waits for it (unsure). A weak move
-// is called one only when its positions are read to the review's own depth.
+// is called one only when its positions are read deeper: to 14 by the full engine, to 16 by the lite one, which sees less.
 const SURE = 13;
 const lookD = f => Math.max(rev.ws.length > 2 ? SURE : 10, rev.chk.get(f) || 0);
 const unseen = f => { const e = cache.get(key(f)); return !(e && e.lines[0] && e.lines[0].d >= Math.min(lookD(f), rev.depth)); };
 const STRONG = ['brilliant', 'great', 'miss', 'blunder', 'mistake'];
-const sureD = r => ['mistake', 'miss', 'blunder'].includes(r.cls) ? rev.depth : Math.min(SURE, rev.depth);
+const sureD = r => ['mistake', 'miss', 'blunder'].includes(r.cls) ? Math.min(rev.depth, rev.ws.some(R => R.small) ? 16 : 14) : Math.min(SURE, rev.depth);
 const shallow = (f, d) => { const e = terminal(f) ? null : cache.get(key(f)), l = e && e.lines[0]; return !!l && l.s.mate == null && l.d < d; };
 const unsure = (mv, r) => !!r && STRONG.includes(r.cls) && rev.ws.length > 0 && (shallow(mv.before, sureD(r)) || shallow(mv.after, sureD(r))) && revBusy() && game.fens.includes(mv.after);
 const seenRes = mv => unsure(mv, mv._res) ? null : mv._res;
+function lookNow(cutIn) {
+  const mv = br || !game ? null : curNode().move;
+  if (!mv || !mv._res || !unsure(mv, mv._res)) return;
+  const d = sureD(mv._res), two = [mv.after, mv.before], on = f => rev.ws.some(R => R.busy && !R.stopping && R.fen === f && (R.look ? R.at : rev.depth) >= d), want = two.filter(f => shallow(f, d) && !on(f));
+  for (const f of want) { if (!(rev.chk.get(f) >= d)) rev.chk.set(f, d); const i = rev.look.indexOf(f); if (i >= 0) rev.look.splice(i, 1); rev.look.unshift(f); }
+  if (!cutIn || !want.length) return;
+  // the player has just come to this move: engines on other positions leave them for later
+  let n = want.length - rev.ws.filter(R => R.ready && !R.busy).length;
+  for (const R of rev.ws) if (n > 0 && R.busy && !R.stopping && !two.includes(R.fen)) { n--; R.back = !R.deep; R.stopping = true; R.w.postMessage('stop'); }
+  revNext();
+}
 function lookAgain() {
   for (const mv of game.moves) if (mv._res && STRONG.includes(mv._res.cls)) for (const f of [mv.before, mv.after]) { const d = sureD(mv._res); if (shallow(f, d) && !(rev.chk.get(f) >= d)) { rev.chk.set(f, d); rev.look.push(f); } }
+  if (rev.look.length) revSort();   // the move on the screen first
   return rev.look.length > 0;
 }
 // how deep a side position must be read before a verdict leans on it
@@ -4783,6 +4811,7 @@ function revSort() {
 }
 function revNext() {
   if (reel.play) return;   // the edit has the computer to itself
+  lookNow();
   if (!rev.hot && rev.q.length && !revLooking() && (tally(), !lookAgain())) { rev.hot = true; tally(); revSort(); rev.extra = []; }   // the first round has just found where the game turned (what its verdicts wait on is asked again after the second)
   for (const R of rev.ws) {
     if (!R.ready || R.busy) continue;
@@ -4792,7 +4821,8 @@ function revNext() {
       if (!unseen(f) || rev.ws.some(o => o.busy && o.tok === rev.token && o.fen === f)) continue;
       R.fen = f; R.busy = true; R.look = true; R.tok = rev.token;
       R.w.postMessage('position fen ' + f);
-      R.w.postMessage('go depth ' + Math.min(lookD(f), rev.depth));
+      R.at = Math.min(lookD(f), rev.depth);
+      R.w.postMessage('go depth ' + R.at);
     }
     if (R.busy || (R.small && rev.hold && !rev.side.has(rev.q[0]))) continue;   // the full engine is starting: it reads the second round
     while (rev.q.length) {
@@ -4910,6 +4940,7 @@ function revEase() {
 // after a long search elsewhere.
 let focusT = 0;
 function deepFocus() {
+  if (game && !document.hidden && !reel.on) lookNow(true);
   if (!game || rev.q.length || !live.on || document.hidden || cine.hush) return;
   const mv = curNode().move;
   if (!mv || terminal(mv.before) || legalCount(mv.before) < 2) return;
@@ -4926,7 +4957,7 @@ function onRev(R, l) {
     return;
   }
   if (l.startsWith('bestmove')) {
-    if (R.back && R.tok === rev.token) rev.q.unshift(R.fen);   // stopped halfway (revEase): it is read again
+    if (R.back && R.tok === rev.token) { if (R.look) rev.look.push(R.fen); else rev.q.unshift(R.fen); }   // stopped halfway (revEase): it is read again
     else if (R.tok === rev.token && !R.deep && !R.look && !rev.side.has(R.fen)) rev.done++;
     R.back = false; R.busy = false; R.fen = null; R.deep = false; R.past = false; R.xtra = false; R.look = false; R.stopping = false;
     dirty(); revNext();
@@ -7676,7 +7707,7 @@ function drawScoreboard(S, busy, cnt) {
     q('n' + c).textContent = nameOf(c);
     if (!s) { num._tw = 0; num.dataset.v = 0; num.textContent = busy ? '…' : '–'; }
     else if (+num.dataset.v !== +s.acc.toFixed(1)) tweenNum(num, +s.acc.toFixed(1), 1, 900);
-    for (const k of ORDER) { const n = cnt[c][k] || 0, el = q(k + c); setH(el, String(n)); el.classList.toggle('z', !n); el.disabled = !n; }
+    for (const k of ORDER) { const n = cnt[c][k] || 0, el = q(k + c); setH(el, !n && ['mistake', 'miss', 'blunder'].includes(k) && checking() ? '…' : String(n)); el.classList.toggle('z', !n); el.disabled = !n; }
     PHASES().forEach((p, i) => { const v = s ? s.ph[i] : null, el = q('p' + i + c); setH(el, v == null ? '—' : bdg(phaseCls(v))); el.style.setProperty('--c', v == null ? '' : CLS[phaseCls(v)].c); el.title = v == null ? '' : L(p + 'の正確度 ', p + ' accuracy ') + v.toFixed(1); });
     // the rating
     const e = ownElo(c, s), re = realElo(c), ev = q('el' + c), eb = ev.firstChild, nil = '<span class="nil">—</span>';
@@ -7721,17 +7752,19 @@ function autoScore(S) {
 let toastT = 0;
 function toast(on) { clearTimeout(toastT); $('toast').hidden = !on; if (on) toastT = setTimeout(() => toast(false), 12000); }
 // The coach's word on the whole game, over the summary.
+const checking = () => game.moves.some(m => m._res && !seenRes(m));
 function drawSumCoach(S, cnt, busy) {
   const n = k => (cnt.w[k] || 0) + (cnt.b[k] || 0);
   let t, s = '', k = -1, d = 0.1;
+  const open = checking();
   // the move that swung the game the most
   game.moves.forEach((mv, i) => { const r = seenRes(mv); if (r && BAD.includes(r.cls) && r.wpBest - r.wpPlayed > d) { d = r.wpBest - r.wpPlayed; k = i; } });
   if (!game.moves.length) t = L('棋譜を読み込むと、ここで対局を振り返れます。', 'Load a game to review it here.');
   else if (!S.w && !S.b) { t = busy ? L('この対局を解析しています…', 'Analyzing this game…') : L('この対局を振り返りましょう。', "Let's review this game."); if (busy) s = L('まず全体をざっと読んで、正確度と手ごとの判定を出します。', 'First a quick look at the whole game, for the accuracy and the verdict on each move.'); }
   else {
-    t = n('brilliant') ? L('ブリリアントな一手が出た一局です！', 'A game with a brilliant move!') : n('great') ? L('好手が光る一局でした。', 'A game lit up by a great move.') : n('blunder') ? L('大悪手が勝負を分けました。', 'A blunder decided this game.') : n('mistake') || n('miss') ? L('惜しい場面を見直してみましょう。', "Let's look back at the moments that slipped away.") : L('安定した一局でした。', 'A steady game.');
+    t = n('brilliant') ? L('ブリリアントな一手が出た一局です！', 'A game with a brilliant move!') : open ? L('この対局を解析しています…', 'Analyzing this game…') : n('great') ? L('好手が光る一局でした。', 'A game lit up by a great move.') : n('blunder') ? L('大悪手が勝負を分けました。', 'A blunder decided this game.') : n('mistake') || n('miss') ? L('惜しい場面を見直してみましょう。', "Let's look back at the moments that slipped away.") : L('安定した一局でした。', 'A steady game.');
     const mv = game.moves[k], go = mv && `<button class="mvl" type="button" data-k="${k + 1}">${esc(moveNo(mv.before))} ${figSan(mv.san)}</button>`;
-    s = (mv ? L(`形勢がいちばん大きく動いたのは、${go}（${SIDE[mv.color]}の${CLS[mv._res.cls].l}）です。`, `The biggest swing came with ${go}, ${CLS[mv._res.cls].pe} by ${SIDE[mv.color]}. `) : L('大きなミスのない対局でした。', 'Neither side made a big mistake. ')) +
+    s = (open ? '' : mv ? L(`形勢がいちばん大きく動いたのは、${go}（${SIDE[mv.color]}の${CLS[mv._res.cls].l}）です。`, `The biggest swing came with ${go}, ${CLS[mv._res.cls].pe} by ${SIDE[mv.color]}. `) : L('大きなミスのない対局でした。', 'Neither side made a big mistake. ')) +
       L('1手ずつ見ていきましょう。', "Let's go through it move by move.");
     if (busy) s += `</p><p class="s2 pv">${L('いま、1手ずつくわしく読み直しています。判定と点数は、少し変わることがあります。', 'Each move is now being read more deeply, so verdicts and scores may still change a little.')}`;
   }
@@ -8184,7 +8217,7 @@ function drawStat() {
   if ($('bBack').title !== bk) { $('bBack').title = bk; $('bBack').setAttribute('aria-label', bk); }
   // on the summary only while the review runs; after that, how deep it read stands at the summary's end
   const sum = ui.tab === 'rev' && ui.view === 'sum', busy = !$('prog').hidden;
-  $('pstat').hidden = !busy;
+  $('pstat').hidden = !busy; $('pstat').classList.toggle('mini', ui.tab === 'rev' && ui.view === 'move' && !phs() && getComputedStyle($('pstat').parentElement).position !== 'static');
   $('rst2').textContent = busy ? '' : $('rst').textContent;
   drawStrip();
 }
