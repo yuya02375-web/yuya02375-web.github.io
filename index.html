@@ -1567,6 +1567,17 @@ button.srw{cursor:pointer}
 .pcs piece.anim,.lkb piece.anim{transition-timing-function:cubic-bezier(.455,.03,.515,.955)}
 #pcg{z-index:1}
 .rpl{position:absolute;z-index:1;width:12.5%;height:12.5%;border-radius:50%;box-shadow:inset 0 0 0 calc(var(--sqpx,60px)*.07) rgba(255,255,255,.75);pointer-events:none;opacity:0}
+/* arcade: the two squares are framed in the mover's colour, light runs behind the piece, and what is taken goes up in a burst */
+#sqs,.lkb{--arc:#38d6f2}
+#sqs.blkmv{--arc:#ff5c50}
+:root[data-pan=arcade] .board:not(.cine) .sq.lm::before{box-shadow:inset 0 0 0 calc(var(--sqpx,60px)*.06) var(--arc)}
+:root[data-pan=arcade] .board:not(.cine):not([style*="--lmc"]) .sq.lm::before{background:none}
+:root[data-pan=arcade] .board:not(.cine):not([style*="--lmc"]) .sq.lm .cr{color:var(--dk)}
+:root[data-pan=arcade] .board:not(.cine):not([style*="--lmc"]) .sq.d.lm .cr{color:var(--lt)}
+.trl{position:absolute;pointer-events:none;transform-origin:0 50%;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--tc) 35%,transparent) 35%,var(--tc))}
+.boom{position:absolute;overflow:hidden;pointer-events:none;opacity:0}
+.boom::before{content:"";position:absolute;inset:-22%;border-radius:50%;background:radial-gradient(circle,#ff8a5c 0 16%,#ff5a2c 17% 34%,#ff7a48 35% 42%,#ff3c10 43% 60%,#ff5324 61%);animation:boom .2s ease-out .12s both}
+@keyframes boom{from{transform:scale(.3)}to{transform:scale(1.15)}}
 </style>
 </head>
 <body>
@@ -6964,6 +6975,7 @@ function drawBoard(anim) {
     h += `<div class="${cls}">${x === 0 ? `<i class="cr r">${s[1]}</i>` : ''}${y === 7 ? `<i class="cr f">${s[0]}</i>` : ''}</div>`;
   }
   if (fresh) { sqs._f = flipped; sqs.innerHTML = h; }
+  sqs.classList.toggle('blkmv', !!lm && lm.color === 'b');
   const have = new Map([...$('pcs').children].map(e => [e._k, e]));
   let p = '';
   for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) {
@@ -6985,8 +6997,14 @@ function drawBoard(anim) {
   for (const e of have.values()) {
     if (dur && (!RM.matches || panSet) && e.classList.contains(anim.color === 'w' ? 'black' : 'white') && !e.classList.contains('trp')) {
       paStop(e); e.classList.remove('anim', 'drag'); e.setAttribute('style', e._s); gone.appendChild(e);
-      e.animate([{opacity: 1}, {opacity: 0}], {duration: dur * 0.3, delay: dur * 0.68, fill: 'forwards'}).onfinish = () => { if (e.parentNode === gone) e.remove(); };
+      e.animate(pan === 'natural' || pan === 'arcade' ? [{transform: e.style.transform + ' scale(1)', opacity: 1}, {transform: e.style.transform + ' scale(.35)', opacity: 0.5}] : [{opacity: 1}, {opacity: 0}], {duration: dur * (pan === 'arcade' ? 0.45 : 0.3), delay: dur * (pan === 'arcade' ? 0.55 : 0.68), fill: 'forwards'}).onfinish = () => { if (e.parentNode === gone) e.remove(); };
     } else e.remove();
+  }
+  if (dur && pan === 'arcade' && gone.firstChild) {
+    const q = document.createElement('i'), g = sq2xy(gone.firstChild.dataset.sq);
+    q.className = 'boom'; q.style.cssText = `left:${g.x * 12.5}%;top:${g.y * 12.5}%;width:12.5%;height:12.5%`;
+    gone.prepend(q);
+    q.animate([{opacity: 0}, {opacity: 1, offset: 0.08}, {opacity: 1, offset: 0.34}, {opacity: 0}], {duration: 490, delay: 120}).onfinish = () => q.remove();
   }
   const np = $('pcs').children.length;
   $('pcs').insertAdjacentHTML('beforeend', p);
@@ -8715,12 +8733,12 @@ async function setPieces(v) {
 }
 // How a piece goes from one square to the other. Three are only quicker or slower; the others have a movement of their own.
 const PANS = ['off', 'slow', 'normal', 'fast', 'natural', 'arcade', 'dynamic', 'fun'], PLAIN = {slow: 500, normal: 180, fast: 100};
-const PLAND = {slow: 0.34, natural: 0.16, arcade: 0.09, dynamic: 0.1, fun: 0.04};
-const PDUR = {slow: 500, normal: 180, fast: 100, dynamic: 180, fun: 90};   // how long it is under way: what it takes fades at the end of that   // when it is put down, for the sound
+const PLAND = {slow: 0.34, natural: 0.11, arcade: 0.15, dynamic: 0.1, fun: 0.04};
+const PDUR = {slow: 500, normal: 180, fast: 100, dynamic: 180, fun: 90, natural: 190, arcade: 240};   // how long it is under way: what it takes fades at the end of that   // when it is put down, for the sound
 let pan = 'normal', panSet = false;
 function setPan(v, own) {
   pan = PANS.includes(v) ? v : RM.matches ? 'off' : 'normal'; panSet = !!own || PANS.includes(v);
-  pickOne('cAni', pan);
+  pickOne('cAni', pan); document.documentElement.dataset.pan = pan;
   document.documentElement.style.setProperty('--pt', (PLAIN[pan] || 180) + 'ms');
 }
 // a, z: from and to, in squares. Transforms only, so that it runs off the main thread.
@@ -8729,8 +8747,11 @@ function slidePiece(el, a, z) {
   const dx = z.x - a.x, dy = z.y - a.y, d = Math.hypot(dx, dy), lean = Math.sign(dx) || 1;
   const P = (t, more = '', up = 0) => `translate(${((a.x + dx * t) * 100).toFixed(1)}%,${((a.y + dy * t - up) * 100).toFixed(1)}%) ${more}`;
   let K, T;
-  if (pan === 'natural') { T = 230 + 26 * d; K = [{transform: P(0, 'scale(1)'), easing: 'cubic-bezier(.45,.05,.5,.95)'}, {transform: P(0.62, 'scale(1.07)'), offset: 0.5, easing: 'cubic-bezier(.3,.4,.3,1)'}, {transform: P(1, 'scale(1)')}]; }
-  else if (pan === 'arcade') { T = 230; const o = 1 + 0.14 / d; K = [{transform: P(0, 'scale(1)'), easing: 'cubic-bezier(.4,0,.9,.7)'}, {transform: P(o, 'scale(1.05)'), offset: 0.52, easing: 'ease-out'}, {transform: P(1 - 0.05 / d, 'scale(1.1,.9)'), offset: 0.76}, {transform: P(1, 'scale(1)')}]; }
+  if (pan === 'natural' || pan === 'arcade') {   // at one steady speed, with something running after it: a shadow, or light
+    T = PDUR[pan]; K = [{transform: P(0)}, {transform: P(1)}];
+    const bl = el.classList.contains('black');
+    if (pan === 'natural') trail(el, a, z, d, T, 85, 0.5, 'rgba(0,0,0,.42)'); else trail(el, a, z, d, T, 125, 0.52, bl ? 'rgba(255,116,108,.92)' : 'rgba(70,214,242,.92)');
+  }
   else if (pan === 'dynamic') {
     // It leans into its way sideways, the more the farther it goes, swings back past upright as it stops, and settles.
     // Straight up or down the board it stays upright.
@@ -8751,6 +8772,16 @@ function slidePiece(el, a, z) {
     return;
   }
   el._pa = el.animate(K.map(k => Object.assign({zIndex: 5}, k)), {duration: T});
+}
+// What runs after a moving piece: a band from where the piece was `lag` ms ago to where it is, so it catches up after the piece has stopped.
+function trail(el, a, z, d, T, lag, wide, colour) {
+  const big = el.parentElement.id === 'pcs', host = big ? $('pcg') : el.parentElement, u = big ? 12.5 : 100 / 3, r = document.createElement('i'), all = T + lag, k = lag / T;
+  r.className = 'trl';
+  r.style.cssText = `--tc:${colour};left:${(a.x + 0.5) * u}%;top:${(a.y + 0.5 - wide / 2) * u}%;width:${d * u}%;height:${wide * u}%;opacity:0`;
+  const turn = `rotate(${Math.atan2(z.y - a.y, z.x - a.x)}rad)`, at = (t, h, ms) => ({transform: `${turn} translateX(${(t * 100).toFixed(1)}%) scaleX(${Math.max(h - t, 0.001).toFixed(3)})`, opacity: 1, offset: ms / all});
+  host.insertBefore(r, big ? null : host.querySelector('piece'));
+  const an = r.animate([at(0, 0, 0), at(0, k, lag), at(1 - k, 1, T), at(1, 1, all)], {duration: all});
+  an.onfinish = an.oncancel = () => r.remove();
 }
 // The square under a landing piece swells for a moment, and a ring runs out from it.
 function landPop(el, z) {
