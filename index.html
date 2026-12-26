@@ -1591,9 +1591,11 @@ button.srw{cursor:pointer}
 .sqgl{position:absolute;overflow:hidden;pointer-events:none;width:12.5%;height:12.5%;opacity:0}
 .sqgl i{position:absolute;inset:-24%;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,color-mix(in srgb,var(--hnd) 66%,#fff) 78%,transparent) 0 40%,color-mix(in srgb,var(--hnd) 58%,transparent) 66%,transparent 71%)}
 :root[data-pan=arcade] .sq.hv::after{background:none;box-shadow:inset 0 0 0 calc(var(--sqpx,60px)*.048) var(--hnd,#38dcff);z-index:1}
-:root[data-pan=arcade] .sq.tg::after{inset:10%;background:radial-gradient(circle closest-side,rgba(255,255,255,.86) 0 28%,rgba(255,255,255,.2) 32%,transparent 85%);animation:lmin .14s ease-out}
+:root[data-pan=arcade] .sq.tg::after{inset:10%;background:radial-gradient(circle closest-side,rgba(255,255,255,.86) 0 28%,rgba(255,255,255,.2) 32%,transparent 85%);animation:dotin .15s cubic-bezier(.2,.8,.4,1)}
+.sq.tgx::after{content:"";position:absolute;inset:10%;border-radius:50%;background:radial-gradient(circle closest-side,rgba(255,255,255,.86) 0 28%,rgba(255,255,255,.2) 32%,transparent 85%);animation:dotin .15s ease-in reverse both}
+@keyframes dotin{from{transform:scale(.25);opacity:0}}
 :root[data-pan=arcade] .sq.tc::after{box-shadow:inset 0 0 0 calc(var(--sqpx,60px)*.075) rgba(255,255,255,.6),inset 0 0 calc(var(--sqpx,60px)*.2) rgba(255,255,255,.35);animation:lmin .14s ease-out}
-:root[data-pan=arcade] .sq:is(.tg,.tc).hv::after{inset:0;border-radius:0;animation:none;background:radial-gradient(circle closest-side,rgba(255,255,255,.86) 0 22%,rgba(255,255,255,.2) 26%,transparent 68%);box-shadow:inset 0 0 0 calc(var(--sqpx,60px)*.048) var(--hnd,#38dcff)}
+:root[data-pan=arcade] .sq:is(.tg,.tc).hv::after{inset:0;border-radius:0;background:radial-gradient(circle closest-side,rgba(255,255,255,.86) 0 22%,rgba(255,255,255,.2) 26%,transparent 68%);box-shadow:inset 0 0 0 calc(var(--sqpx,60px)*.048) var(--hnd,#38dcff)}
 :root[data-pan=arcade] .sq.tc.hv::after{background:none}
 </style>
 </head>
@@ -5290,6 +5292,7 @@ function go(anim) {
     if (cine.kind) { cancelAnimationFrame(restF); clearTimeout(restT); restF = restT = 0; cine.rest = true; } else restSoon();
   }
   if (anim) {
+    stillFor(320);
     const knock = () => moveSound(anim, slid ? (CINE[ck].pre + CINE[ck].T) / 1000 : laid ? 0 : PLAND[pan] || 0, !!ck);
     if (slid && cine.raf) cine.start.push(knock); else knock();
   }
@@ -7010,7 +7013,7 @@ function drawBoard(anim) {
     if (s === sel) cls += ' sel';
     if (targets.has(s)) cls += c.get(s) ? ' tc' : ' tg';
     if (s === kingSq) cls += ' chk';
-    if (!fresh) { const q = sqs.children[y * 8 + x]; if (q.className !== cls) q.className = cls; continue; }
+    if (!fresh) { const q = sqs.children[y * 8 + x]; if (q.className !== cls) { const out = pan === 'arcade' && !reel.on && !(anim && s === anim.to) && !cls.includes(' tg') && q.classList.contains('tg') && !RM.matches; q.className = cls; if (out) { q.classList.add('tgx'); setTimeout(() => q.classList.remove('tgx'), 150); } } continue; }
     h += `<div class="${cls}">${x === 0 ? `<i class="cr r">${s[1]}</i>` : ''}${y === 7 ? `<i class="cr f">${s[0]}</i>` : ''}</div>`;
   }
   if (fresh) { sqs._f = flipped; sqs.innerHTML = h; }
@@ -7169,8 +7172,11 @@ function drawBadge() {
   if ((fresh || changed) && (!RM.matches || reel.on)) { el.classList.remove('pop', 'hop'); void getComputedStyle(el).opacity; el.classList.add(fresh ? 'pop' : 'hop'); }
   if (fresh && !reel.on && performance.now() - fxArm < 2500) { fxArm = -Infinity; moveFx(mv, r); }
 }
+let bRect = null;   // where the board is, while a piece is in hand
+for (const n of ['scroll', 'resize']) window.addEventListener(n, () => { bRect = null; }, {capture: true, passive: true});
+const boardAt = () => drag ? bRect = bRect || board.getBoundingClientRect() : board.getBoundingClientRect();
 function evSq(e) {
-  const r = board.getBoundingClientRect();
+  const r = boardAt();
   const x = Math.floor((e.clientX - r.left) / r.width * 8), y = Math.floor((e.clientY - r.top) / r.height * 8);
   return x < 0 || x > 7 || y < 0 || y > 7 ? null : xy2sq(x, y);
 }
@@ -7260,11 +7266,13 @@ board.addEventListener('pointerdown', e => {
   if (sel && targets.has(s)) { tryMove(sel, s); return; }
   const c = new Chess(curNode().fen), p = c.get(s);
   if (p && p.color === c.turn()) {
+    const was = sel === s;
     sel = s;
     targets = new Set(c.moves({square: s, verbose: true}).map(m => m.to));
     drawBoard();
     const el = $('pcs').querySelector(`piece[data-sq="${s}"]`);
-    if (el) { drag = {s, el, id: e.pointerId, moved: false, x0: e.clientX, y0: e.clientY, touch: e.pointerType !== 'mouse', hv: null, col: p.color}; board.style.setProperty('--hnd', SIDEC[p.color]); try { board.setPointerCapture(e.pointerId); } catch (err) {}
+    bRect = null;
+    if (el) { drag = {s, el, was, id: e.pointerId, moved: false, x0: e.clientX, y0: e.clientY, touch: e.pointerType !== 'mouse', hv: null, col: p.color}; board.style.setProperty('--hnd', SIDEC[p.color]); try { board.setPointerCapture(e.pointerId); } catch (err) {}
       if (!drag.touch) { holdAt(e); haloOn(p.color); holdAt(e); } }   // under the mouse it comes to the pointer as it is pressed
   } else if (sel) { clearSel(); drawBoard(); }
 });
@@ -7277,7 +7285,8 @@ board.addEventListener('pointermove', e => {
 // The piece in hand, drawn at the pointer.
 function holdAt(e) {
   paStop(drag.el); drag.el.classList.add('drag');
-  const r = board.getBoundingClientRect(), sz = r.width / 8;
+  stillFor(260);
+  const r = boardAt(), sz = r.width / 8;
   // The piece is centred on the pointer, above the arrows. Its lift (the scale) is part of the same
   // transform, after the move, so it grows about the piece's own middle; the scale property would grow
   // it about its home square in the corner and stretch the move too, more the farther from that corner.
@@ -7295,13 +7304,14 @@ function ringSq(s, on) {
 }
 board.addEventListener('pointerup', e => {
   if (!drag || e.pointerId !== drag.id) return;
-  const d = drag;
+  const d = drag, s = evSq(e);
   drag = null;
   board.classList.remove('dragging');
   ringSq(d.hv, false); haloOff();
-  if (!d.moved) { d.el.classList.remove('drag'); if (d.el._s) d.el.setAttribute('style', d.el._s); glow(d.s, d.col); return; }
-  const s = evSq(e);
-  if (s && targets.has(s)) tryMove(d.s, s, true); else drawBoard();
+  if (!d.moved) { d.el.classList.remove('drag'); if (d.el._s) d.el.setAttribute('style', d.el._s); if (d.was) { clearSel(); drawBoard(); } glow(d.s, d.col); return; }
+  if (s && targets.has(s)) { tryMove(d.s, s, true); return; }
+  if (s === d.s && d.was) clearSel();
+  drawBoard(); glow(d.s, d.col);
 });
 board.addEventListener('pointercancel', () => { if (drag) { ringSq(drag.hv, false); haloOff(true); drag = null; board.classList.remove('dragging'); drawBoard(); } });
 let wheelT = 0;
@@ -8078,13 +8088,16 @@ function restSoon() {
   cancelAnimationFrame(restF); clearTimeout(restT); restT = 0;
   restF = requestAnimationFrame(() => { restF = 0; restT = setTimeout(() => { drawArrows(); drawBadge(); drawRest(); }, 0); });
 }
+// A piece moving in the hand, or on its way to its square: what the engines send meanwhile waits until it is still.
+let stillT = 0;
+const stillFor = ms => { stillT = Math.max(stillT, performance.now() + ms); };
 let raf = 0, slowDirty = false;
-function sched() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (restF || restT) return; if (cine.kind || reel.on) { cine.held = true; return; } schedAt = performance.now(); drawEval(); drawEngine(); drawArrows(); drawBadge(); drawCard(); if (cardNew && follow) listScroll(); }); }
+function sched() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (restF || restT) return; if (cine.kind || reel.on) { cine.held = true; return; } const w = stillT - performance.now(); if (w > 0) { if (!engT) engT = setTimeout(() => { engT = 0; sched(); }, w + 10); return; } schedAt = performance.now(); drawEval(); drawEngine(); drawArrows(); drawBadge(); drawCard(); if (cardNew && follow) listScroll(); }); }
 // What an engine sends (dozens of lines a second) redraws the page four times a second at most.
 let schedAt = 0, engT = 0;
 function engSched() { if (!engT) engT = setTimeout(() => { engT = 0; sched(); }, Math.max(0, 250 - (performance.now() - schedAt))); }
 function dirty() { slowDirty = true; }
-setInterval(() => { if (slowDirty && game && !cine.kind && !reel.on && !document.hidden && performance.now() - snd.input > 350) { slowDirty = false; drawList(false); drawMvs(); drawReview(); drawGraph(); drawPlayers(); sched(); } }, 700);
+setInterval(() => { if (slowDirty && game && !cine.kind && !reel.on && !document.hidden && performance.now() - snd.input > 350 && performance.now() > stillT) { slowDirty = false; drawList(false); drawMvs(); drawReview(); drawGraph(); drawPlayers(); sched(); } }, 700);
 
 /* ---------- the edit: the whole game as a chess edit video ---------- */
 // "edit" plays the game through the way chess edits on social media do. The title slams in with the board; the moves run by
@@ -8837,7 +8850,7 @@ function haloOff(now) {
   const h = haloEl; haloEl = null;
   if (!h) return;
   if (now) { h.remove(); return; }
-  h.firstChild.animate([{transform: 'scale(1)', opacity: 1}, {transform: 'scale(.6)', opacity: 0}], {duration: 110, easing: 'ease-in', fill: 'forwards'}).onfinish = () => h.remove();
+  h.firstChild.animate([{transform: 'scale(1)', opacity: 1}, {transform: 'scale(.72)', opacity: 0.85, offset: 0.7}, {transform: 'scale(.6)', opacity: 0}], {duration: 120, easing: 'ease-in', fill: 'forwards'}).onfinish = () => h.remove();
 }
 // Light filling a square from its middle and dying away: a piece put down on it by hand, or picked with a click.
 function glow(sq, col) {
