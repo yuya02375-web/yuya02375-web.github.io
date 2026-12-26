@@ -6763,6 +6763,8 @@ function sKit(x, S, i) {
         if (env) k.env(f.frequency, Math.max(0, t), o.lp);
         nodes.push(f);
       }
+      if (o.eq) for (const [f, db, q] of o.eq) { const e = k.filt('peaking', f, q || 1); e.gain.value = db; nodes.push(e); }
+      if (o.amp) nodes.push(k.amp(Math.max(0, t - 0.004), [[0, 1]].concat(o.amp)));
       if (o.drive) nodes.push(k.drive(o.drive));
       nodes.push(g);
       if (o.pan) nodes.push(k.pan(o.pan));
@@ -6817,6 +6819,16 @@ function sAir(k, t, len, peak, f0, f1, v) {
 }
 // A piece put down: a recording of the piece (the body of the sound) with another set's crisp put-down
 // over it, highpassed (its snap), a moment later.
+// A piece put down as heard on a good board: one short, full, dry knock. The recording's body is lifted, its
+// tick and rattle are cut off the top, and its ring is closed within some hundredths of a second.
+const TIGHT = [[0.012, 1.15], [0.024, 0.8, 'x'], [0.047, 0.13, 'x'], [0.16, 0.05, 'x'], [0.2, 0.0001, 'x']];
+const BODY = {p1: [[470, 9]], p2: [[320, -6, 1.2], [900, 4]], p3: [[470, 9]], p4: [[450, 9]], p5: [[400, -3], [900, 3]], p6: [[500, 9], [180, -4]], p7: [[220, -7], [800, 10]]};
+const sThock = (k, p, t = 0, v = 1, o = {}) => k.smp(p, t, Object.assign({v, lp: 2300, eq: BODY[p], amp: TIGHT}, o));
+// The crack of wood on wood that goes with a capture and a check.
+const sKnock = (k, t = 0, v = 1, o = {}) => {
+  k.smp('cap', t, {v: 0.62 * v, hp: 450, lp: 4200, eq: [[1500, 6]], amp: [[0.013, 1], [0.034, 0.24, 'x'], [0.07, 0.03, 'x'], [0.12, 0.0001, 'x']]});
+  k.smp('knock', t, Object.assign({v: 0.9 * v, eq: [[600, 11]], lp: 6500}, o));
+};
 const sPut = (k, p, t = 0, v = 1) => { k.smp(p, t, {v, wet: 1}); k.smp('click', t + 0.002, {v: 0.4 * v, hp: 1200, wet: 1}); };
 // The harp running up the C major chord from t, a note every dt seconds, from left to right; with top,
 // on to the C an octave up.
@@ -6831,36 +6843,21 @@ const sArp = (k, t, dt, v, top, echo = 0.12) => {
 // and a miss (C minor).
 const SOUNDS = {
   // the pieces: a recording of a real one each time, a different one for each variant
-  move: {len: 0.45, vol: 0.95, vars: 6, vary: 0.03, room: ['box', 0.16], hall: 0.03, make: (k, i) => { k.smp('p' + (i + 1), 0, {wet: 1}); k.smp('click', 0.002, {v: 0.2, hp: 1200, wet: 1}); }},
-  capture: {len: 0.5, vol: 0.84, vars: 5, vary: 0.03, room: ['box', 0.16], hall: 0.035, make: (k, i) => {
-    // the capturing piece knocks the other off, wood on wood, and is put down hard
-    k.smp('knock', 0, {v: 0.55, wet: 1});
-    k.smp('cap', 0.003, {v: 0.7, wet: 1});
-    k.smp('p' + ((i + 3) % 7 + 1), 0.018 + 0.008 * k.rnd(), {v: 0.95, wet: 1});
+  move: {len: 0.26, vol: 0.92, vars: 3, vary: 0.012, make: (k, i) => { sThock(k, ['p1', 'p3', 'p4'][i]); sThock(k, 'p5', 0, 0.45); }},
+  capture: {len: 0.34, vol: 0.98, vars: 3, vary: 0.012, make: (k, i) => { sKnock(k); sThock(k, ['p1', 'p3', 'p4'][i], 0.001, 0.65, {lp: 4000}); sThock(k, 'p5', 0.001, 0.6); }},
+  check: {len: 0.34, vol: 1, vars: 2, vary: 0.01, make: (k, i) => {   // two in one: down, and a sharp knock on top of it
+    sThock(k, ['p1', 'p4'][i], 0, 0.4); sKnock(k, 0.011, 0.9); sThock(k, 'p3', 0.011, 0.8, {rate: 1.12, lp: 3600});
   }},
-  check: {len: 1.5, vol: 1.25, vars: 3, vary: 0.015, room: ['box', 0.1], hall: 0.06, make: (k, i) => {
-    sPut(k, 'p' + (i * 2 + 1));
-    // and a small bell: the king is in check
-    k.smp('glockG', 0.012, {v: 0.2, pan: 0.15});
-    k.smp('glockC', 0.016, {v: 0.06, pan: -0.2});
+  castle: {len: 0.36, vol: 0.92, vars: 2, vary: 0.012, make: (k, i) => {   // the king, and right after it the rook
+    sThock(k, ['p4', 'p1'][i], 0, 0.3); k.smp('slide', 0.015, {v: 0.05, hp: 300, lp: 5000, start: true, dur: 0.07, fade: 0.03});
+    sThock(k, ['p3', 'p4'][i], 0.092, 1); sThock(k, 'p5', 0.092, 0.55);
   }},
-  castle: {len: 0.6, vol: 0.8, vars: 3, vary: 0.02, room: ['box', 0.1], hall: 0.02, make: (k, i) => {
-    sPut(k, 'p' + (i + 2));   // the king
-    k.smp('slide', 0.03, {v: 0.22, hp: 300, start: true, dur: 0.14, fade: 0.05});   // the rook drawn over
-    sPut(k, 'p' + (i + 4), 0.16 + 0.02 * k.rnd(), 0.85);   // and put down
+  promote: {len: 0.42, vol: 1, make: k => {   // down as a pawn, and up again as a queen
+    sThock(k, 'p5', 0, 0.3); sThock(k, 'p1', 0.056, 0.9, {rate: 1.18, lp: 4200}); sThock(k, 'p4', 0.056, 0.7, {rate: 0.8}); sKnock(k, 0.056, 0.35);
   }},
-  promote: {len: 2.3, vol: 1.12, room: ['box', 0.1], hall: 0.12, echo: [0.12, 0.28], make: k => {
-    sPut(k, 'p5');
-    // the harp running up the chord into a bell, a glissando under it
-    k.smp('gup', 0.03, {v: 0.25, start: true});
-    sArp(k, 0.04, 0.05, 0.45, true);
-    k.smp('glockC', 0.19, {v: 0.3, pan: 0.2, echo: 0.4});
-  }},
-  mate: {len: 3, vol: 1.7, room: ['box', 0.12], hall: 0.2, make: k => {
-    // the piece put down hard, and the chord
-    k.smp('p7', 0, {wet: 1}); k.smp('knock', 0.001, {v: 0.4, wet: 1});
-    k.smp('timp', 0.004, {v: 0.5});
-    sArp(k, 0.02, 0.06, 0.45, true);
+  mate: {len: 0.75, vol: 1.12, make: k => {   // the last piece, and two low knocks: it is over
+    sKnock(k, 0, 0.9); sThock(k, 'p1', 0.001, 0.8, {lp: 4000});
+    for (const [t, v] of [[0.19, 0.85], [0.315, 1]]) { sThock(k, 'p5', t, v, {rate: 0.86, lp: 1500, eq: [[380, 7]]}); sThock(k, 'p2', t, 0.6 * v, {rate: 1.05, lp: 1500}); }
   }},
   // the big moments: few notes, clean ones, each with room to ring
   brill: {len: 3, vol: 1.7, hall: 0.24, echo: [0.21, 0.22], make: k => {
@@ -6946,7 +6943,7 @@ const SOUNDS = {
     k.smp('glockC', 0.21, {v: 0.3, echo: 0.3});
   }},
   close: {len: 1.8, vol: 1.47, hall: 0.14, make: k => { k.smp('harpG', 0, {pan: -0.2}); k.smp('harpE', 0.14, {pan: 0.2}); }},
-  wrong: {len: 0.8, vol: 1.24, room: ['box', 0.12], hall: 0.03, make: k => { k.smp('log', 0, {pan: -0.1}); k.smp('log', 0.15, {rate: 0.89, pan: 0.1}); }},
+  wrong: {len: 0.5, vol: 1.1, make: k => { k.smp('log', 0, {lp: 2600, amp: [[0.02, 1], [0.07, 0.3, 'x'], [0.16, 0.05, 'x'], [0.26, 0.0001, 'x']]}); k.smp('log', 0.13, {rate: 0.87, lp: 2600, amp: [[0.02, 1], [0.07, 0.3, 'x'], [0.16, 0.05, 'x'], [0.26, 0.0001, 'x']]}); }},
   // the score
   fanfare: {len: 3.4, vol: 1.6, hall: 0.24, echo: [0.2, 0.22], make: k => {
     // the harp's chord run up, then again higher into the bells, the horn holding it
@@ -8737,7 +8734,8 @@ async function setPieces(v) {
 }
 // How a piece goes from one square to the other. Three are only quicker or slower; the others have a movement of their own.
 const PANS = ['off', 'slow', 'normal', 'fast', 'natural', 'arcade', 'dynamic', 'fun'], PLAIN = {slow: 500, normal: 180, fast: 100};
-const PLAND = {slow: 0.34, natural: 0.11, arcade: 0.15, dynamic: 0.1, fun: 0.04};
+// The knock comes as the piece sets off, whatever its way: heard at once, it feels quick.
+const PLAND = {};
 const PDUR = {slow: 500, normal: 180, fast: 100, dynamic: 180, fun: 90, natural: 190, arcade: 240};   // how long it is under way: what it takes fades at the end of that   // when it is put down, for the sound
 let pan = 'normal', panSet = false;
 function setPan(v, own) {
