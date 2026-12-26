@@ -5954,22 +5954,30 @@ void main(){
   gl_FragColor=vec4(min(max(c,0.),vec3(1.)),clamp(al,0.,1.));
 }`],
     spark: [`
-attribute vec2 a;attribute vec4 n;uniform vec2 C,V;uniform float Z,T,SP,GR,GA,CNT,LF,DU;varying vec2 u;varying float k,s;
+attribute vec3 a,m;attribute vec4 n;uniform vec2 C,V;uniform float Z,T,SP,GR,GA,CNT,LF;varying vec2 u;varying float k,s,L,y;
+vec2 fly(vec2 v,float r,float g,float t){float h=(1.-exp(-r*t))/r;return v*h-vec2(0.,g*(t-h)/r);}
+vec2 at(float t){
+  float an=n.x*6.28318;an+=.3*sin(an*3.+1.)+.16*sin(an*7.);vec2 e=vec2(cos(an),sin(an));
+  if(GA>0.){float o=1.-clamp(t/LF,0.,1.);return e*(.35+3.6*(.4+n.y)*o*o);}
+  if(m.x>1.5)return e*(.25+.5*n.y)+fly(e*(1.+3.5*n.y)*SP,2.6,-.35,t)+vec2(sin(t*4.+m.y*40.),cos(t*3.1+m.z*40.))*.13*t;
+  float v=(3.4+16.*pow(n.y,2.2))*(.4+.6*fract(n.w*53.))*SP,r=3.2,g=GR*5.,tb=(.12+.2*n.z)*LF;vec2 v0=e*v+vec2(0.,1.3*SP);
+  if(m.x<.5)return e*.3+fly(v0,r,g,t);
+  float b=m.y*6.28318;vec2 w=v0*exp(-r*tb)*.8+vec2(cos(b),sin(b))*(.5+5.5*m.z*m.z)*SP;return e*.3+fly(v0,r,g,tb)+fly(w,5.,g,t);
+}
 void main(){
-  float dust=step(.64,n.w),life=mix(.45+.75*n.z,.9+1.1*n.z,dust)*LF,t=T-n.z*.05,sd=n.w*43.;s=n.w;k=t/life;u=a;
-  if(t<0.||k>=1.||n.x*1.>1.||fract(n.w*97.)>CNT||DU>dust){gl_Position=vec4(9.);return;}
-  float an=n.x*6.28318,v=mix(3.+13.*n.y*n.y,.8+2.6*n.y,dust)*SP,dr=mix(3.4,1.7,dust),f=exp(-dr*t);vec2 e=vec2(cos(an),sin(an));
-  vec2 p=e*(.38+v*(1.-f)/dr),w=e*v*f;
-  if(GA>0.){float o=1.-k;p=e*(.35+3.6*(.4+n.y)*o*o);w=-e*8.*o*(.3+n.y);}
-  p.y-=GR*t*t*(1.-.7*dust);w.y-=2.*GR*t;
-  p+=vec2(sin(t*5.+sd),cos(t*4.3+sd*1.7))*.1*t*(1.+dust);
-  float wd=max(mix(.013+.017*n.y,.03+.05*n.y*n.y,dust)*(1.-.5*k)*(1.+.5*GA),1.1/Z);vec2 dir=length(w)>.01?normalize(w):vec2(1.,0.),nm=vec2(-dir.y,dir.x);
-  float ln=mix(clamp(length(w)*.075,0.,1.5),0.,dust);
-  vec2 q=p+nm*a.x*wd+dir*(a.y>0.?wd:-wd-ln);
-  gl_Position=vec4((C+q*Z)/V*2.-1.,0.,1.);
-}`, HEAD + `varying vec2 u;varying float k,s;uniform vec3 A,H,A2;uniform float NB,I,T;
-void main(){float x=1.-abs(u.x),y=.5+.5*u.y,rd=max(0.,1.-length(u)),b=s>.64?rd*rd*rd+smoothstep(.7,.95,rd)*.9:smoothstep(0.,1.,x)*pow(y,1.8)*smoothstep(1.,.9,y),o=(1.-k)*(1.-k*k)*(.72+.28*sin(T*34.+s*80.));
-vec3 c=mix(mix(H,A,clamp(k*2.6+.12,0.,1.)),A2,clamp(k*1.7-.7,0.,1.));float v=b*o*(s>.64?1.5:2.4)*I;gl_FragColor=vec4(min(c*v,vec3(1.)),clamp(v,0.,1.)*NB);}`],
+  float em=step(1.5,m.x),ch=step(.5,m.x)*(1.-em),tb=(.12+.2*n.z)*LF;
+  float life=m.x<-.5?tb:em>0.?(.7+1.2*n.z)*LF:ch>0.?(.1+.3*fract(m.y*7.+m.z*3.))*LF:(.22+.75*n.z*n.z)*LF,t=T-n.w*.03-(ch>0.?tb:0.)-em*m.y*.25;
+  k=t/life;s=n.w;u=vec2(0.);L=0.;y=0.;
+  if(t<0.||k>=1.||fract(n.w*97.)>CNT){gl_Position=vec4(9.);return;}
+  float hw=max((em>0.?.006+.009*m.z*m.z:ch>0.?.0055:.006+.012*n.y*m.z*m.z)*(1.-.5*k),.55/Z)*5.,sh=em>0.?.02:.045+.04*m.z*(1.-em),t0=max(0.,t-sh),q=mix(t0,t,a.y);
+  vec2 p=at(q),d=at(q+.003)-at(max(0.,q-.003));d=length(d)>1e-5?normalize(d):vec2(1.,0.);
+  {float l=distance(at(t),at(t0));hw=max(hw*mix(.45,1.,smoothstep(.02,.22,l)),2.75/Z);L=l/hw;}y=a.y;u=vec2(a.x,a.y*L+a.z);
+  p+=(vec2(-d.y,d.x)*a.x+d*a.z)*hw;
+  gl_Position=vec4((C+p*Z)/V*2.-1.,0.,1.);
+}`, HEAD + `varying vec2 u;varying float k,s,L,y;uniform vec3 A,H,A2;uniform float NB,I,T;
+void main(){float r=length(vec2(u.x,max(0.,max(-u.y,u.y-L)))),z=max(0.,1.-r),f=L<.6?1.:.06+.94*y*sqrt(y),cw=L<.6?.24:mix(.09,.25,y),core=smoothstep(cw+.09,max(0.,cw-.05),r)*f,halo=z*z*z*(.2+.35*y*y)*f,h=clamp(k*1.15+(1.-y)*.3,0.,1.);
+float o=min(1.,(1.-k)*2.2)*(.8+.2*sin(T*47.+s*300.));vec3 g=mix(A,A2,smoothstep(.3,.95,h)),c=mix(H,g,smoothstep(.12,.62,h));
+vec3 q=(c*core*1.9+g*halo)*o*I;gl_FragColor=vec4(min(q,vec3(1.)),clamp((core*.9+halo*.35)*o*I,0.,1.)*max(NB,.6));}`],
     shard: [`
 attribute vec2 a,m;attribute vec4 n;uniform vec2 C,V,D;uniform float Z,T,ROT,SC,LF;varying vec2 u;varying float o,lt;
 void main(){
@@ -6005,7 +6013,11 @@ void main(){
       for (const k in SRC) P[k] = prog(...SRC[k]);
       B.quad = buf([-1, -1, 3, -1, -1, 3]);
       const s = [], r = Math.random;
-      for (let i = 0; i < SPN; i++) { const n = [r(), r(), r(), r()]; for (const c of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) s.push(...c, ...n); }
+      const G = 6, one = (n, m) => { for (let j = 0; j < G; j++) for (const [x, y] of [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]]) s.push(x, (j + y) / G, j + y === 0 ? -1 : j + y === G ? 1 : 0, ...m, ...n); };
+      // -1: one that bursts, 1: what comes of it, 0: a plain spark, 2: an ember
+      for (let i = 0; i < 26; i++) { const n = [r(), 0.45 + 0.5 * r(), r(), r()], z = r(); one(n, [-1, 0, z]); for (let j = 0; j < 5; j++) one(n, [1, r(), r()]); }
+      for (let i = 0; i < SPN - 26 * 6 - 44; i++) one([r(), r(), r(), r()], [0, r(), r()]);
+      for (let i = 0; i < 44; i++) one([r(), r(), r(), r()], [2, r(), r()]);
       B.spark = buf(s);
       // a piece's picture cut up: a grid of 4 × 4 with its corners moved about, each cell in two
       const N = 4, pt = [], t = [];
@@ -6048,7 +6060,7 @@ void main(){
       gl.bindTexture(gl.TEXTURE_2D, it.lamp ? it.lamp.t : dark.t);
     }
     if (it.k === 'scene' || it.k === 'crack') { use(p, B.quad, 2, [['a', 2, 0]]); set(p, o); gl.drawArrays(gl.TRIANGLES, 0, 3); }
-    else if (it.k === 'spark') { use(p, B.spark, 6, [['a', 2, 0], ['n', 4, 2]]); set(p, o); gl.drawArrays(gl.TRIANGLES, 0, SPN * 6); }
+    else if (it.k === 'spark') { use(p, B.spark, 10, [['a', 3, 0], ['m', 3, 3], ['n', 4, 6]]); set(p, o); gl.drawArrays(gl.TRIANGLES, 0, SPN * 36); }
     else if (it.tx) { use(p, B.shard, 8, [['a', 2, 0], ['m', 2, 2], ['n', 4, 4]]); if (it.tx !== 1) gl.bindTexture(gl.TEXTURE_2D, it.tx); set(p, o); gl.drawArrays(gl.TRIANGLES, 0, B.shardN); }
   }
   // a program's first run is the slow one: out of sight, so that the first big moment does not wait for it
@@ -6149,7 +6161,7 @@ void main(){
     scene(P, o) { return add(o.crk ? 'crack' : 'scene', P, o.life || 1.6, {L: o.life || 1.6, S: Math.random() * 40, I: o.i || 1, NB: o.nb ? 1 : 0, RR: o.reach || 7.6, RAY: o.ray || 0, CRK: o.crk || 0, A: rgb(o.c), H: rgb(o.hot || '#ffffff')}, {dl: o.dl || 0, lamp: o.lamp || null}); },
     lamp,
     // n: how many of them (a part of all); gather: they come in to P instead
-    sparks(P, o) { return add('spark', P, o.gather ? o.life : 2.1 * (o.life || 1), {SP: o.sp || 1, GR: o.g == null ? 1.1 : o.g, GA: o.gather ? 1 : 0, CNT: o.n || 1, DU: o.dust ? 0.5 : 0, LF: o.gather ? o.life : o.life || 1, A: rgb(o.c), A2: rgb(o.c2 || o.c), H: rgb(o.hot || '#ffffff'), NB: o.nb ? 1 : 0, I: o.i || 1}, {dl: o.dl || 0}); },
+    sparks(P, o) { return add('spark', P, o.gather ? o.life : 2.1 * (o.life || 1), {SP: o.sp || 1, GR: o.g == null ? 1.1 : o.g, GA: o.gather ? 1 : 0, CNT: o.n || 1, LF: o.gather ? o.life : o.life || 1, A: rgb(o.c), A2: rgb(o.c2 || o.c), H: rgb(o.hot || '#ffffff'), NB: o.nb ? 1 : 0, I: o.i || 1}, {dl: o.dl || 0}); },
     // the piece el breaks up at P, thrown on in the direction dir (on the screen), turned by rot (degrees)
     shatter(P, el, dir, rot, o = {}) {
       if (!init()) return false;
@@ -6180,7 +6192,7 @@ function spotFx(mv, r) {
   if (!v || !gpu.ok()) return;
   const g = sq2xy(mate ? kingSq(mv.after) : mv.to), z = board.clientWidth / 8, P = {x: (g.x + 0.5) * z, y: (g.y + 0.5) * z, z}, c = mate ? '#ffc933' : CINE[r.cls].neon, bad = !!v[3] && !mate, dl = laid ? 0 : (PDUR[pan] || 180) / 1000;
   gpu.scene(P, {c, hot: bad ? '#ffd9a0' : '#ffffff', ray: v[0] * 0.8, crk: v[3] || 0, nb: true, i: v[2] * 0.8, life: mate ? 1.5 : 1.1, dl, reach: mate ? 5 : 2.6, lamp: gpu.lamp(mate ? kingSq(mv.after) : mv.to)});
-  gpu.sparks(P, {c, c2: bad ? '#5a0a10' : c, n: v[1] * 0.6, sp: 0.62, life: 0.85, nb: true, i: 0.9, dl, g: bad ? 1.8 : 0.7});
+  gpu.sparks(P, {c: bad ? '#ff6a2c' : '#ffc45a', c2: bad ? '#8a1206' : '#c23c0a', hot: bad ? '#ffe9c8' : '#fffaf0', n: v[1] * 0.6, sp: 0.62, life: 0.85, nb: true, i: 0.9, dl, g: bad ? 1.8 : 0.7});
 }
 function moveFx(mv, r) {
   const cn = cineNext && cineNext.mv === mv && performance.now() - cineNext.at < 200 ? cineNext : null;
@@ -6565,7 +6577,7 @@ function cineHit(K, P, PK, sd, re, lamp) {
     const life = K.hold / 1000 + 0.05, hot = '#fff1dc', M = PK || P, dl = PK ? sd : 0;
     if (PK) { gpu.scene(P, {c: K.neon, hot, nb, ray: 0.35, crk: 0, i: 0.7, life: sd + 0.25}); }
     gpu.scene(M, {c: K.neon, hot, nb: false, dl, life: life - dl, lamp, ray: 1, crk: nb ? K.reel ? 0.6 : 1 : PK ? 0.8 : 0});
-    gpu.sparks(M, {c: K.neon, c2: nb ? '#3a0508' : K.neon, hot, nb, dl, dust: true, sp: 0.7, n: K.reel ? 0.25 : 0.4, life: 1.3, g: nb ? 1.6 : 0.7});
+    gpu.sparks(M, {c: nb ? '#ff6a2c' : '#ffc45a', c2: nb ? '#8a1206' : '#c23c0a', hot: nb ? '#ffe9c8' : '#fffaf0', nb, dl, sp: 1.05, n: K.reel ? 0.6 : 1, life: 1.15, g: 1.1});
     if (PK) for (let i = 0; i < (K.bolts || 0); i++) pfx.bolt([PK.x / PK.W, PK.y / PK.H], K.neon, sd + i * 0.15);
     return;
   }
