@@ -6632,7 +6632,7 @@ const sRand = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 1
 // the vibraphone (F4), a zap, the harp (C5, E5, G5, and a glissando up and one down), the cellos
 // trembling (C), the tuba (F2), a trombone (F3), the horn (C4), a trumpet (G4 short, twice; D5 short;
 // G4 held). Two whooshes of a stick through the air. Where they come from: README.
-const SMP = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'knock', 'click', 'cap', 'slide', 'bd', 'bd2', 'timpL', 'timp', 'timpH', 'crash', 'swell', 'gong', 'btree', 'glockC', 'glockG', 'snare', 'log', 'vib', 'zap', 'gup', 'gdown', 'harpC', 'harpE', 'harpG', 'cello', 'tuba', 'tbn', 'horn', 'tpt1', 'tpt2', 'tptD', 'tptL', 'whoosh', 'swosh'];
+const SMP = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'knock', 'click', 'cap', 'slide', 'bd', 'gong', 'snare', 'log', 'zap', 'tuba', 'tbn', 'whoosh', 'swosh'];
 // How far a recording is off the note it stands for, as a rate (measured): the harp's E and G, the
 // glockenspiel and the trumpet a little sharp or flat, the timpani and the vibraphone tuned to a note.
 const TUNE = {harpE: 1.0065, harpG: 1.0025, glockC: 0.991, glockG: 0.993, tpt1: 0.995, tpt2: 0.995, tptL: 0.995, tptD: 0.987, horn: 1.006, timpL: 0.965, timp: 0.921, vib: 1.024};
@@ -6824,18 +6824,64 @@ function sAir(k, t, len, peak, f0, f1, v) {
 const TIGHT = [[0.012, 1.15], [0.024, 0.8, 'x'], [0.047, 0.13, 'x'], [0.16, 0.05, 'x'], [0.2, 0.0001, 'x']];
 const BODY = {p1: [[470, 9]], p2: [[320, -6, 1.2], [900, 4]], p3: [[470, 9]], p4: [[450, 9]], p5: [[400, -3], [900, 3]], p6: [[500, 9], [180, -4]], p7: [[220, -7], [800, 10]]};
 const sThock = (k, p, t = 0, v = 1, o = {}) => k.smp(p, t, Object.assign({v, lp: 2300, eq: BODY[p], amp: TIGHT}, o));
+// A note of glass: a few partials, the high ones gone first, each a pair a hair apart on either side, so that it
+// shimmers and is wide. f: its pitch, len: how long it rings.
+const GLASS = [[1, 1, 1], [2.001, 0.34, 0.62], [3.01, 0.13, 0.4], [4.16, 0.09, 0.22], [6.8, 0.035, 0.1]];
+function sGlass(k, t, f, v, len, wide = 0.5) {
+  for (const [r, a, d] of GLASS) for (const side of [-1, 1]) {
+    const o = k.osc('sine', f * r * (1 + side * 0.0011), t, t + len * d + 0.05);
+    k.out(k.line(o, k.amp(t, [[0, 0], [0.004, v * a * 0.5], [len * d, 0.0001, 'x']]), k.pan(side * wide)), 0, 0.25);
+  }
+}
+// A wide chord: every note five saws a little out of tune across the room, through a filter that opens and shuts
+// (lp: an envelope, as env takes it). fall: how many semitones it sinks, as a tape does that is stopped.
+function sWide(k, t, notes, len, v, lp, o = {}) {
+  const flt = k.filt('lowpass', lp[0][1], o.q || 0.8), g = k.amp(t, [[0, 0], [o.in || 0.012, v], [len * 0.35, v * 0.6, 'x'], [len, 0.0001, 'x']]), all = [flt];
+  k.env(flt.frequency, t, lp);
+  if (o.drive) all.push(k.drive(o.drive));
+  k.out(k.line(...all, k.filt('highpass', o.hp || 40, 0.7), g), 0, o.echo || 0);
+  notes.forEach(([f, a]) => [-0.9, -0.45, 0, 0.45, 0.9].forEach((p, j) => {
+    const w = k.osc('sawtooth', f, t, t + len + 0.02), c = [-11, 6, 0, -5, 12][j];
+    w.detune.setValueAtTime(c, t);
+    if (o.fall) { w.detune.setValueAtTime(c, t + 0.06); w.detune.linearRampToValueAtTime(c - o.fall * 100, t + (o.over || len * 0.6)); }
+    k.line(w, k.gain(a / 5), k.pan(f < 140 ? 0 : p), flt);
+  }));
+}
+// A blow as in films and edits: a kick's punch, the crack on top of it, and a low note dropping away under them,
+// driven a little so that small speakers have something of it to play.
+function sBlow(k, t, v, o = {}) {
+  const p = k.osc('sine', 210, t, t + 0.2);
+  k.env(p.frequency, t, [[0, 210], [0.035, 78, 'x'], [0.16, 50, 'x']]);
+  k.out(k.line(p, k.amp(t, [[0, 0], [0.0015, v], [0.05, v * 0.7], [0.17, 0.0001, 'x']]), k.drive(2.6)));
+  k.smp('bd', t, {v: 0.5 * v, hp: 55, amp: [[0.05, 1], [0.2, 0.08, 'x'], [0.3, 0.0001, 'x']]});
+  k.smp('snare', t, {v: 1.1 * v * (o.crack == null ? 1 : o.crack), st: -5, lp: 6500, eq: [[900, 5, 0.8]], amp: [[0.03, 1], [0.12, 0.2, 'x'], [0.24, 0.0001, 'x']]});
+  if (o.crack !== 0.25) {   // its bite: wood splitting, driven
+    k.smp('knock', t, {v: 0.8 * v, st: -9, drive: 3, lp: 5000, amp: [[0.02, 1], [0.1, 0.12, 'x'], [0.2, 0.0001, 'x']]});
+    for (const side of [-0.7, 0.7]) k.out(k.line(k.noise(t, t + 0.4), k.filt('bandpass', 1700 + side * 500, 0.7), k.amp(t, [[0, 0], [0.001, 0.9 * v], [0.05, 0.25 * v, 'x'], [0.35, 0.0001, 'x']]), k.drive(1.8), k.pan(side)));
+  }
+  if (o.sub !== 0) sBoom(k, t + 0.012, o.f0 || 96, o.f1 || 40, o.len || 1.3, 0.3 * v * (o.sub || 1), 3.2);
+  // the dust after it: dark air falling away on both sides
+  if (o.dust !== 0) for (const side of [-0.8, 0.8]) {
+    const b = k.filt('lowpass', 2600, 0.4);
+    k.env(b.frequency, t, [[0, 2600], [0.12, 900, 'x'], [1.1, 160, 'x']]);
+    k.out(k.line(k.noise(t, t + 1.2), b, k.amp(t, [[0, 0], [0.004, 0.3 * v], [0.09, 0.1 * v, 'x'], [1.15, 0.0001, 'x']]), k.pan(side)));
+  }
+}
+// Something fast going by, from one side to the other: air at two heights, over the recording of a stick.
+function sBy(k, t, len, peak, from, f0, f1, v) {
+  for (const [m, a, q] of [[1, 1, 1.1], [0.36, 0.9, 0.8]]) {
+    const b = k.filt('bandpass', f0 * m, q), p = k.pan(from);
+    k.env(b.frequency, t, [[0, f0 * m], [peak, f1 * m, 'x'], [len, f0 * m * 0.7, 'x']]);
+    k.env(p.pan, t, [[0, from * 0.8], [len, -from * 0.8]]);
+    k.out(k.line(k.noise(t, t + len + 0.02), b, k.amp(t, [[0, 0.0001], [peak, v * a, 'x'], [len, 0.0001, 'x']]), p));
+  }
+}
 // The crack of wood on wood that goes with a capture and a check.
 const sKnock = (k, t = 0, v = 1, o = {}) => {
   k.smp('cap', t, {v: 0.62 * v, hp: 450, lp: 4200, eq: [[1500, 6]], amp: [[0.013, 1], [0.034, 0.24, 'x'], [0.07, 0.03, 'x'], [0.12, 0.0001, 'x']]});
   k.smp('knock', t, Object.assign({v: 0.9 * v, eq: [[600, 11]], lp: 6500}, o));
 };
 const sPut = (k, p, t = 0, v = 1) => { k.smp(p, t, {v, wet: 1}); k.smp('click', t + 0.002, {v: 0.4 * v, hp: 1200, wet: 1}); };
-// The harp running up the C major chord from t, a note every dt seconds, from left to right; with top,
-// on to the C an octave up.
-const sArp = (k, t, dt, v, top, echo = 0.12) => {
-  ['harpC', 'harpE', 'harpG'].forEach((n, j) => k.smp(n, t + j * dt, {v, pan: (j - 1) * 0.4, echo}));
-  if (top) k.smp('harpC', t + 3 * dt, {v: v * 0.9, st: 12, pan: 0.45, echo: echo * 2.5});
-};
 // Every sound: len (s, of its buffer), vol (how loud it plays), vars (how many variants), vary (how far
 // its pitch may move from one time to the next), peak (when the riser peaks), room (its own, [one of
 // ROOMS, how much]), hall (how much of it is sent into the shared hall), glue (how hard it is clipped),
@@ -6859,100 +6905,78 @@ const SOUNDS = {
     sKnock(k, 0, 0.9); sThock(k, 'p1', 0.001, 0.8, {lp: 4000});
     for (const [t, v] of [[0.19, 0.85], [0.315, 1]]) { sThock(k, 'p5', t, v, {rate: 0.86, lp: 1500, eq: [[380, 7]]}); sThock(k, 'p2', t, 0.6 * v, {rate: 1.05, lp: 1500}); }
   }},
-  // the big moments: few notes, clean ones, each with room to ring
-  brill: {len: 3, vol: 1.7, hall: 0.24, echo: [0.21, 0.22], make: k => {
-    // the C major chord run up on the harp into a bell, a high one answering
-    sArp(k, 0, 0.075, 0.5, true, 0.1);
-    k.smp('glockG', 0.225, {v: 0.22, pan: -0.25, echo: 0.3});
-    k.smp('glockC', 0.32, {v: 0.4, pan: 0.2, echo: 0.4});
+  // the big moments: glass over a warm, wide chord that opens and closes, in a big room. Not a tune: one thing that blooms.
+  brill: {len: 3, vol: 1.45, hall: 0.4, echo: [0.17, 0.3], make: k => {
+    sWide(k, 0, [[130.8, 1], [196, 0.8], [293.7, 0.6], [329.6, 0.6]], 2.4, 0.34, [[0, 300], [0.16, 2600, 'x'], [1.8, 260, 'x']], {in: 0.05, hp: 110});
+    [[784, 0, 0.3], [1174.7, 0.04, 0.3], [1568, 0.085, 0.34], [2349.3, 0.135, 0.2]].forEach(([f, t, v], j) => sGlass(k, t, f, v, 1.9 - j * 0.2, 0.35 + j * 0.15));
+    k.out(k.line(k.noise(0, 1.1), k.filt('highpass', 7000, 0.6), k.amp(0, [[0, 0.0001], [0.14, 0.05, 'x'], [1, 0.0001, 'x']])));   // a breath of air on top
+    sBoom(k, 0, 65.4, 65.4, 0.7, 0.05, 1.6);
   }},
-  great: {len: 2.4, vol: 1.5, hall: 0.22, echo: [0.2, 0.2], make: k => {
-    // two notes up, G and C, the harp and the bell together
-    k.smp('harpG', 0, {v: 0.5, pan: -0.15});
-    k.smp('harpC', 0.12, {v: 0.5, st: 12, pan: 0.15});
-    k.smp('glockC', 0.12, {v: 0.26, pan: 0.15, echo: 0.3});
+  great: {len: 2.2, vol: 1.3, hall: 0.34, echo: [0.17, 0.22], make: k => {
+    sWide(k, 0, [[196, 1], [293.7, 0.8], [392, 0.5]], 1.6, 0.26, [[0, 300], [0.12, 1900, 'x'], [1.2, 260, 'x']], {in: 0.035, hp: 140});
+    sGlass(k, 0, 784, 0.32, 1.3, 0.3); sGlass(k, 0.07, 1174.7, 0.34, 1.5, 0.5);
   }},
   // the cut: the camera whipping in, the riser while the piece flies, the landing, the sting after it,
   // the lightning on a mated king, the camera whipping back out
-  whip: {len: 0.45, vol: 1.47, hall: 0.08, make: k => { k.smp('whoosh', 0, {st: 4, hp: 250, start: true}); sAir(k, 0, 0.3, 0.055, 2200, 7500, 0.3); }},
-  riser: {len: 1.5, vol: 1.18, peak: 1.45, hall: 0.1, make: k => {
-    // a cymbal swelling and a cymbal played backwards, both cut dead at the peak; a sub swelling under them
-    const P = 1.45, s = sSmp.swell, c = sSmp.crash;
-    if (s) k.smp('swell', Math.max(0, P - s._pk), {start: true, dur: Math.min(P, s._pk) + 0.004, fade: 0.008});
-    if (c) { const r = 1.2, d = r - c._pk; k.smp('crash', P - d, {rev: r, v: 0.6, dur: d + 0.003, fade: 0.006}); }
-    const o = k.osc('sine', 40, P - 1.2, P + 0.03);
-    k.env(o.frequency, P - 1.2, [[0, 40], [1.2, 62, 'x']]);
-    k.out(k.line(o, k.amp(P - 1.2, [[0, 0.0001], [1.2, 0.3, 'x'], [1.212, 0.0001, 'x']])));
+  whip: {len: 0.5, vol: 1.25, hall: 0.12, make: k => { sBy(k, 0, 0.34, 0.075, -1, 900, 4600, 0.5); k.smp('whoosh', 0, {v: 0.5, st: 1, hp: 160, lp: 5000, start: true}); }},
+  riser: {len: 1.5, vol: 1.12, peak: 1.45, hall: 0.08, make: k => {
+    // air climbing, a chord climbing with it, faster and faster beats: and a moment of nothing right before the blow
+    const P = 1.45, T0 = 0.12, E = P - 0.045, L = E - T0, end = [L + 0.012, 0.0001];
+    for (const side of [-0.7, 0.7]) {
+      const b = k.filt('bandpass', 350, 1.3);
+      k.env(b.frequency, T0, [[0, 350], [L, 6500 + side * 900, 'x']]);
+      k.out(k.line(k.noise(T0, E + 0.02), b, k.amp(T0, [[0, 0.02], [L * 0.5, 0.14, 'x'], [L, 0.75, 'x'], end]), k.pan(side)));
+    }
+    const lp = k.filt('lowpass', 250, 2.5), g = k.amp(T0, [[0, 0.03], [L * 0.5, 0.14, 'x'], [L, 0.4, 'x'], end]), gate = k.gain(1);
+    k.env(lp.frequency, T0, [[0, 250], [L, 4200, 'x']]);
+    for (const [f, d, p] of [[98, -9, -0.6], [98, 9, 0.6], [146.8, -6, 0.4], [146.8, 7, -0.4]]) {
+      const o = k.osc('sawtooth', f, T0, E + 0.02); o.detune.setValueAtTime(d, T0); o.detune.linearRampToValueAtTime(d + 1200, E);
+      k.line(o, k.gain(0.25), k.pan(p), lp);
+    }
+    for (let t = T0, d = 0.16; t < E; t += d, d = Math.max(0.03, d * 0.86)) { gate.gain.setValueAtTime(1, t); gate.gain.linearRampToValueAtTime(0.25, t + d * 0.9); }
+    k.out(k.line(lp, gate, g));
+    const o = k.osc('sine', 38, T0, E + 0.02);
+    k.env(o.frequency, T0, [[0, 38], [L, 82, 'x']]);
+    k.out(k.line(o, k.amp(T0, [[0, 0.0001], [L, 0.32, 'x'], end])));
   }},
-  impact: {len: 2.5, vol: 1.48, hall: 0.12, glue: 1.3, make: k => {
-    // the bass drum, the timpani on C and on G, a crash, a snare's crack and a snare tuned down (the body
-    // of the hit, what small speakers play of it); and a boom under them
-    k.smp('bd', 0, {v: 1});
-    k.smp('timp', 0, {v: 0.65});
-    k.smp('timpH', 0, {v: 0.35});
-    k.smp('snare', 0, {v: 0.45, st: -7});
-    k.smp('crash', 0, {v: 0.55});
-    k.smp('snare', 0, {v: 0.5});
-    sBoom(k, 0.002, 150, 44, 1.6, 0.12, 4);
+  impact: {len: 2.2, vol: 1.5, hall: 0.2, glue: 1.5, make: k => sBlow(k, 0, 1)},
+  doom: {len: 3, vol: 1.75, hall: 0.28, glue: 1.4, make: k => {
+    // the big low horn of a film's trailer on F, its fifth and a sour second over it, bursting open and shutting;
+    // real brass inside it; the floor going away under it
+    sWide(k, 0, [[43.65, 1], [87.3, 1], [130.8, 0.7], [174.6, 0.6], [185, 0.28]], 2.5, 0.8, [[0, 220], [0.07, 4200, 'x'], [0.6, 1500, 'x'], [2.4, 160, 'x']], {drive: 2.2, q: 1.4});
+    k.smp('tuba', 0, {v: 0.35, drive: 1.8, lp: 1800}); k.smp('tbn', 0, {v: 0.25, drive: 1.8, lp: 2400});
+    k.smp('gong', 0, {v: 0.16, st: -7, lp: 1500});
+    sBoom(k, 0.004, 62, 29, 2.2, 0.3, 3);
   }},
-  doom: {len: 3.3, vol: 2.14, hall: 0.16, glue: 1.2, make: k => {
-    // a braam: the tuba, two trombones (F, A flat) and the horn (C), an F minor chord, driven, through a
-    // filter bursting open; the gong, the timpani and the bass drum; the cellos trembling; the floor
-    // dropping away
-    const lp = [[0, 400], [0.08, 5000, 'x'], [2.2, 1400, 'x']];
-    k.smp('tuba', 0, {v: 0.9, drive: 1.6, lp});
-    k.smp('tbn', 0, {v: 0.7, drive: 1.6, lp, pan: -0.25});
-    k.smp('tbn', 0, {v: 0.6, st: 3, drive: 1.6, lp, pan: 0.25});
-    k.smp('horn', 0, {v: 0.5, lp});
-    k.smp('gong', 0, {v: 0.5});
-    k.smp('timpL', 0, {v: 0.8});
-    k.smp('bd', 0, {v: 0.6});
-    k.smp('cello', 0.05, {v: 0.35});
-    sBoom(k, 0.004, 70, 30, 2.6, 0.18, 5);
+  miss: {len: 2.2, vol: 1.5, hall: 0.3, make: k => {
+    // a chord whose tape is stopped: it sinks and goes dark; a dull knock where it began
+    sWide(k, 0, [[130.8, 1], [155.6, 0.8], [196, 0.8], [311.1, 0.5]], 1.5, 0.5, [[0, 4200], [0.25, 2600, 'x'], [1.2, 200, 'x']], {fall: 9, over: 0.85, hp: 90, q: 1.2, drive: 1.5});
+    sGlass(k, 0, 622.3, 0.16, 0.5, 0.4);
+    sBoom(k, 0.002, 98, 46, 0.9, 0.11, 3);
   }},
-  miss: {len: 3, vol: 2.25, hall: 0.15, make: k => {
-    // the harp sweeping down; G, E flat, C falling (C minor); the cellos under it, the timpani on G
-    k.smp('gdown', 0, {v: 0.4, start: true});
-    k.smp('harpG', 0.02, {v: 0.5, pan: 0.3});
-    k.smp('harpE', 0.2, {v: 0.5, st: -1});
-    k.smp('harpC', 0.38, {v: 0.55, pan: -0.3});
-    k.smp('cello', 0.3, {v: 0.3});
-    k.smp('timpH', 0.38, {v: 0.35});
+  mateHit: {len: 3.4, vol: 1.8, hall: 0.36, echo: [0.19, 0.28], glue: 1.2, make: k => {
+    // the same horn, open and proud: C and G in four octaves, the major third only on top; glass over it
+    sWide(k, 0, [[65.4, 1], [98, 0.7], [130.8, 1], [196, 0.8], [261.6, 0.6], [392, 0.45], [659.3, 0.3]], 2.8, 0.75, [[0, 220], [0.09, 3800, 'x'], [0.9, 1500, 'x'], [2.7, 180, 'x']], {drive: 1.5, q: 1});
+    k.smp('tuba', 0, {v: 0.3, st: -5, drive: 1.4, lp: 2200}); k.smp('tbn', 0, {v: 0.25, st: -5, lp: 3000});
+    [[784, 0.02], [1046.5, 0.06], [1568, 0.1], [2093, 0.15]].forEach(([f, t], j) => sGlass(k, t, f, 0.2, 2 - j * 0.25, 0.4 + j * 0.12));
+    sBoom(k, 0.004, 82, 32.7, 2.2, 0.14, 3);
   }},
-  mateHit: {len: 3.6, vol: 2.27, hall: 0.18, echo: [0.18, 0.3], make: k => {
-    // the brass on a C major chord (the tuba, a trombone, the horn, a trumpet), the harp sweeping up and
-    // running up the chord into a bell, a bell tree, the gong, the timpani on C
-    k.smp('tuba', 0, {v: 0.7, st: -5, drive: 1.3});
-    k.smp('tbn', 0, {v: 0.55, st: -1, pan: -0.25});
-    k.smp('horn', 0, {v: 0.5, pan: 0.2});
-    k.smp('tptL', 0, {v: 0.45, pan: 0.1});
-    k.smp('gup', 0, {v: 0.35, start: true});
-    sArp(k, 0.03, 0.06, 0.45, true, 0.15);
-    k.smp('glockC', 0.21, {v: 0.35, echo: 0.4});
-    k.smp('btree', 0.05, {v: 0.3, start: true});
-    k.smp('gong', 0, {v: 0.35});
-    k.smp('timp', 0, {v: 0.6});
-  }},
-  zap: {len: 2.4, vol: 1.93, hall: 0.17, glue: 1.5, make: k => { sThunder(k, 0.004, 1.6, 1); k.smp('zap', 0.004, {v: 0.6}); }},
-  whipOut: {len: 0.35, vol: 1.45, hall: 0.08, make: k => { k.smp('swosh', 0, {rate: 1.1, hp: 150, start: true}); sAir(k, 0, 0.24, 0.045, 6500, 2200, 0.25); }},
+  zap: {len: 2.2, vol: 1.6, hall: 0.22, glue: 1.5, make: k => { sThunder(k, 0.004, 1.5, 0.9); k.smp('zap', 0.004, {v: 0.35, lp: 6500}); sBoom(k, 0.01, 80, 34, 1.4, 0.4, 3); }},
+  whipOut: {len: 0.42, vol: 1.15, hall: 0.12, make: k => { sBy(k, 0, 0.3, 0.05, 1, 3800, 1300, 0.45); k.smp('swosh', 0, {v: 0.4, hp: 150, lp: 5000, start: true}); }},
   // the edit's beat, under the moves running by
-  beat: {len: 1, vol: 1, hall: 0.05, glue: 1.1, make: k => { k.smp('bd', 0, {v: 0.9}); k.smp('timpL', 0, {v: 0.25}); }},
+  beat: {len: 0.7, vol: 1, glue: 1.3, make: k => sBlow(k, 0, 1, {crack: 0.25, dust: 0, f0: 74, f1: 43, len: 0.5})},
   // practice
-  correct: {len: 2, vol: 1.35, hall: 0.2, echo: [0.18, 0.2], make: k => {
-    sArp(k, 0, 0.07, 0.5, false);
-    k.smp('glockC', 0.21, {v: 0.3, echo: 0.3});
-  }},
-  close: {len: 1.8, vol: 1.47, hall: 0.14, make: k => { k.smp('harpG', 0, {pan: -0.2}); k.smp('harpE', 0.14, {pan: 0.2}); }},
+  correct: {len: 1.3, vol: 1.15, hall: 0.22, make: k => { sGlass(k, 0, 784, 0.4, 0.5, 0.25); sGlass(k, 0.09, 1174.7, 0.45, 1, 0.4); sWide(k, 0.09, [[196, 1], [293.7, 0.8]], 0.8, 0.14, [[0, 500], [0.08, 1500, 'x'], [0.7, 300, 'x']], {in: 0.02, hp: 150}); }},
+  close: {len: 0.9, vol: 1.05, hall: 0.18, make: k => { sGlass(k, 0, 587.3, 0.4, 0.4, 0.2); sGlass(k, 0.1, 587.3, 0.3, 0.6, 0.3); }},
   wrong: {len: 0.5, vol: 1.1, make: k => { k.smp('log', 0, {lp: 2600, amp: [[0.02, 1], [0.07, 0.3, 'x'], [0.16, 0.05, 'x'], [0.26, 0.0001, 'x']]}); k.smp('log', 0.13, {rate: 0.87, lp: 2600, amp: [[0.02, 1], [0.07, 0.3, 'x'], [0.16, 0.05, 'x'], [0.26, 0.0001, 'x']]}); }},
   // the score
-  fanfare: {len: 3.4, vol: 1.6, hall: 0.24, echo: [0.2, 0.22], make: k => {
-    // the harp's chord run up, then again higher into the bells, the horn holding it
-    sArp(k, 0, 0.08, 0.5, true, 0.1);
-    k.smp('horn', 0.3, {v: 0.32, pan: -0.15});
-    k.smp('timp', 0.32, {v: 0.4});
-    ['harpC', 'harpE', 'harpG'].forEach((n, j) => k.smp(n, 0.32 + j * 0.06, {v: 0.42, st: 12, pan: (j - 1) * 0.35, echo: 0.15}));
-    k.smp('glockG', 0.5, {v: 0.25, pan: -0.2, echo: 0.3});
-    k.smp('glockC', 0.58, {v: 0.38, pan: 0.2, echo: 0.4});
+  fanfare: {len: 3.2, vol: 1.4, hall: 0.36, echo: [0.19, 0.26], make: k => {
+    // two chords, the second one opening wide
+    sWide(k, 0, [[174.6, 1], [261.6, 0.8], [392, 0.5]], 0.7, 0.3, [[0, 300], [0.1, 1800, 'x'], [0.5, 500, 'x']], {in: 0.03, hp: 90});
+    sWide(k, 0.3, [[130.8, 1], [196, 0.9], [293.7, 0.6], [329.6, 0.7], [493.9, 0.35]], 2.6, 0.42, [[0, 400], [0.16, 3200, 'x'], [2, 260, 'x']], {in: 0.03, hp: 90});
+    sGlass(k, 0, 784, 0.24, 0.8, 0.3);
+    [[987.8, 0.3], [1174.7, 0.35], [1568, 0.4]].forEach(([f, t], j) => sGlass(k, t, f, 0.26, 1.9 - j * 0.2, 0.3 + j * 0.2));
+    sBoom(k, 0.3, 65.4, 65.4, 1.1, 0.25, 1.6);
   }}
 };
 Object.keys(SOUNDS).forEach((n, j) => { SOUNDS[n].seed = j + 1; });
