@@ -1597,7 +1597,7 @@ button.srw{cursor:pointer}
 :root[data-pan=arcade] .sq.tc::after{box-shadow:inset 0 0 0 calc(var(--sqpx,60px)*.075) rgba(255,255,255,.6),inset 0 0 calc(var(--sqpx,60px)*.2) rgba(255,255,255,.35);animation:lmin .14s ease-out}
 :root[data-pan=arcade] .sq:is(.tg,.tc).hv::after{inset:0;border-radius:0;background:var(--dotp) center/80% 80% no-repeat;box-shadow:inset 0 0 0 calc(var(--sqpx,60px)*.048) var(--hnd,#38dcff)}
 :root[data-pan=arcade] .sq.tc.hv::after{background:none}
-.board.gfxon :is(.burst,.tgt){display:none}
+.board.gfxon :is(.burst,.tgt),.board.gfxon.lit .nq:not(.red,.grn){display:none}
 .board.gfxon.hit .hitflash{animation-duration:.27s}
 /* dialogs go as softly as they come */
 @supports (transition-behavior:allow-discrete){.ovl{transition:opacity .16s ease,display .16s allow-discrete}.ovl .dlg{transition:translate .16s ease,scale .16s ease}.ovl[hidden]{opacity:0;pointer-events:none}.ovl[hidden] .dlg{translate:0 8px;scale:.985}}
@@ -5880,6 +5880,7 @@ const pfx = (() => {
 const gpu = (() => {
   let gl = null, cv = null, dead = false, raf = 0, items = [], P = {}, B = {}, q = 1, d = 1, prev = 0, slow = 0, seen = 0;
   let live = false;   // the programs are built and have each been run once
+  let dark = null;
   const tex = new Map(), SPN = 420;
   const NOISE = `
 float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -5890,7 +5891,7 @@ float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*vn(p);p=mat2(1.6,1.2
   const SRC = {
     scene: ['attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}', HEAD + `
 //DEF
-uniform vec2 C;uniform float Z,T,L,S,I,NB,RAY,CRK,RR;uniform vec3 A,H,BP;` + NOISE + `
+uniform vec2 C;uniform float Z,T,L,S,I,NB,RAY,CRK,RR;uniform vec3 A,H,BP,BD;uniform sampler2D X;` + NOISE + `
 #ifdef CRACKS
 // a pane struck at the middle: jagged cracks running out, straight ones across between them. How far the nearest is from p,
 // the shade of the splinter p is on, and which side of the crack the light falls on
@@ -5911,16 +5912,21 @@ void main(){
   vec2 p=(gl_FragCoord.xy-C)/Z;float r=length(p);vec2 w=p/max(r,.001);
   float env=smoothstep(0.,.03,T)*(1.-smoothstep(L*.5,L,T));
   vec3 c=vec3(0.);float al=0.;
-  // rays: noise round the circle, turning slowly two ways
+  // a lamp where the piece stands. X holds the board as it sees it: r the shadows thrown, g the pieces, b the piece in it
   if(RAY>0.){
-    float t=T*.32,n=vn(w*4.2+S+t)*vn(w*9.5-t*1.7+S*2.),m=vn(w*21.+S-t*1.2);
-    float fi=vn(w*46.+S*3.+t*.6),ray=pow(clamp(max(n,vn(w*3.1-S*1.7-t)*vn(w*11.+t+S*5.)*.92)*2.35,0.,1.35),2.8)*(.35+1.1*m*(.45+fi)),front=1.-smoothstep(T*24.-1.5,T*24.,r);
-    ray*=smoothstep(.45,1.5,r)*exp(-r*.34)*front;
-    float mist=fbm(p*.6+vec2(S,-T*.5)+fbm(p*.9-T*.25)*1.1);
-    float v=ray*RAY*(.5+.8*exp(-T*2.4));
-    c+=A*A*v*.55+A*v*v*.5+H*v*v*v*.28;
-    c+=A*A*pow(mist,2.6)*exp(-r*.45)*.34*RAY*(.3+.7*exp(-T*1.6));
-    al=max(al,(1.-NB)*.8*min(1.,RAY)*smoothstep(.5,3.6,r)*(1.-clamp(v*.9,0.,.8))*smoothstep(.03,.3,T));
+    float ca=cos(BD.z),sa=sin(BD.z);vec2 e=vec2(p.x,-p.y),b=vec2(ca*e.x+sa*e.y,ca*e.y-sa*e.x),n=b/max(r,.001),q=b+BD.xy;
+    vec2 w2=vec2(-n.y,n.x)*r*.022;vec3 m=texture2D(X,q/8.).rgb;m.r=(m.r*2.+texture2D(X,(q+w2)/8.).r+texture2D(X,(q-w2)/8.).r)*.25;float on=step(0.,min(q.x,q.y))*step(max(q.x,q.y),8.);m*=on;
+    float near=texture2D(X,(q-n*.03)/8.).g*on,far=texture2D(X,(q-n*.1)/8.).g*on;
+    float hit=exp(-T*7.),E=(1.+2.4*hit)*(.94+.06*sin(T*5.+S)),open=1.-smoothstep(T*26.-2.,T*26.,r);
+    float chk=mod(floor(q.x)+floor(q.y),2.),smo=fbm(b*.75-n*T*.55+S),alb=mix(.9,.34,chk)*(.97+.06*vn(q*23.));
+    float D=1./(1.+r*r*.62),sh=m.r*(1.-m.g);
+    float floor_=alb*pow(D,1.1)*(1.-.95*sh)*(1.-m.g*.86);
+    float beam=.55+.9*vn(n*2.3+S)*vn(n*4.1-S-T*.12),air=exp(-r*.55)*(.18+1.15*smo*smo)*beam*(1.-.8*m.r);
+    float rim=m.g*m.g*((1.-near)*.9+(1.-far)*.28)*pow(D,.5);
+    float v=(floor_*1.15+air*.34+rim*.8)*E*open*RAY*(1.-.93*m.b);
+    c+=mix(A*A*.8,A,clamp(v*1.4,0.,1.))*v+H*(pow(max(v-.42,0.),1.4)*.9+rim*.3*open*RAY);
+    al=max(al,(1.-NB)*min(1.,RAY)*smoothstep(.02,.22,T)*(.84-.34*pow(D,.8)+.3*sh-.22*m.g*pow(D,.4))*(1.-m.b));
+    al=max(al,NB*sh*.42*exp(-r*.35)*RAY*open);
   }
   // cracks: they run out from the middle, white hot for a moment; then dark, one lip catching the light
 #ifdef CRACKS
@@ -5928,19 +5934,19 @@ void main(){
     vec4 g=glass(p,r);float reach=RR*.95*(1.-exp(-T*15.)),in_=(1.-smoothstep(reach*.8,reach,r))*smoothstep(.36,.5,r);
     float px=1.1/Z,q=r/RR,wd=.03*exp(-q*7.)*(.35+1.1*vn(p*5.+S))*g.z,ln=(1.-smoothstep(wd,wd+px,g.x))*in_*(.25+.75*g.z)*step(.001,g.z),lip=(1.-smoothstep(px*.5,px*1.5,abs(g.x-wd-px*1.4)))*in_*g.z*smoothstep(px*.3,px*1.2,wd)*step(0.,g.w),hot=exp(-T*7.);
     float fac=(g.y-.5)*in_*g.z*exp(-q*3.2)*(.34+.3*hot)*CRK,gw=exp(-g.x*20.)*in_*g.z*hot;
-    al=max(max(-fac,0.)*1.2,ln*.88*CRK);vec3 lit=(A*.9*gw+mix(A,H,.7)*ln*hot*1.4)*CRK+(max(fac,0.)*.7+lip*.8*CRK);
+    al=max(al,max(max(-fac,0.)*1.2,ln*.88*CRK));vec3 lit=(A*.9*gw+mix(A,H,.7)*ln*hot*1.4)*CRK+(max(fac,0.)*.7+lip*mix(.3,.8,NB)*CRK);
     al=max(al,NB*clamp(max(fac,0.)*.7+lip*.5+gw*.6,0.,.9));c+=lit;
   }
 #endif
   // the shock wave, its colours a little apart, dark behind it so that it shows on a light board too
   float R=.3+RR*(1.-exp(-T*3.7*(1.+(7.6-RR)*.1))),wv=.05+.13*exp(-T*5.),k=exp(-T*2.7)*(.93+.14*vn(w*6.+T*3.));
-  vec3 rg=vec3(r-R*(1.+.0029*RR),r-R,r-R*(1.-.0029*RR))/wv;c+=mix(A,vec3(1.),.45)*exp(-rg*rg)*k*(1.-.35*NB);
+  vec3 rg=vec3(r-R*(1.+.001*RR),r-R,r-R*(1.-.001*RR))/wv;c+=mix(A,vec3(1.),.45)*exp(-rg*rg)*k*(1.-.35*NB);
   c+=A*A*smoothstep(R-1.4,R,r)*step(r,R)*k*.2;al=max(al,exp(-pow((r-R+.22)/.2,2.))*k*.45*smoothstep(4.,7.,RR));
   // the hit itself, and a streak of light through it
   c+=mix(A,H,.8)*exp(-r*r*6./RR)*exp(-T*12.)*(1.4-.5*NB)+A*exp(-r*7.2/RR)*exp(-T*4.2)*(.3-.1*NB);
   float fl=exp(-T*2.3)*(1.-exp(-T*40.))*RAY;
-  c+=(A*exp(-abs(p.y)*9.)*.55+H*exp(-abs(p.y)*46.)*.8)*exp(-abs(p.x)*(.26+.5*T))*fl*(.25+.75*smoothstep(.3,1.1,abs(p.x)));
-  c*=env*I;al*=env*I;c+=(h1(gl_FragCoord.xy+T)-.5)/160.*step(.004,c.g+c.r+c.b);
+  c+=(A*exp(-abs(p.y)*7.)*.12+H*exp(-abs(p.y)*70.)*.3)*exp(-abs(p.x)*(.26+.5*T))*fl*(.25+.75*smoothstep(.3,1.1,abs(p.x)));
+  c=mix(c,1.-exp(-c*1.35),step(.001,RAY));c*=env*I;al*=env*I;c+=(h1(gl_FragCoord.xy+T)-.5)/160.*step(.004,c.g+c.r+c.b);
   // light is added (no alpha); on a light board it is painted on
   al=max(al,NB*clamp(max(c.r,max(c.g,c.b))*.75,0.,.92));
   float bp=mix(1.,smoothstep(BP.z,BP.z*1.12,distance(p,BP.xy)),smoothstep(.08,.16,T));c*=bp;al*=bp;   // the badge stays clear
@@ -6031,10 +6037,13 @@ void main(){
     for (const k in o) { const l = p.u[k], v = o[k]; if (l == null) continue; if (typeof v === 'number') gl.uniform1f(l, v); else if (v.length === 2) gl.uniform2fv(l, v); else gl.uniform3fv(l, v); }
   }
   function paint(it) {
+    if (it.lamp) follow(it);
     const p = P[it.k], s = d * q, o = Object.assign({}, it.o, {T: it.t, Z: it.z * s, C: [it.x * s, cv.height - it.y * s], V: [cv.width, cv.height]});
     if (it.k === 'crack' || it.k === 'scene') {
       if (it.life && it.t > 0.04 && (it.t < 0.7 || !it.bp)) { const b = $('bdg').getBoundingClientRect(), c = cv.getBoundingClientRect(), m = cv.clientWidth / (c.width || 1); it.bp = b.width ? [((b.left + b.width / 2 - c.left) * m - it.x) / it.z, (it.y - (b.top + b.height / 2 - c.top) * m) / it.z, Math.max(0.2, b.width * m / it.z * 0.53)] : [99, 99, 0.2]; }
-      o.BP = it.bp || [99, 99, 0.2];
+      o.BP = it.bp || [99, 99, 0.2]; o.BD = it.lamp ? [...it.lamp.L, it.a || 0] : [99, 99, 0];
+      if (!dark || dark.gl !== gl) { dark = {gl, t: gl.createTexture()}; skin(dark.t, cineArt.canvas(1)[0]); }
+      gl.bindTexture(gl.TEXTURE_2D, it.lamp ? it.lamp.t : dark.t);
     }
     if (it.k === 'scene' || it.k === 'crack') { use(p, B.quad, 2, [['a', 2, 0]]); set(p, o); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     else if (it.k === 'spark') { use(p, B.spark, 6, [['a', 2, 0], ['n', 4, 2]]); set(p, o); gl.drawArrays(gl.TRIANGLES, 0, SPN * 6); }
@@ -6067,6 +6076,50 @@ void main(){
     if (items.length) raf = requestAnimationFrame(tick);
     else { cv.style.visibility = 'hidden'; if (seen > 24) { if (slow > seen * 0.3 && q > 0.5) q = Math.max(0.5, q * 0.72); seen = slow = 0; } }
   }
+  // every piece on the board but the one at the lamp (sq), and the shadow it throws away from there: its outline drawn over and
+  // over, each time a little further out, in seven doublings
+  let lampC = null, lampT = null;
+  function lamp(sq) {
+    if (!init()) return null;
+    const N = 512, u = N / 8, L = sq2xy(sq), cx = (L.x + 0.5) * u, cy = (L.y + 0.5) * u;
+    if (!lampC) lampC = [0, 1, 2, 3].map(() => cineArt.canvas(N));
+    const [[mk, m], [a0, a], [b0, b], [out, o]] = lampC;
+    for (const x of [m, a, b, o]) { x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, N, N); }
+    let hero = null;
+    for (const el of $('pcs').querySelectorAll('piece[data-sq]')) {
+      const im = !el.classList.contains('gone') && cineMan(el), g = sq2xy(el.dataset.sq);
+      if (!im) continue;
+      if (el.dataset.sq === sq) hero = im; else m.drawImage(im, g.x * u, g.y * u, u, u);
+    }
+    a.drawImage(mk, 0, 0);
+    let from = a0, to = b, k = 1.012, w = 0.985;
+    for (let i = 0; i < 6; i++) {
+      to.setTransform(1, 0, 0, 1, 0, 0); to.globalAlpha = 1; to.clearRect(0, 0, N, N);
+      to.setTransform(k, 0, 0, k, cx * (1 - k), cy * (1 - k)); to.globalAlpha = w; to.drawImage(from, 0, 0);
+      to.setTransform(1, 0, 0, 1, 0, 0); to.globalAlpha = 1; to.drawImage(from, 0, 0);
+      from = to.canvas; to = to === b ? a : b; k *= k; w *= w;
+    }
+    const ink = (pic, c) => { m.globalCompositeOperation = 'copy'; m.drawImage(pic, 0, 0); m.globalCompositeOperation = 'source-in'; m.fillStyle = c; m.fillRect(0, 0, N, N); o.drawImage(mk, 0, 0); };
+    o.fillStyle = '#000'; o.fillRect(0, 0, N, N); o.globalCompositeOperation = 'lighter';
+    const men = to.canvas, t = to; t.globalAlpha = 1; t.clearRect(0, 0, N, N); t.drawImage(mk, 0, 0);
+    ink(from, '#f00'); ink(men, '#0f0');
+    if (hero) { t.clearRect(0, 0, N, N); t.drawImage(hero, L.x * u, L.y * u, u, u); ink(men, '#00f'); }
+    if (!lampT || lampT.gl !== gl) lampT = {gl, t: gl.createTexture()};
+    skin(lampT.t, out);
+    return {t: lampT.t, L: [L.x + 0.5, L.y + 0.5]};
+  }
+  function skin(t, c) {
+    gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  }
+  // where the lamp is right now: the camera goes on drifting, and light and cracks stay on the board with it
+  function follow(it) {
+    const c = cv.getBoundingClientRect(), b = $('sqs').getBoundingClientRect(), m = cv.clientWidth / (c.width || 1), a = (parseFloat($('cam').style.rotate) || 0) * Math.PI / 180, co = Math.cos(a), si = Math.sin(a);
+    if (!b.width) return;
+    const z = b.width * m / (Math.abs(co) + Math.abs(si)) / 8, dx = (it.lamp.L[0] - 4) * z, dy = (it.lamp.L[1] - 4) * z;
+    it.x = (b.left + b.width / 2 - c.left) * m + dx * co - dy * si; it.y = (b.top + b.height / 2 - c.top) * m + dx * si + dy * co; it.z = z; it.a = a;
+  }
   function add(k, at, life, o, x) {
     if (!init()) return false;
     if (!items.length) { fit(); cv.style.visibility = ''; }
@@ -6092,7 +6145,8 @@ void main(){
     ok: () => init(),
     // P: {x, y, z}, a point of the board on the screen and how big a square is there. o: c the colour, hot what it is at its
     // hottest, ray, crk: how much of the rays and of the cracks, nb: on a light board, i: how strong
-    scene(P, o) { return add(o.crk ? 'crack' : 'scene', P, o.life || 1.6, {L: o.life || 1.6, S: Math.random() * 40, I: o.i || 1, NB: o.nb ? 1 : 0, RR: o.reach || 7.6, RAY: o.ray || 0, CRK: o.crk || 0, A: rgb(o.c), H: rgb(o.hot || '#ffffff')}, {dl: o.dl || 0}); },
+    scene(P, o) { return add(o.crk ? 'crack' : 'scene', P, o.life || 1.6, {L: o.life || 1.6, S: Math.random() * 40, I: o.i || 1, NB: o.nb ? 1 : 0, RR: o.reach || 7.6, RAY: o.ray || 0, CRK: o.crk || 0, A: rgb(o.c), H: rgb(o.hot || '#ffffff')}, {dl: o.dl || 0, lamp: o.lamp || null}); },
+    lamp,
     // n: how many of them (a part of all); gather: they come in to P instead
     sparks(P, o) { return add('spark', P, o.gather ? o.life : 2.1 * (o.life || 1), {SP: o.sp || 1, GR: o.g == null ? 1.1 : o.g, GA: o.gather ? 1 : 0, CNT: o.n || 1, LF: o.gather ? o.life : o.life || 1, A: rgb(o.c), A2: rgb(o.c2 || o.c), H: rgb(o.hot || '#ffffff'), NB: o.nb ? 1 : 0, I: o.i || 1}, {dl: o.dl || 0}); },
     // the piece el breaks up at P, thrown on in the direction dir (on the screen), turned by rot (degrees)
@@ -6124,7 +6178,7 @@ function spotFx(mv, r) {
   const mate = terminal(mv.after) === 'mate', v = mate ? [1, 1, 1, 0.55] : SPOT[r.cls];
   if (!v || !gpu.ok()) return;
   const g = sq2xy(mate ? kingSq(mv.after) : mv.to), z = board.clientWidth / 8, P = {x: (g.x + 0.5) * z, y: (g.y + 0.5) * z, z}, c = mate ? '#ffc933' : CINE[r.cls].neon, bad = !!v[3] && !mate, dl = laid ? 0 : (PDUR[pan] || 180) / 1000;
-  gpu.scene(P, {c, hot: bad ? '#ffd9a0' : '#ffffff', ray: v[0] * 0.8, crk: v[3] || 0, nb: true, i: v[2] * 0.8, life: mate ? 1.5 : 1.1, dl, reach: mate ? 5 : 2.6});
+  gpu.scene(P, {c, hot: bad ? '#ffd9a0' : '#ffffff', ray: v[0] * 0.8, crk: v[3] || 0, nb: true, i: v[2] * 0.8, life: mate ? 1.5 : 1.1, dl, reach: mate ? 5 : 2.6, lamp: gpu.lamp(mate ? kingSq(mv.after) : mv.to)});
   gpu.sparks(P, {c, c2: bad ? '#5a0a10' : c, n: v[1] * 0.6, sp: 0.62, life: 0.85, nb: true, i: 0.9, dl, g: bad ? 1.8 : 0.7});
 }
 function moveFx(mv, r) {
@@ -6274,7 +6328,7 @@ function toned(g, c, a) {
   if (hi > 255) B = B.map(v => l + (v - l) * (255 - l) / (hi - l));
   return `rgb(${G.map((v, i) => Math.round(v + (B[i] - v) * a)).join()})`;
 }
-const TONE = {d: ['#8f8f8f', '#5f5f5f'], l: ['#f7f7f7', '#c6c6c6'], lit: {d: ['#868686', '#525252'], l: ['#a39a9a', '#655a5a']}};   // the squares of a dark and of a light cut (.mono-d, .mono-l)
+const TONE = {d: ['#8f8f8f', '#5f5f5f'], l: ['#f7f7f7', '#c6c6c6'], lit: {d: ['#868686', '#525252'], l: ['#a39a9a', '#655a5a']}, lamp: {d: ['#6c6c6c', '#3a3a3a'], l: ['#5e5454', '#322a2a']}};   // the squares of a dark and of a light cut (.mono-d, .mono-l)
 // The first cut a browser plays has its graphics chip build the programs (shaders) that draw the cut's
 // effects. Building them stalled that first cut for up to a second, in bursts. So before any cut the effects play once,
 // invisibly (at almost no opacity), on a board the size of a stamp: at a quiet moment on the page, a few at a time with
@@ -6325,8 +6379,8 @@ async function cineWarm(now) {
   if (h.isConnected) cineWarm.cut(true);
 }
 // What a cut (K, in the colour C) hangs on the board for its styles to draw with.
-const cineLook = (K, C) => ({'--cc': K.neon, '--cc4': rgba(K.neon, 0.45), '--cb': C, '--sh': String(K.sh),
-  '--lt1': toned(TONE.lit[K.tone][0], K.neon, 0.22), '--dk1': toned(TONE.lit[K.tone][1], K.neon, 0.22)});
+const cineLook = (K, C, T = TONE[gpu.ok() ? 'lamp' : 'lit'][K.tone]) => ({'--cc': K.neon, '--cc4': rgba(K.neon, 0.45), '--cb': C, '--sh': String(K.sh),
+  '--lt1': toned(T[0], K.neon, 0.22), '--dk1': toned(T[1], K.neon, 0.22)});
 // Its layers on the screen, over the board, put into el for a cut K that lands after at ms: the shade round the edge, the
 // colour, the heat, the burst. Those that are soft are painted small, and the screen blows them up: at the
 // board's own size they took the graphics chip 5 to 9 MB each, which it had to find just as the piece landed.
@@ -6356,8 +6410,8 @@ function cineShade(cv, K, cast) {
 }
 // The flash, from the point (fx, fy) of the board: white, then its colour.
 function cineFlash(cv, K, [fx, fy]) {
-  const n = cv.width, x = cv.getContext('2d'), c = K.flash || '#ffffff', g = x.createRadialGradient(fx * n, fy * n, 0, fx * n, fy * n, n * Math.hypot(Math.max(fx, 1 - fx), Math.max(fy, 1 - fy)));
-  g.addColorStop(0.16, '#fff'); g.addColorStop(0.5, rgba(c, 0.85)); g.addColorStop(1, rgba(c, 0.55));
+  const n = cv.width, x = cv.getContext('2d'), c = K.flash || K.neon, g = x.createRadialGradient(fx * n, fy * n, 0, fx * n, fy * n, n * Math.hypot(Math.max(fx, 1 - fx), Math.max(fy, 1 - fy)));
+  g.addColorStop(0.05, '#fff'); g.addColorStop(0.2, 'rgba(255,255,255,.7)'); g.addColorStop(0.42, rgba(c, 0.42)); g.addColorStop(1, rgba(c, 0.08));
   x.clearRect(0, 0, n, n); x.fillStyle = g; x.fillRect(0, 0, n, n);
 }
 // The word, with the move under it.
@@ -6424,6 +6478,7 @@ function cinePlay(kind, mv, r, slid, fly) {
   const pz0 = $('pcs').querySelector(`piece[data-sq="${mv.to}"]`), glow = pz0 && !slid ? glowPic(pz0, K.neon, K.z) : null;   // a piece that flies has its own already (flyPiece)
   if (slid) $('bdg').classList.add('wait');
   board.classList.toggle('gfxon', gpu.ok());
+  const lamp = gpu.lamp(ks || mv.to);
   board.classList.add('cine', K.tone === 'l' ? 'mono-l' : 'mono-d');
   // the badge on the square's top corner would be under the top bar: on its bottom corner instead
   if (SB[1] - VB.z / 16 < CAM_LB + 0.08) board.classList.add('blo');
@@ -6474,7 +6529,7 @@ function cinePlay(kind, mv, r, slid, fly) {
       else if (cp) cp.animate([{transform: 'none', opacity: 1}, {transform: 'scale(1.9) rotate(28deg)', opacity: 0}], {duration: 280, delay: wait, easing: 'ease-out', fill: 'both'});
       fx.clear();
       for (const a of SHAT.splice(0)) gpu.shatter(...a);
-      cineHit(K, pfx.frame(SB, VB.z), KP && pfx.frame(SH, VH.z), (strike - I) / 1000, re);
+      cineHit(K, pfx.frame(SB, VB.z), KP && pfx.frame(SH, VH.z), (strike - I) / 1000, re, lamp);
       snd.play('impact', 0, K.boom);
       snd.play(K.sting, KP ? (strike - I) / 1000 : 0.02);   // a mate's chord comes with the lightning
       if (KP) snd.play('zap', (strike - I) / 1000);
@@ -6500,13 +6555,13 @@ function cinePlay(kind, mv, r, slid, fly) {
 // cuts to the king just after the landing, and the landing's own light would be left behind, so it is
 // kept short. On a light board (a blunder, a miss) the flash and the ring are painted on rather than
 // added as light, so that they show.
-function cineHit(K, P, PK, sd, re) {
+function cineHit(K, P, PK, sd, re, lamp) {
   const nb = K.tone === 'l';
   if (gpu.ok()) {
-    const life = K.hold / 1000 + 0.05, hot = nb ? '#ffe2a0' : '#ffffff', M = PK || P, dl = PK ? sd : 0;
+    const life = K.hold / 1000 + 0.05, hot = nb ? '#ffc08a' : PK ? '#fff3d0' : '#ffffff', M = PK || P, dl = PK ? sd : 0;
     if (PK) { gpu.scene(P, {c: K.neon, hot, nb, ray: 0.35, crk: 0, i: 0.7, life: sd + 0.25}); gpu.sparks(P, {c: K.neon, hot, n: 0.35, sp: 0.7, life: 0.6}); }
-    gpu.scene(M, {c: K.neon, hot, nb, dl, life: life - dl, ray: nb ? 0 : PK ? 0.9 : K.reel ? 0.7 : 1, crk: nb ? K.reel ? 0.6 : 1 : PK ? 0.8 : 0});
-    gpu.sparks(M, {c: K.neon, c2: nb ? '#3a0508' : K.neon, hot, nb, dl, sp: PK ? 1.25 : 1, n: K.reel ? 0.5 : 1, life: 1.15, g: nb ? 1.6 : 0.7});
+    gpu.scene(M, {c: K.neon, hot, nb: false, dl, life: life - dl, lamp, ray: nb ? 0.8 : K.reel ? 0.8 : 1, crk: nb ? K.reel ? 0.6 : 1 : PK ? 0.8 : 0});
+    gpu.sparks(M, {c: K.neon, c2: nb ? '#3a0508' : K.neon, hot, nb, dl, sp: PK ? 1.25 : 1, n: K.reel ? 0.3 : 0.5, life: 1.15, g: nb ? 1.6 : 0.7});
     if (PK) for (let i = 0; i < (K.bolts || 0); i++) pfx.bolt([PK.x / PK.W, PK.y / PK.H], K.neon, sd + i * 0.15);
     return;
   }
