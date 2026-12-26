@@ -2254,6 +2254,7 @@ const STRONG = ['brilliant', 'great', 'miss', 'blunder', 'mistake'];
 const sureD = r => ['mistake', 'miss', 'blunder'].includes(r.cls) ? rev.depth : Math.min(SURE, rev.depth);
 const shallow = (f, d) => { const e = terminal(f) ? null : cache.get(key(f)), l = e && e.lines[0]; return !!l && l.s.mate == null && l.d < d; };
 const unsure = (mv, r) => !!r && STRONG.includes(r.cls) && rev.ws.length > 0 && (shallow(mv.before, sureD(r)) || shallow(mv.after, sureD(r))) && revBusy() && game.fens.includes(mv.after);
+const seenRes = mv => unsure(mv, mv._res) ? null : mv._res;
 function lookAgain() {
   for (const mv of game.moves) if (mv._res && STRONG.includes(mv._res.cls)) for (const f of [mv.before, mv.after]) { const d = sureD(mv._res); if (shallow(f, d) && !(rev.chk.get(f) >= d)) { rev.chk.set(f, d); rev.look.push(f); } }
   return rev.look.length > 0;
@@ -2429,7 +2430,7 @@ function evLoad() {
 // The moves tried on the board (a side line, or the moves played from a set-up position), for a reload.
 function lineKeep() {
   const u = ms => ms.map(m => m.uci);
-  store.set('ca.line', game.free && game.moves.length || br ? JSON.stringify({m: game.free ? u(game.moves) : [], b: br ? {at: br.at, idx: br.idx, ret: br.ret, look: br.look, u: u(br.moves)} : null, k: game.mine}) : '');
+  store.set('ca.line', game.free && game.moves.length || br ? JSON.stringify({m: game.free ? u(game.moves) : [], b: br ? {at: br.at, idx: br.idx, ret: br.ret, look: br.look, u: u(br.moves), own: br.own ? {at: br.own.at, idx: br.own.idx, ret: br.own.ret, u: u(br.own.moves)} : undefined} : null, k: game.mine}) : '');
 }
 function lineBack(text) {
   let o; try { o = JSON.parse(text || 'null'); } catch (e) { return; }
@@ -2450,6 +2451,8 @@ function lineBack(text) {
   if (o.b && game.fens[o.b.at]) {
     const ms = run(game.fens[o.b.at], o.b.u, game.moves.slice(0, o.b.at).map(m => m.san));
     if (ms.length) br = {at: o.b.at, moves: ms, idx: Math.max(0, Math.min(o.b.idx | 0, ms.length)), ret: o.b.ret, look: o.b.look};
+    const w = o.b.own, wm = ms.length && w && game.fens[w.at] ? run(game.fens[w.at], w.u, game.moves.slice(0, w.at).map(m => m.san)) : [];
+    if (wm.length) br.own = {at: w.at, moves: wm, idx: Math.max(0, Math.min(w.idx | 0, wm.length)), ret: w.ret};
   }
 }
 // Lichess writes castling as the king taking its own rook (e1h1); chess.js wants e1g1.
@@ -3108,6 +3111,17 @@ function newPhrases(bf, mine) {
 const sameWords = (a, b) => a.length === b.length && !newPhrases(a, b).length && !newPhrases(b, a).length;
 // What a quiet move does for the position as a whole: [strong, weak] phrases, the strong ones worth saying
 // beside what else the move does, the weak ones only when there is nothing else to say.
+function wingPush(B, m, me, up) {
+  const op = other(me), x = FILES.indexOf(m.to[0]), y = +m.to[1], at = (dx, dy) => x + dx >= 0 && x + dx < 8 ? FILES[x + dx] + (y + dy * up) : '', foe = s => !!B[s] && B[s].c === op && B[s].t === 'p';
+  const front = at(0, 1), held = [at(-1, 1), at(1, 1)].filter(s => s && !B[s]), J = SIDE[op];
+  // an enemy piece that could step to one of the squares the pawn now covers
+  const hop = held.map(s => [s, Object.keys(B).find(q => B[q].c === op && 'nbrq'.includes(B[q].t) && attacksFrom(B, q).includes(s))]).find(p => p[1]);
+  const hs = held.join(L(' と ', ' and '));
+  if (foe(front)) return hs ? [`${J}の ${front} のポーンを前に進めなくして、${hs} に${J}の駒を来にくくし`, `${J}の ${front} のポーンを前に進めなくして、${hs} に${J}の駒を来にくくする`, `stops ${J}'s pawn on ${front} from advancing and keeps ${J}'s pieces off ${hs}`] : [`${J}の ${front} のポーンを前に進めなくし`, `${J}の ${front} のポーンを前に進めなくする`, `stops ${J}'s pawn on ${front} from advancing`];
+  if (hop) { const p = B[hop[1]].t; return [`${J}の${PNJ[p]}が ${hop[0]} に来にくくし`, `${J}の${PNJ[p]}が ${hop[0]} に来にくくする`, `makes it hard for ${J}'s ${PN[p]} to come to ${hop[0]}`]; }
+  if (hs) return [`ポーンを ${m.to} に進めて、${hs} に${J}の駒を来にくくし`, `ポーンを ${m.to} に進めて、${hs} に${J}の駒を来にくくする`, `pushes the pawn to ${m.to}, keeping ${J}'s pieces off ${hs}`];
+  return [`ポーンを ${m.to} まで進め`, `ポーンを ${m.to} まで進める`, `pushes the pawn on to ${m.to}`];
+}
 function quietPlan(m, A, B, full) {
   const me = m.color, op = other(me), up = me === 'w' ? 1 : -1, S = Object.keys(B), strong = [], weak = [], home = me === 'w' ? '1' : '8';
   const fi = s => FILES.indexOf(s[0]), hit = attacksFrom(B, m.to), had = attacksFrom(A, m.from), fresh = hit.filter(s => B[s] && !had.includes(s));
@@ -3146,7 +3160,7 @@ function quietPlan(m, A, B, full) {
     const n = (M, s) => attacksFrom(M, s).filter(t => !M[t] || M[t].c !== me).length;
     if (n(B, m.to) - n(A, m.from) >= (m.piece === 'n' ? 2 : 3)) weak.push([`${PNJ[m.piece]}を動きやすい ${m.to} に移し`, `${PNJ[m.piece]}を動きやすい ${m.to} に移す`, `moves the ${PN[m.piece]} to a more active square, ${m.to}`]);
   }
-  if (m.piece === 'p' && rk >= 4 && !'de'.includes(m.to[0])) { const q = 'abc'.includes(m.to[0]); weak.push([`${q ? 'クイーン' : 'キング'}側で陣地を広げ`, `${q ? 'クイーン' : 'キング'}側で陣地を広げる`, `gains space on the ${q ? 'queenside' : 'kingside'}`]); }
+  if (m.piece === 'p' && rk >= 4 && !'de'.includes(m.to[0])) weak.push(wingPush(B, m, me, up));
   return [strong, weak];
 }
 // What a move does, as up to three [continuative, plain, English] phrases.
@@ -4322,8 +4336,7 @@ function whyBest(mv, r, L0, L1, A0, o) {
       t = o.brief ? '' : far ? L(`2番目の候補 ${alt}${pj}とは評価の数字に差がありますが、どちらも${st === stateOf(0.5) ? st : S + 'の' + st}で、勝率はほとんど変わりません。`, `The second choice, ${alt}${pe}, has a different number, but both are ${stateE(r.wpBest, me)} and the winning chances are about the same. `)
         : r.bestS.mate != null || Lx.s.mate != null ? L(`2番目の候補 ${alt}${pj}も、ほぼ同じ評価です。`, `The second choice, ${alt}${pe}, is evaluated about the same. `)
         // two moves about level: say that either will do, and why only one of them is called the best
-        : ev0 === ev ? L(`${alt} も評価は${eq ? '同じ' : 'ほとんど同じ'}で、どちらを指しても構いません。この手が「最善手」なのは、エンジンの候補で1番目に並んだからで、${alt} が劣るわけではありません。`, `${alt} is evaluated ${eq ? 'the same' : 'about the same'}, so either move is fine. This one is called the best only because it came first in the engine's list, not because ${alt} is worse. `)
-        : L(`${alt} との差はごくわずかで、どちらを指しても構いません。「最善手」と呼ぶのは評価が一番良い1手だけなので、この手になっています。`, `${alt} is only a hair behind, so either move is fine. Only the single top-rated move is called the best, and that is this one. `);
+        : L(`${alt} も評価は${ev0 === ev && eq ? '同じ' : 'ほとんど同じ'}で、どちらを指しても構いません。`, `${alt} is ${ev0 === ev && eq ? 'just as good' : 'about as good'}, so either move is fine. `);
       if (!o.brief) { const sb = sameOrBesides(mv, mine, Lx, alt, o.prev); t += sb.t; own = sb.own; }
     }
     else t = gap < 5 ? L(`2番目の候補 ${alt}${pj}より、${S}の勝率が ${g}% ほど高い手です。`, `It gives ${S} about ${g}% better winning chances than the second choice, ${alt}${pe}. `)
@@ -4344,10 +4357,9 @@ function sameOrBesides(mv, mine, Lx, alt, prev) {
   // where u comes again in pv, as the same piece: no earlier move of the line leaves or reaches its square
   const at = (pv, u) => { for (let i = 2; i < pv.length && i <= 6; i += 2) if (pv[i] === u) return pv.slice(0, i).some(x => x.slice(0, 2) === u.slice(0, 2) || x.slice(2, 4) === u.slice(0, 2)) ? -1 : i; return -1; };
   const i = mine ? at(mine.pv, Lx.pv[0]) : -1;
-  if (i > 0) return {own: true, t: L(`エンジンの読みは、この手のあと ${pvLinks(f, mine.pv, Math.min(mine.pv.length, Math.max(i + 1, 5)), 'before', 1)} で、${pvLinks(f, mine.pv, i + 1, 'before', i)} も指すので、${alt} との違いは手の順番だけです。`,
-    `After this move, the engine expects ${pvLinks(f, mine.pv, Math.min(mine.pv.length, Math.max(i + 1, 5)), 'before', 1)}, where ${pvLinks(f, mine.pv, i + 1, 'before', i)} comes too, so the only difference from ${alt} is the move order. `)};
+  if (i > 0) return {own: true, t: L(`エンジンは、この手のあとで ${pvLinks(f, mine.pv, i + 1, 'before', i)} も指す読みです。つまり、どちらを先に指すかの違いです。`, `The engine means to play ${pvLinks(f, mine.pv, i + 1, 'before', i)} next as well, so it is only a question of which comes first. `)};
   const j = at(Lx.pv, mv.uci);
-  if (j > 0) return {own: false, t: L(`${alt} を指しても、${pvLinks(f, Lx.pv, j + 1, 'before', 1)} とこの手を指す読みなので、違うのは手の順番だけです。`, `After ${alt}, the engine's line ${pvLinks(f, Lx.pv, j + 1, 'before', 1)} plays this move too, so only the move order differs. `)};
+  if (j > 0) return {own: false, t: L(`${alt} のあとでも、エンジンはこの手を指す読みです。つまり、どちらを先に指すかの違いです。`, `After ${alt} the engine means to play this move as well, so it is only a question of which comes first. `)};
   const xf = newPhrases(bestFacts(f, Lx.pv[0], prev, Lx).bf, describeMove(f, mv.uci, prev));
   return {own: false, t: xf.length ? L(`${alt} は${sp(esc(sentence(xf)))}手です。`, `${alt} ${esc(sentence(xf))}. `) : ''};
 }
@@ -5200,8 +5212,8 @@ function jump(i) { stopAuto(); quiz = null; br = null; cur = Math.max(0, Math.mi
 // 元の手に戻る leaves a side line for the game's own move it replaced, or, for a line opened from
 // the card, the move the card was about. Practice ends too: it is about a move of the game.
 const retIdx = () => br.ret ?? Math.min(br.at + 1, game.moves.length);
-const retName = () => { const m = game.moves[retIdx() - 1]; return m ? L('元の手 ' + moveNo(m.before) + ' ' + m.san + ' に', 'the game (' + moveNo(m.before) + ' ' + m.san + ')') : L('開始局面に', 'the starting position'); };
-function toMain() { stopAuto(); if (!br) return; quiz = null; cur = retIdx(); br = null; clearSel(); go(null); }
+const retName = () => { const o = br.own, m = o ? o.moves[o.idx - 1] : game.moves[retIdx() - 1]; if (o && m) return L('自分で指した ' + moveNo(m.before) + ' ' + m.san + ' に', 'your own ' + moveNo(m.before) + ' ' + m.san); return m ? L('元の手 ' + moveNo(m.before) + ' ' + m.san + ' に', 'the game (' + moveNo(m.before) + ' ' + m.san + ')') : L('開始局面に', 'the starting position'); };
+function toMain() { stopAuto(); if (!br) return; if (br.own && !quiz) br = br.own; else { cur = retIdx(); br = null; } quiz = null; clearSel(); go(null); }
 /* ---------- the list of moves of a free board ---------- */
 // It is the player's own: what they play on the board goes in, and nothing else does. An engine's line or a move named in
 // an explanation only opens a side line. Going back one and playing another move changes the last move; further back it
@@ -5298,7 +5310,7 @@ function play(from, to, promo) {
     recKeep(); recSet(game.moves.slice(0, cur).concat(mv), cur + 1);
   }
   else if (!br) br = {at: cur, moves: [mv], idx: 1};
-  else { br.moves = br.moves.slice(0, br.idx); br.moves.push(mv); br.idx++; br.look = false; }   // from here on it is the player's own try
+  else { br.moves = br.moves.slice(0, br.idx); br.moves.push(mv); br.idx++; br.look = false; br.own = null; }   // from here on it is the player's own try
   // The best move in a practice is judged at once: its score came with the position before it.
   if (quiz && mv.uci === quiz.best && !terminal(mv.after) && !cache.get(key(mv.after))) {
     const e = cache.get(key(mv.before)), l = e && e.lines[0];
@@ -5331,7 +5343,9 @@ function layLine(fromBefore, pv) {
   if (!ms.length) return false;
   if (br) {
     const keep = br.moves.slice(0, fromBefore ? br.idx - 1 : br.idx);
-    br = {at: br.at, moves: keep.concat(ms), idx: keep.length, ret: br.ret, look: br.look};
+    // the player's own tries are kept whole under the engine's line: 元の手に戻る gives them back first
+    const own = br.own || (br.look ? null : {at: br.at, moves: br.moves, idx: br.idx, ret: br.ret});
+    br = {at: br.at, moves: keep.concat(ms), idx: keep.length, ret: br.ret, look: br.look, own};
   } else br = {at: fromBefore ? cur - 1 : cur, moves: ms, idx: 0, ret: cur, look: true};
   clearSel();
   return true;
@@ -7223,7 +7237,7 @@ const IC_DOWN = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6 8 1
 const IC_BOOK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M1.5 3.2c2.3-.6 4.4-.3 6 .9v9.2c-1.6-1-3.7-1.3-6-.8zM14.5 3.2c-2.3-.6-4.4-.3-6 .9v9.2c1.6-1 3.7-1.3 6-.8z"/></svg>';
 const IC_SKIP = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5 8 8l-4.5 4.5M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 // the next move of the game worth a look after the one on the board (0: none is left)
-const nextKey = () => { if (!br) for (let k = cur; k < game.moves.length; k++) { const r = game.moves[k]._res; if (r && KEYM.includes(r.cls)) return k + 1; } return 0; };
+const nextKey = () => { if (!br) for (let k = cur; k < game.moves.length; k++) { const r = seenRes(game.moves[k]); if (r && KEYM.includes(r.cls)) return k + 1; } return 0; };
 // くわしく opens the chances and the engine's lines under the buttons.
 const moreBtn = () => `<button class="btn" type="button" data-a="more" aria-controls="det">${IC_BULB}${L('くわしく', 'Details')}</button>`;
 function actRow(mv, r) {
@@ -7237,7 +7251,7 @@ function actRow(mv, r) {
     if (b.length < 3 && !(nk > cur + 1) && !(mv && lastOwn())) b.push(slot(IC_RETRY, L('もう一度', 'Retry')));
   }
   if (nk > cur + 1) b.push(`<button class="btn" type="button" data-a="key" title="${L('次の注目の手へ', 'To the next key move')}">${IC_SKIP}<span class="kw">${phm() ? L('注目の手', 'Key move') : L('次の注目の手', 'Next key move')}</span></button>`);
-  if (br && phm()) b.push(`<button class="btn pri" type="button" data-a="main">${L('元に戻る', 'Resume')}</button>`);   // the line itself is stepped through with the arrows by the moves
+  if (br && (phm() || atEnd())) b.push(`<button class="btn pri" type="button" data-a="main">${phm() ? '' : IC_BACK}${!br.own ? L('元に戻る', 'Resume') : phm() ? L('戻る', 'Back') : L('自分の手に戻る', 'Back to my move')}</button>`);   // the line itself is stepped through with the arrows by the moves
   else if (!end) b.push(`<button class="btn pri" type="button" data-a="next">${IC_GO}${L('次へ', 'Next')}</button>`);
   if (mv && lastOwn()) b.push(`<button class="btn" type="button" data-a="del" title="${L('棋譜からこの手を消して、1手前に戻ります（Backspace キー）', 'Takes this move off the list and goes back one (Backspace)')}">${phm() ? IC_BACK + L('消す', 'Remove') : L('この手を消す', 'Remove')}</button>`);
   if (end && !br && !sumOk() && phm()) b.push(`<button class="btn pri" type="button" disabled>${L('次へ', 'Next')}</button>`);
@@ -7497,7 +7511,7 @@ let mvsH = '';
 function drawMvs() {   // after drawList, which brings the verdicts of the game's moves up to date
   if (!phs()) return;
   const el = $('mvr'), at = br ? br.at : game.moves.length, ms = br ? game.moves.slice(0, at).concat(br.moves) : game.moves, on = br ? at + br.idx : cur;
-  const res = ms.map((m, k) => k < at ? m._res : resultOf(m, ms[k - 1] || null)), h = LANG + at + (br ? 'b' : '') + game.start + ms.map((m, k) => m.san + (res[k] ? res[k].cls : '')).join(' ');
+  const res = ms.map((m, k) => k < at ? seenRes(m) : resultOf(m, ms[k - 1] || null)), h = LANG + at + (br ? 'b' : '') + game.start + ms.map((m, k) => m.san + (res[k] ? res[k].cls : '')).join(' ');
   const html = () => ms.map((m, k) => {
     const own = k < at, r = res[k], out = r && (own && !br ? listKey(k, r) : KEYM.includes(r.cls) || r.cls === 'inaccuracy');
     return (m.color === 'w' || !k ? `<span class="mvn">${esc(moveNo(m.before))}</span>` : '') +
@@ -7711,7 +7725,7 @@ function drawSumCoach(S, cnt, busy) {
   const n = k => (cnt.w[k] || 0) + (cnt.b[k] || 0);
   let t, s = '', k = -1, d = 0.1;
   // the move that swung the game the most
-  game.moves.forEach((mv, i) => { const r = mv._res; if (r && BAD.includes(r.cls) && r.wpBest - r.wpPlayed > d) { d = r.wpBest - r.wpPlayed; k = i; } });
+  game.moves.forEach((mv, i) => { const r = seenRes(mv); if (r && BAD.includes(r.cls) && r.wpBest - r.wpPlayed > d) { d = r.wpBest - r.wpPlayed; k = i; } });
   if (!game.moves.length) t = L('棋譜を読み込むと、ここで対局を振り返れます。', 'Load a game to review it here.');
   else if (!S.w && !S.b) { t = busy ? L('この対局を解析しています…', 'Analyzing this game…') : L('この対局を振り返りましょう。', "Let's review this game."); if (busy) s = L('まず全体をざっと読んで、正確度と手ごとの判定を出します。', 'First a quick look at the whole game, for the accuracy and the verdict on each move.'); }
   else {
@@ -7790,7 +7804,7 @@ function drawGraph(measure) {
   }
   h += `<line x1="0" x2="${W}" y1="${H / 2}" y2="${H / 2}" stroke="#a5a39f" stroke-opacity=".75" stroke-width="1.5"/>`;
   game.moves.forEach((mv, k) => {
-    const r = mv._res;
+    const r = seenRes(mv);
     if (!r || r.cls === 'inaccuracy' || !listKey(k, r) || scanK != null && k >= scanK) return;
     const w = wpWhite(mv.after);
     if (w != null) h += `<circle cx="${X(k + 1).toFixed(1)}" cy="${Y(w).toFixed(1)}" r="4" fill="${CLS[r.cls].c}"/>`;
@@ -7800,7 +7814,7 @@ function drawGraph(measure) {
     if (scanK != null) h += `<line x1="${X(scanK).toFixed(1)}" x2="${X(scanK).toFixed(1)}" y1="0" y2="${H}" stroke="#81b64c" stroke-width="2"/>`;
     setG(s, h); return;
   }
-  const rc = ci > 0 && game.moves[ci - 1] ? game.moves[ci - 1]._res : null, cc = rc ? CLS[rc.cls].c : '#8b8987';
+  const rc = ci > 0 && game.moves[ci - 1] ? seenRes(game.moves[ci - 1]) : null, cc = rc ? CLS[rc.cls].c : '#8b8987';
   h += `<line x1="${cx}" x2="${cx}" y1="0" y2="${H}" stroke="${cc}" stroke-width="3"/>`;
   if (pts[ci]) h += `<circle cx="${cx}" cy="${pts[ci][1].toFixed(1)}" r="5" fill="${cc}"/>`;
   setG(s, h);
@@ -8612,7 +8626,7 @@ function gTip(i) {
   const t = $('gtip'), g = $('gln'), on = i >= 0 && !!game && game.fens.length > 1;
   t.hidden = g.hidden = !on;
   if (!on) return;
-  const W = $('gwrap').clientWidth, x = i / (game.fens.length - 1) * W, mv = game.moves[i - 1], r = mv && mv._res, ev = evalText(game.fens[i]);
+  const W = $('gwrap').clientWidth, x = i / (game.fens.length - 1) * W, mv = game.moves[i - 1], r = mv && seenRes(mv), ev = evalText(game.fens[i]);
   setH(t, (r ? bdg(r.cls) : '') + `<span>${mv ? esc(moveNo(mv.before)) + ' ' + figSan(mv.san) : L('開始局面', 'Start')}</span>` + (ev === '…' ? '' : `<small>${esc(ev)}</small>`));
   g.style.left = x.toFixed(1) + 'px';
   t.style.left = Math.max(0, Math.min(W - t.offsetWidth, x - t.offsetWidth / 2)).toFixed(1) + 'px';
