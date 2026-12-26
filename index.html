@@ -1539,6 +1539,31 @@ button.srw{cursor:pointer}
   #card .vh .why{font-weight:500;font-size:15.5px;line-height:1.55}
 }
 @container (min-width:0){.cact .btn[data-a=key]{flex:0 0 46px;min-width:46px;padding:0}.cact .btn[data-a=key] .kw{display:none}}
+/* wooden boards: the grain is drawn by the page itself (woodUrl), each square its own piece of it */
+:root[data-board=walnut],.swb[data-v=walnut]{--lt:#cdab7e;--dk:#6b4730}
+.swb:is([data-v=wood],[data-v=walnut]){background:repeating-linear-gradient(91deg,rgba(60,25,0,.16) 0 1px,transparent 1px 4px,rgba(255,230,180,.1) 4px 5px,transparent 5px 9px),conic-gradient(var(--dk) 0 25%,var(--lt) 0 50%,var(--dk) 0 75%,var(--lt) 0)}
+#sqs .sq:nth-child(8n+1){--gx:0}#sqs .sq:nth-child(n+1){--gy:0}#sqs .sq:nth-child(8n+2){--gx:1}#sqs .sq:nth-child(n+9){--gy:1}#sqs .sq:nth-child(8n+3){--gx:2}#sqs .sq:nth-child(n+17){--gy:2}#sqs .sq:nth-child(8n+4){--gx:3}#sqs .sq:nth-child(n+25){--gy:3}#sqs .sq:nth-child(8n+5){--gx:4}#sqs .sq:nth-child(n+33){--gy:4}#sqs .sq:nth-child(8n+6){--gx:5}#sqs .sq:nth-child(n+41){--gy:5}#sqs .sq:nth-child(8n+7){--gx:6}#sqs .sq:nth-child(n+49){--gy:6}#sqs .sq:nth-child(8n+8){--gx:7}#sqs .sq:nth-child(n+57){--gy:7}
+:root[data-grain] .sq:not(.chk){background-image:var(--wl);background-size:800% 800%;background-position:calc(var(--gx,0)*100%/7) calc(var(--gy,0)*100%/7)}
+:root[data-grain] .sq.d:not(.chk){background-image:var(--wd)}
+:root[data-grain] :is(.board.mono-d,.board.mono-l,.reel .board) .sq:not(.chk){background-image:none}
+/* how the pieces look and move, with a small board that shows it */
+.pcs piece.anim{transition-duration:var(--pt,.2s)}
+.lkb piece.anim{transition:transform var(--pt,.2s) cubic-bezier(.25,.8,.3,1)}
+:root[data-pcwait] piece{background-image:none!important}
+.look{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 22px;padding:8px 2px 16px;border-bottom:1px solid var(--edge)}
+.look h3{margin:10px 0 7px;font-size:15px;line-height:1.4;color:var(--ink)}
+.lkb{--sqpx:66px;position:sticky;top:8px;align-self:start;width:198px;height:198px;margin-top:14px;border-radius:5px;overflow:hidden;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr)}
+.lkb piece{position:absolute;left:0;top:0;width:33.334%;height:33.334%;background-size:cover}
+.lkb .sq:nth-child(3n+2){--gx:3}.lkb .sq:nth-child(3n){--gx:6}.lkb .sq:nth-child(n+4){--gy:3}.lkb .sq:nth-child(n+7){--gy:5}
+.pks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.pks button{display:grid;justify-items:center;gap:1px;padding:5px 2px 6px;border:0;border-radius:8px;background:var(--panel3);color:var(--ink2);font-size:12px;font-weight:700;cursor:pointer}
+.pks i{display:block;width:46px;height:46px;background:center/contain no-repeat}
+.pks button[aria-pressed=true],.ans button[aria-pressed=true]{box-shadow:0 0 0 2px var(--acc);color:var(--ink)}
+.ans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.ans button{min-height:38px;padding:0 2px;border:0;border-radius:8px;background:var(--panel3);color:var(--ink2);font-size:12px;letter-spacing:-.03em;white-space:nowrap;font-weight:700;cursor:pointer}
+.look .sws{flex-wrap:wrap;min-width:0}
+@media (hover:hover){.pks button:hover,.ans button:hover{background:#403e3b}}
+@media (max-width:599px){.look{grid-template-columns:minmax(0,1fr)}.lkb{--sqpx:52px;order:-1;width:156px;height:156px;margin:8px auto 0;position:sticky;top:0;z-index:2;box-shadow:0 0 0 6px var(--panel)}.ans button{min-height:42px}}
 </style>
 </head>
 <body>
@@ -1664,7 +1689,7 @@ button.srw{cursor:pointer}
       <button class="tab" type="button" data-t="cpHelp" role="tab" data-en="How it works">見方と使い方</button>
     </div>
     <div class="cset" id="cpSet">
-      <div class="srw"><span class="sl"><b data-en="Board colors">盤の色</b></span><div class="sws" id="cBoard"><button class="swb" type="button" data-v="green" aria-pressed="false" aria-label="グリーン" data-en-aria-label="Green" title="グリーン" data-en-title="Green"></button><button class="swb" type="button" data-v="midnight" aria-pressed="false" aria-label="ミッドナイト" data-en-aria-label="Midnight" title="ミッドナイト" data-en-title="Midnight"></button><button class="swb" type="button" data-v="wood" aria-pressed="false" aria-label="木目" data-en-aria-label="Wood" title="木目" data-en-title="Wood"></button><button class="swb" type="button" data-v="amethyst" aria-pressed="false" aria-label="アメジスト" data-en-aria-label="Amethyst" title="アメジスト" data-en-title="Amethyst"></button><button class="swb" type="button" data-v="gray" aria-pressed="false" aria-label="グレー" data-en-aria-label="Gray" title="グレー" data-en-title="Gray"></button></div></div>
+      <div class="look"><div><h3 data-en="Pieces">駒</h3><div class="pks" id="cPcs"><button type="button" data-v="brush" aria-pressed="false"><i></i><span data-en="Painted">筆</span></button><button type="button" data-v="carved" aria-pressed="false"><i></i><span data-en="Wooden">木彫り</span></button><button type="button" data-v="classic" aria-pressed="false"><i></i><span data-en="Classic">伝統的</span></button><button type="button" data-v="flat" aria-pressed="false"><i></i><span data-en="Clean">すっきり</span></button></div><h3 data-en="Board">盤</h3><div class="sws" id="cBoard"><button class="swb" type="button" data-v="green" aria-pressed="false" aria-label="グリーン" data-en-aria-label="Green" title="グリーン" data-en-title="Green"></button><button class="swb" type="button" data-v="midnight" aria-pressed="false" aria-label="ミッドナイト" data-en-aria-label="Midnight" title="ミッドナイト" data-en-title="Midnight"></button><button class="swb" type="button" data-v="wood" aria-pressed="false" aria-label="木目" data-en-aria-label="Wood" title="木目" data-en-title="Wood"></button><button class="swb" type="button" data-v="walnut" aria-pressed="false" aria-label="濃い木目" data-en-aria-label="Dark wood" title="濃い木目" data-en-title="Dark wood"></button><button class="swb" type="button" data-v="amethyst" aria-pressed="false" aria-label="アメジスト" data-en-aria-label="Amethyst" title="アメジスト" data-en-title="Amethyst"></button><button class="swb" type="button" data-v="gray" aria-pressed="false" aria-label="グレー" data-en-aria-label="Gray" title="グレー" data-en-title="Gray"></button></div><h3 data-en="Piece animation">駒のアニメーション</h3><div class="ans" id="cAni"><button type="button" data-v="off" aria-pressed="false" data-en="Off">なし</button><button type="button" data-v="slow" aria-pressed="false" data-en="Slow">遅い</button><button type="button" data-v="normal" aria-pressed="false" data-en="Normal">普通</button><button type="button" data-v="fast" aria-pressed="false" data-en="Fast">速い</button><button type="button" data-v="natural" aria-pressed="false" data-en="Natural">ナチュラル</button><button type="button" data-v="arcade" aria-pressed="false" data-en="Arcade">アーケード</button><button type="button" data-v="dynamic" aria-pressed="false" data-en="Dynamic">ダイナミック</button><button type="button" data-v="fun" aria-pressed="false" data-en="Playful">楽しい演出</button></div></div><div class="lkb" id="lkB" aria-hidden="true"></div></div>
       <div class="srw"><label class="sl" for="bArr"><b data-en="Arrows on the board">盤の矢印</b><small data-en="Coach's arrows show what the explanation is about: red is a danger, orange the move's idea, blue the opponent's answer. Green is the best move.">コーチの矢印は、解説の中身を盤で示します。赤は危ないところ、橙はその手の狙い、青は相手の応手です。緑は最善手です。</small></label><select id="bArr"><option value="both" data-en="Coach + best move">コーチ＋最善手</option><option value="coach" data-en="Coach's arrows">コーチの矢印</option><option value="best" data-en="Best move">最善手だけ</option><option value="off" data-en="Off">なし</option></select></div>
       <button class="srw" id="bCine" type="button" role="switch" aria-checked="true"><span class="sl"><b data-en="Edit-style effects">edit 風の演出</b><small data-en="When you step onto a brilliant, great or tricky move, a mistake, a miss, a blunder or checkmate, the board zooms in on it. The same switch stands beside &quot;edit&quot; in the Game Review.">ブリリアント・好手・トリッキー・悪手・見逃し・大悪手・チェックメイトの手に進むと、盤に寄って見せます。ゲームレビューの「edit」の横にも、同じスイッチがあります。</small></span><i class="tgl" aria-hidden="true"></i></button>
       <button class="srw" id="bSnd" type="button" role="switch" aria-checked="true"><span class="sl"><b data-en="Sound">効果音</b><small data-en="Plays the sounds of the pieces, and a chime for brilliant and great moves.">駒の音と、ブリリアント・好手の音を鳴らします。</small></span><i class="tgl" aria-hidden="true"></i></button>
@@ -2436,7 +2461,7 @@ function evKeep() {
   if (!game || keepN === keepWas) return;
   keepWas = keepN;
   const full = !!fullWasm && rev.ws.length > 0 && rev.ws.every(R => !R.small), ks = new Set();
-  for (const f of game.fens.concat(br ? br.moves.map(m => m.after) : [], game.moves.filter(m => m._tkF).map(m => m._tkF), rev.extra)) ks.add(key(f));
+  for (const f of game.fens.concat(br ? br.moves.map(m => m.after) : [], game.moves.filter(m => m._tkF).map(m => m._tkF), game.moves.filter(m => m._grab && m._grab.f).map(m => m._grab.f), rev.extra)) ks.add(key(f));
   for (const k of [...ks].slice(0, 500)) {
     const e = cache.get(k);
     if (!e || !e.lines[0]) continue;
@@ -2665,6 +2690,35 @@ function candsOf(mv) {
   if (own ? a.s.mate > 0 && l0.s.mate == null && rest[0] : a.s.mate < 0 && !(l0.s.mate > 0 && l0.s.mate <= me.s.mate)) return Object.assign({}, eb, {lines: own ? [rest[0], me].concat(rest.slice(1)) : [me].concat(rest)});
   return eb;
 }
+const DECIDED = 500;
+// The capture that simply wins something in mv's position while the engine's first choice is a quiet move: its uci, or null.
+function grabOf(mv) {
+  const eb = cache.get(key(mv.before)), u0 = eb && eb.lines[0] && eb.lines[0].pv[0];
+  if (!u0) return null;
+  if (!mv._grab || mv._grab.u0 !== u0) {
+    const c = new Chess(mv.before), b = uciMove(new Chess(mv.before), u0);
+    let u = null, w = 0;
+    if (b && !b.captured && !b.promotion) for (const m of c.moves({verbose: true})) if (m.captured && !m.promotion) { const g = see(mv.before, m); if (g > w) { w = g; u = m.from + m.to; } }
+    mv._grab = {u0, u};
+  }
+  return mv._grab.u;
+}
+// That capture's line and score for the mover, where the game is as good as won and it wins just as well; null when it
+// does not, or is not read yet (it is then asked for).
+function grabLine(mv) {
+  const eb = cache.get(key(mv.before)), l0 = eb && eb.lines[0];
+  if (!l0 || l0.s.cp == null || l0.s.cp < DECIDED) return null;
+  const u = grabOf(mv);
+  if (!u) return null;
+  const fine = s => s.mate != null ? s.mate > 0 : s.cp >= DECIDED && wpS(l0.s) - wpS(s) <= 0.04;
+  const own = eb.lines.find(l => l && l.pv[0] === u && l.d >= l0.d - 2);
+  if (own) return fine(own.s) ? {u, s: own.s, pv: own.pv} : null;
+  if (mv._grab.f == null) { const c = new Chess(mv.before); uciMove(c, u); mv._grab.f = c.fen(); }
+  if (terminal(mv._grab.f)) return null;
+  const e = cache.get(key(mv._grab.f)), l = e && e.lines[0];
+  if (!l || l.d < subDepth()) { if (mv.uci !== u) trickAsk(mv._grab.f); return null; }
+  return fine(neg(l.s)) ? {u, s: neg(l.s), pv: [u].concat(l.pv)} : null;
+}
 function classify(mv, prev) {
   const eb = candsOf(mv);
   if (!eb || !eb.lines[0]) return null;
@@ -2676,8 +2730,11 @@ function classify(mv, prev) {
   const L0 = eb.lines[0], L1 = eb.lines[1] && eb.lines[1].d >= L0.d - 2 ? eb.lines[1] : null;
   const wpBest = wpS(L0.s), wpPlayed = 1 - wpOpp, wpSecond = L1 ? wpS(L1.s) : null;
   const bestUci = L0.pv[0], isBest = bestUci === mv.uci, loss = Math.max(0, wpBest - wpPlayed);
+  const am0 = t ? null : cache.get(key(mv.after)).lines[0].s;
+  const tie = !isBest && !!mv.captured && loss <= 0.04 && L0.s.cp >= DECIDED && !!am0 && am0.cp != null && -am0.cp >= DECIDED && grabOf(mv) === mv.uci;
   let cls, base = null, trick = null;
   if (mv.lc === 1) cls = 'forced';
+  else if (tie) cls = 'best';
   else {
     // 最善手 is the engine's own first choice and nothing else, so a position has one. A move as good
     // as it (the two are read by separate searches, so they can come out level) is 優秀.
@@ -2708,7 +2765,7 @@ function classify(mv, prev) {
   }
   // a move of theory is a book move, as on chess.com; its other verdict (base) words the explanation
   if (mv.book && cls !== 'forced') { base = BAD.includes(cls) ? 'good' : cls; cls = 'book'; }
-  return {cls, wpBest, wpPlayed, bestUci, isBest, bestS: L0.s, book: !!mv.book && cls !== 'forced', base, trick};
+  return {cls, wpBest, wpPlayed, bestUci, isBest: isBest || tie, bestS: L0.s, book: !!mv.book && cls !== 'forced', base, trick};
 }
 function resultOf(mv, prev) {
   const eb = cache.get(key(mv.before)), ea = cache.get(key(mv.after));
@@ -3129,7 +3186,7 @@ const wayPhrase = ps => { const n = ps.map(p => p[1]).join('と'); return Object
 // ways they open piece by piece.
 function newPhrases(bf, mine) {
   const key = p => p[1].replace(/（[^）]*）|[a-h][1-8]/g, ''), have = new Set(mine.map(key)), way = new Set(mine.flatMap(p => p.way ? p.way.map(w => w[0]) : []));
-  return bf.flatMap(p => {
+  return bf.filter(p => !/チェックを避ける$|チェックからキングを逃がす$/.test(p[1])).flatMap(p => {
     if (!p.way) return have.has(key(p)) ? [] : [p];
     const w = p.way.filter(x => !way.has(x[0]));
     return !w.length ? [] : w.length === p.way.length ? [p] : [wayPhrase(w)];
@@ -3209,7 +3266,7 @@ function describeMove1(fen, uci, prevMv) {
   // piece that gives the check is said with the capture, below).
   const kg = c0check ? Object.keys(A).find(s => A[s].t === 'k' && A[s].c === me) : null, chk = kg ? Object.keys(A).filter(s => A[s].c !== me && attacksFrom(A, s).includes(kg)) : [];
   if (c0check && !m.captured) {
-    if (m.piece === 'k') add('キングを逃がしてチェックを避け', 'キングを逃がしてチェックを避ける', 'gets the king out of check');
+    if (m.piece === 'k') { const by = chk.length === 1 ? pname(A, chk[0]) : '', byE = by ? ' by ' + pnE(A, chk[0]) : ''; add(`${by ? by + 'の' : ''}チェックからキングを逃がし`, `${by ? by + 'の' : ''}チェックからキングを逃がす`, `gets the king out of the check${byE}`); }
     else add(`${PNJ[m.piece]}を間に入れてチェックを防ぎ`, `${PNJ[m.piece]}を間に入れてチェックを防ぐ`, `blocks the check with the ${PN[m.piece]}`);
   }
   if (m.flags.includes('k') || m.flags.includes('q')) add('キャスリングでキングを安全にし', 'キャスリングでキングを安全にする', 'castles the king into safety');
@@ -3236,7 +3293,7 @@ function describeMove1(fen, uci, prevMv) {
   else if (mo.skewer && B[mo.skewer.front].t === 'k') add(`チェックをかけて、キングの後ろの${pname(B, mo.skewer.behind)}を狙い`, `チェックをかけて、キングの後ろの${pname(B, mo.skewer.behind)}を狙う`, `checks the king and targets ${pnE(B, mo.skewer.behind)} behind it`);
   else if (mo.skewer) add(`${pname(B, mo.skewer.front)}と後ろの${pname(B, mo.skewer.behind)}を串刺しにし`, `${pname(B, mo.skewer.front)}と後ろの${pname(B, mo.skewer.behind)}を串刺しにする`, `skewers ${pnE(B, mo.skewer.front)} and ${pnE(B, mo.skewer.behind)} behind it`);
   else if (mo.check) add('チェックをかけ', 'チェックをかける', 'gives check');
-  else if (mo.threat && (!m.captured || worth(B[mo.threat]) > VAL[m.captured])) add(`${pname(B, mo.threat)}を狙い`, `${pname(B, mo.threat)}を狙う`, `attacks ${pnE(B, mo.threat)}`);
+  else if (mo.threat && !attacksFrom(A, m.from).includes(mo.threat) && (!m.captured || worth(B[mo.threat]) > VAL[m.captured])) add(`${pname(B, mo.threat)}を狙い`, `${pname(B, mo.threat)}を狙う`, `attacks ${pnE(B, mo.threat)}`);
   else quiet = !m.captured;
   // Offering a queen trade: the queen lands where the other queen hits it, and is defended there.
   if (m.piece === 'q' && guarded(B, m.to, me) && Object.keys(B).some(s => B[s].t === 'q' && B[s].c !== me && attacksFrom(B, s).includes(m.to))) add('クイーン交換を迫り', 'クイーン交換を迫る', 'offers a queen trade');
@@ -4347,7 +4404,12 @@ function altParts(mv, bestPv, altPv, minW, pawns) {
 function whyBest(mv, r, L0, L1, A0, o) {
   const me = mv.color, S = SIDE[me], f = mv.before;
   let t = '', own = false;
-  const Lx = [L0, L1].find(l => l && l.pv && l.pv[0] && l.pv[0] !== mv.uci), mine = L0 && L0.pv[0] === mv.uci ? L0 : null;
+  const gb = mv.uci === r.bestUci ? grabLine(mv) : null;   // a plain capture that wins as well
+  const Lx = gb ? null : [L0, L1].find(l => l && l.pv && l.pv[0] && l.pv[0] !== mv.uci), mine = L0 && L0.pv[0] === mv.uci ? L0 : null;
+  if (gb) {
+    const cm = uciMove(new Chess(f), gb.u), alt = mvLink(cm.san, 'before', gb.pv.slice(0, 8)), at = `${cm.to} の${PNJ[cm.captured]}`;
+    t = L(`${at}をすぐ取る ${alt} も、同じくらい良い手です。どちらを指しても${S}の勝勢です。`, `Taking the ${PN[cm.captured]} on ${cm.to} at once with ${alt} is just as good: ${S} is winning either way. `);
+  }
   if (Lx) {
     let s1 = Lx.s;
     if (s1.cp != null && r.bestS.cp != null && s1.cp > r.bestS.cp) s1 = {cp: r.bestS.cp};
@@ -4357,9 +4419,10 @@ function whyBest(mv, r, L0, L1, A0, o) {
     // the one the candidates were compared by, the words leave this move's number out, and the other candidate's too
     // when that would look the better of the two.
     const same = !A0 || esc(evalText(mv.after)) === ev0, up = !A0 || A0.s.mate != null || s1.mate != null || Math.round(-A0.s.cp / 10) > Math.round(s1.cp / 10);
+    const won = r.bestS.cp >= DECIDED && s1.cp >= DECIDED;   // both win: a few percent, and a pawn at the end of a long line, tell nothing
     const eq = same && Lx.s.cp === r.bestS.cp, pj = up ? `（${ev}）` : ' ', pe = up ? ` (${ev})` : '';
     if (o.great) t = L(`2番目の候補 ${alt}${pj}では、${S}の勝率が ${g}% 下がります。`, `With the second choice, ${alt}${pe}, ${S}'s winning chances drop by ${g}%. `);
-    else if (gap < 1) {
+    else if (gap < 1 || won && gap < 5) {
       const st = stateOf(r.wpBest), far = r.bestS.cp != null && Lx.s.cp != null && Math.abs(r.bestS.cp - Lx.s.cp) >= 100;
       t = o.brief ? '' : far ? L(`2番目の候補 ${alt}${pj}とは評価の数字に差がありますが、どちらも${st === stateOf(0.5) ? st : S + 'の' + st}で、勝率はほとんど変わりません。`, `The second choice, ${alt}${pe}, has a different number, but both are ${stateE(r.wpBest, me)} and the winning chances are about the same. `)
         : r.bestS.mate != null || Lx.s.mate != null ? L(`2番目の候補 ${alt}${pj}も、ほぼ同じ評価です。`, `The second choice, ${alt}${pe}, is evaluated about the same. `)
@@ -4369,7 +4432,7 @@ function whyBest(mv, r, L0, L1, A0, o) {
     }
     else t = gap < 5 ? L(`2番目の候補 ${alt}${pj}より、${S}の勝率が ${g}% ほど高い手です。`, `It gives ${S} about ${g}% better winning chances than the second choice, ${alt}${pe}. `)
       : L(`ほかの手では形勢が悪くなります。2番目の候補 ${alt}${pj}でも、${S}の勝率が ${g}% 下がります。`, `Other moves make the position worse: even the second choice, ${alt}${pe}, lowers ${S}'s winning chances by ${g}%. `);
-    if (gap >= 1 && !o.brief && mine && mine.s.mate == null && s1.mate == null) {
+    if (gap >= 1 && !(won && gap < 5) && !o.brief && mine && mine.s.mate == null && s1.mate == null) {
       const parts = altParts(mv, mine.pv, Lx.pv, gap < 5 ? 6 : 4, (mine.s.cp - s1.cp) / 100);
       if (parts.length) t += L(`${alt} だと、${esc(sentence(parts))}。`, `With ${alt}, ${esc(sentence(parts))}. `);
     }
@@ -4419,7 +4482,7 @@ function closeCall(mv, r, BL, L0, A0, prev, cm) {
   }
   // what the other move does at once (stops, attacks, takes, saves): a reason to play it first
   // (what the move played does as well is no reason, nor that it answers a check: both do)
-  const ow = newPhrases(bf, describeMove(f, mv.uci, prev)).filter(p => /防ぐ|狙|ピン|両取り|チェック|串刺し|を取る|取り返す|逃がす|助ける|守る|圧力|迫る|成る|マスをあけて/.test(p[1]) && !/チェックを(避ける|防ぐ)/.test(p[1]));
+  const ow = newPhrases(bf, describeMove(f, mv.uci, prev)).filter(p => /防ぐ|狙|ピン|両取り|チェック|串刺し|を取る|取り返す|逃がす|助ける|守る|圧力|迫る|成る|マスをあけて/.test(p[1]) && !/チェックを(避ける|防ぐ)|チェックから/.test(p[1]));
   // the two lines come to one position: why the engine still puts its move first
   const nog = eP === eB ? L(`実際の差はありません。${BL} が上なのは、エンジンの候補の順番でそうなっただけです。`, `There is no real difference: ${BL} is on top only because of the order of the engine's candidates. `)
     : L(`実際の差はほとんどありません。エンジンは手ごとに別々に読むので、同じ局面に行く手でも数字が少しずれることがあり、${BL} が上になったのはそのためです。`,
@@ -4444,12 +4507,20 @@ function explain(mv, r, prev) {
   const tk = r.cls === 'brilliant' && !term ? offerTaken(mv) : null;
   const sc = s => s ? (s.mate != null ? 'm' + s.mate : (s.cp / 100).toFixed(1)) : '';   // as fmt() rounds it
   const sig = [r.cls, r.book ? 'B' : '', r.bestUci, L0 ? L0.pv.slice(0, 12).join(' ') + sc(L0.s) : '', A0 ? A0.pv.slice(0, 12).join(' ') + sc(A0.s) : '',
-    eb ? eb.lines.map(l => l ? l.pv[0] + sc(l.s) : '').join(',') : '', L1 ? L1.pv.slice(0, 12).join(' ') : '', mv.bookN || '', mv.bookD ? mv.bookD.tot : '', (nextBookD(mv) || {}).tot || '', mv.leftBook ? mv.leftBook.san : '', game.openingEn || '', A1 ? A1.pv.slice(0, 12).join(' ') + sc(A1.s) : '', tk ? tk.pv.slice(0, 12).join(' ') + sc(tk.s) : '', LANG].join('|');
+    eb ? eb.lines.map(l => l ? l.pv[0] + sc(l.s) : '').join(',') : '', L1 ? L1.pv.slice(0, 12).join(' ') : '', mv.bookN || '', mv.bookD ? mv.bookD.tot : '', (nextBookD(mv) || {}).tot || '', mv.leftBook ? mv.leftBook.san : '', game.openingEn || '', r.cls === 'best' && r.bestUci === mv.uci && (grabLine(mv) || {}).u || '', A1 ? A1.pv.slice(0, 12).join(' ') + sc(A1.s) : '', tk ? tk.pv.slice(0, 12).join(' ') + sc(tk.s) : '', LANG].join('|');
   if (mv._exSig === sig) return mv._ex;
   const ex = {why: '', best: '', lines: []};
   try { fillExplanation(ex, mv, r, prev, L0, A0, L1, term); } catch (err) { console.warn(err); }
   mv._exSig = sig; mv._ex = ex;
   return ex;
+}
+function againCheck(mv, A0) {
+  if (mv.piece !== 'k' || !A0 || !A0.pv[0] || !new Chess(mv.before).in_check()) return '';
+  const c = new Chess(mv.after), m = uciMove(c, A0.pv[0]);
+  if (!m || !/[+]/.test(m.san)) return '';
+  const X = pvLinks(mv.after, A0.pv, 1, 'after'), k = A0.pv[1] ? uciMove(c, A0.pv[1]) : null;
+  const go = k && k.piece === 'k' && k.captured ? L(`が、キングは ${k.to} の${PNJ[k.captured]}を取りながら逃げられます`, `, but the king can then step away by taking the ${PN[k.captured]} on ${k.to}`) : '';
+  return L(`次に ${X} でもう一度チェックされます${go}。`, `${X} then gives check again${go}. `);
 }
 function fillExplanation(ex, mv, r, prev, L0, A0, L1, term) {
   const me = mv.color, O = SIDE[other(me)], bestSan = r.bestUci ? sanOf(mv.before, r.bestUci) : '', evB = fmt(white(r.bestS, mv.before));
@@ -4505,7 +4576,7 @@ function fillExplanation(ex, mv, r, prev, L0, A0, L1, term) {
     ex.lines.push(bestLine());
   } else {
     const f0 = describeMove(mv.before, mv.uci, prev), rm = f0.length < 3 ? roomFor(mv.before, [mv.uci].concat(A0 ? A0.pv : [])) : null;
-    const facts = withRoom(f0, rm), fs = facts.length ? L(esc(sentence(facts)) + '手', 'This move ' + esc(sentence(facts))) : '', lead = fs ? fs + L('です。', '. ') + (rm ? rm.note : '') : '';
+    const facts = withRoom(f0, rm), fs = facts.length ? L(esc(sentence(facts)) + '手', 'This move ' + esc(sentence(facts))) : '', lead = fs ? fs + L('です。', '. ') + (rm ? rm.note : '') + againCheck(mv, A0) : '';
     // after what it does: a piece it takes that cannot get away again, what it threatens, and a piece it
     // leaves attacked that the other side cannot take for free
     const tc = r.cls === 'brilliant' ? '' : trapClause(mv, A0 ? A0.pv : null, prev);
@@ -5188,7 +5259,7 @@ function go(anim) {
     if (cine.kind) { cancelAnimationFrame(restF); clearTimeout(restT); restF = restT = 0; cine.rest = true; } else restSoon();
   }
   if (anim) {
-    const knock = () => moveSound(anim, slid ? (CINE[ck].pre + CINE[ck].T) / 1000 : 0, !!ck);
+    const knock = () => moveSound(anim, slid ? (CINE[ck].pre + CINE[ck].T) / 1000 : PLAND[pan] || 0, !!ck);
     if (slid && cine.raf) cine.start.push(knock); else knock();
   }
   liveGo(curNode().fen);
@@ -6293,7 +6364,7 @@ function flyPiece(el, a, b, K, mv) {
 // is free to lift it, squash it or blow it away. cineStop places it the usual way again.
 function tpPiece(el, q) {
   q = q || sq2xy(el.dataset.sq);
-  el.classList.remove('anim'); el.classList.add('trp');
+  paStop(el); el.classList.remove('anim'); el.classList.add('trp');
   el.style.transition = 'none'; el.style.transform = 'none'; el.style.translate = `${q.x * 100}% ${q.y * 100}%`;
 }
 // Sounds are layered from recordings (snd/*.mp3: real chess pieces put down on a wooden board, and an
@@ -6909,16 +6980,16 @@ function drawBoard(anim) {
   const np = $('pcs').children.length;
   $('pcs').insertAdjacentHTML('beforeend', p);
   for (const e of [...$('pcs').children].slice(np)) { e._k = e.className + e.dataset.sq + flipped; e._s = e.getAttribute('style'); }
-  if (anim && (!RM.matches || reel.on || cineNext && cineNext.slid)) {
+  if (anim && (!RM.matches || panSet || reel.on || cineNext && cineNext.slid)) {
     const el = $('pcs').querySelector(`piece[data-sq="${anim.to}"]`);
     if (el) {
       const a = sq2xy(anim.from), z = sq2xy(anim.to);
       if (cineNext && cineNext.slid && cineNext.mv === anim) cineNext.an = flyPiece(el, a, z, CINE[cineNext.kind], anim);   // a cut's flight
       else {
-        el.style.transform = `translate(${a.x * 100}%,${a.y * 100}%)`;
-        void getComputedStyle(el).opacity;   // the starting place, taken in without a layout
-        el.classList.add('anim');
-        el.style.transform = `translate(${z.x * 100}%,${z.y * 100}%)`;
+        slidePiece(el, a, z);
+        // castling: the rook goes with its king
+        const rk = /^O-O/.test(anim.san || '') ? (anim.san.startsWith('O-O-O') ? ['a', 'd'] : ['h', 'f']).map(x => x + anim.to[1]) : null, re = rk && $('pcs').querySelector(`piece[data-sq="${rk[1]}"]`);
+        if (re) slidePiece(re, sq2xy(rk[0]), sq2xy(rk[1]));
       }
     }
   }
@@ -7135,7 +7206,7 @@ board.addEventListener('pointerdown', e => {
 board.addEventListener('pointermove', e => {
   if (!drag || e.pointerId !== drag.id) return;
   if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 5) return;
-  if (!drag.moved) { drag.moved = true; drag.el.classList.add('drag'); board.classList.add('dragging'); }
+  if (!drag.moved) { drag.moved = true; paStop(drag.el); drag.el.classList.add('drag'); board.classList.add('dragging'); }
   const r = board.getBoundingClientRect(), sz = r.width / 8;
   // The piece is centred on the pointer, above the arrows. Its lift (the scale) is part of the same
   // transform, after the move, so it grows about the piece's own middle; the scale property would grow
@@ -7251,8 +7322,8 @@ function evChip(f) {
 // The mover's chance of winning with the best move and after the move played: the part lost is
 // red, a part gained (the engine finding the move better than its own first choice) green.
 function winBar(mv, r) {
-  const b = Math.round(r.wpBest * 100), p = Math.round(r.wpPlayed * 100), lo = r.isBest ? p : Math.min(b, p), d = r.isBest ? 0 : Math.abs(b - p);
-  const nums = r.isBest ? `<b data-to="${p}">${p}</b>%${L('（最善手）', ' (best move)')}` : d < 1 ? `<b data-to="${p}">${p}</b>%${L('（最善とほぼ同じ）', ' (about the same as the best)')}` : `${L('最善なら', 'Best')} <b data-to="${b}">${b}</b>% → ${L('実際', 'played')} <b data-to="${p}">${p}</b>%`;
+  const b = Math.round(r.wpBest * 100), p = Math.round(r.wpPlayed * 100), lo = r.isBest || p > b ? p : Math.min(b, p), d = r.isBest || p > b ? 0 : Math.abs(b - p);
+  const nums = r.isBest ? `<b data-to="${p}">${p}</b>%${L('（最善手）', ' (best move)')}` : d < 1 || p > b ? `<b data-to="${p}">${p}</b>%${L('（最善とほぼ同じ）', ' (about the same as the best)')}` : `${L('最善なら', 'Best')} <b data-to="${b}">${b}</b>% → ${L('実際', 'played')} <b data-to="${p}">${p}</b>%`;
   return `<div class="wpb"><span>${L(`${SIDE[mv.color]}の勝率`, `${SIDE[mv.color]}'s winning chances`)}</span><span class="wn">${nums}</span></div>` +
     `<div class="track"><i class="keep" style="width:${lo}%"></i>${d >= 1 ? `<i class="${p < b ? 'lost' : 'gain'}" style="left:${lo}%;width:${d}%"></i>` : ''}</div>`;
 }
@@ -8561,10 +8632,137 @@ $('vHome').onclick = e => {
 };
 // The settings (the gear in the header): how the page looks and sounds, its language, how the engine
 // reads. Each takes effect at once and is kept in this browser.
-const BOARDS = ['green', 'midnight', 'wood', 'amethyst', 'gray'];
 const setOn = (id, on) => $(id).setAttribute('aria-checked', String(on));
 const pickOne = (id, v) => { for (const b of $(id).children) b.setAttribute('aria-pressed', String(b.dataset.v === v)); };
-function setBoard(v) { if (!BOARDS.includes(v)) v = BOARDS[0]; document.documentElement.dataset.board = v; pickOne('cBoard', v); }
+const BOARDS = ['green', 'midnight', 'wood', 'walnut', 'amethyst', 'gray'], GRAIN = ['wood', 'walnut'];
+const canvasOf = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const blobUrl = (c, type, q) => new Promise(r => c.toBlob(b => r(b ? URL.createObjectURL(b) : ''), type, q));
+const rgbOf = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+// Wood grain in a colour: long fibres that wander a little, darker year rings, fine pores.
+function woodCanvas(hex, size, seed, amt = 1) {
+  const c = canvasOf(size, size), x = c.getContext('2d'), im = x.createImageData(size, size), D = im.data, [R, G, B] = rgbOf(hex);
+  const T = new Float32Array(4096); let q = seed * 7919 + 13;
+  for (let i = 0; i < 4096; i++) { q = (q * 16807) % 2147483647; T[i] = q / 2147483647; }
+  const at = (a, b) => T[(a * 57 + b * 131) & 4095], sm = t => t * t * (3 - 2 * t);
+  const ns = (u, v) => { const a = Math.floor(u), b = Math.floor(v), s = sm(u - a), t = sm(v - b), p = at(a, b), r = at(a, b + 1); return (p + (at(a + 1, b) - p) * s) * (1 - t) + (r + (at(a + 1, b + 1) - r) * s) * t; };
+  const k = 640 / size;
+  for (let j = 0, o = 0; j < size; j++) for (let i = 0; i < size; i++, o += 4) {
+    const u = i * k, v = j * k, w = u + ns(u * 0.012, v * 0.004) * 30;
+    const ring = Math.pow(0.5 + 0.5 * Math.sin(w * 0.21 + ns(w * 0.03, v * 0.004) * 9), 3), fib = ns(w * 0.42, v * 0.018), fine = ns(w * 1.3, v * 0.05);
+    const e = 1 + amt * (0.07 - ring * 0.12 + (fib - 0.5) * 0.22 + (fine - 0.5) * 0.13);
+    D[o] = R * e; D[o + 1] = G * (e - (1 - e) * 0.12); D[o + 2] = B * (e - (1 - e) * 0.25); D[o + 3] = 255;
+  }
+  x.putImageData(im, 0, 0);
+  return c;
+}
+const grain = {};
+function setBoard(v) {
+  if (!BOARDS.includes(v)) v = BOARDS[0];
+  const R = document.documentElement;
+  R.dataset.board = v; pickOne('cBoard', v);
+  if (!GRAIN.includes(v)) { delete R.dataset.grain; return; }
+  const cs = getComputedStyle(R), mk = grain[v] = grain[v] || Promise.all(['--lt', '--dk'].map((n, i) => blobUrl(woodCanvas(cs.getPropertyValue(n).trim(), 640, i + 3, i ? 0.85 : 0.55), 'image/jpeg', 0.9)));
+  mk.then(([l, d]) => { if (R.dataset.board !== v || !l || !d) return; R.style.setProperty('--wl', `url("${l}")`); R.style.setProperty('--wd', `url("${d}")`); R.dataset.grain = '1'; });
+}
+// The piece sets. 筆 is the page's own (in its stylesheet), 木彫り the same shapes cut in wood, made here from them; the
+// other two are drawings kept below.
+const PCSETS = ['brush', 'carved', 'classic', 'flat'], PCK = ['white', 'black'].flatMap(c => ['king', 'queen', 'rook', 'bishop', 'knight', 'pawn'].map(p => c + '.' + p));
+const PCSVG = {"flat":{"white.king":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><path id='a' d='M47 9.5H53C54 9.5 54.5 10 54.5 11V15H59C60 15 60.5 15.5 60.5 16.5V21.5C60.5 22.5 60 23 59 23H54.5V38H45.5V23H41C40 23 39.5 22.5 39.5 21.5V16.5C39.5 15.5 40 15 41 15H45.5V11C45.5 10 46 9.5 47 9.5ZM50 37C55 28.5 63 25.5 71 27.5C81 30 86 39 83.5 48C81.5 55.5 75 60 71 65C69 68 69.5 71.5 70.5 75H29.5C30.5 71.5 31 68 29 65C25 60 18.5 55.5 16.5 48C14 39 19 30 29 27.5C37 25.5 45 28.5 50 37ZM31 72H69C71 75 77 78 77 84V86C77 88 75.5 89.5 73.5 89.5H26.5C24.5 89.5 23 88 23 86V84C23 78 29 75 31 72Z'/><clipPath id='c'><use href='#a'/></clipPath></defs><use href='#a' fill='none' stroke='#4d4a47' stroke-width='6' stroke-linejoin='round'/><use href='#a' fill='#d3d1cd'/><g clip-path='url(#c)'><use href='#a' x='-7' y='-1.5' fill='#f9f9f9'/><g fill='none' stroke='#4d4a47' stroke-width='2.6' stroke-linecap='round'><path d='M29 65C42 61.5 58 61.5 71 65'/><path d='M50 39V54'/><path d='M27.5 50C24 45 25.5 37.5 32 36.5'/><path d='M72.5 50C76 45 74.5 37.5 68 36.5'/><path d='M33 74H67'/></g></g></svg>","white.queen":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><path id='a' d='M13.5 32L29.5 64C31 67.5 31 71 30 75H70C69 71 69 67.5 70.5 64L86.5 32L70.5 47L68.5 21L57.5 43L50 16L42.5 43L31.5 21L29.5 47ZM8.6 31a4.9 4.9 0 1 0 9.8 0a4.9 4.9 0 1 0 -9.8 0ZM26.6 20.5a4.9 4.9 0 1 0 9.8 0a4.9 4.9 0 1 0 -9.8 0ZM45.1 15.5a4.9 4.9 0 1 0 9.8 0a4.9 4.9 0 1 0 -9.8 0ZM63.6 20.5a4.9 4.9 0 1 0 9.8 0a4.9 4.9 0 1 0 -9.8 0ZM81.6 31a4.9 4.9 0 1 0 9.8 0a4.9 4.9 0 1 0 -9.8 0ZM31 72H69C71 75 77 78 77 84V86C77 88 75.5 89.5 73.5 89.5H26.5C24.5 89.5 23 88 23 86V84C23 78 29 75 31 72Z'/><clipPath id='c'><use href='#a'/></clipPath></defs><use href='#a' fill='none' stroke='#4d4a47' stroke-width='6' stroke-linejoin='round'/><use href='#a' fill='#d3d1cd'/><g clip-path='url(#c)'><use href='#a' x='-7' y='-1.5' fill='#f9f9f9'/><g fill='none' stroke='#4d4a47' stroke-width='2.6' stroke-linecap='round'><path d='M30 64.5C42 61.5 58 61.5 70 64.5'/><path d='M33 74H67'/></g></g></svg>","white.rook":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><path id='a' d='M36 38H64C64.5 51 66.5 63 70 74H30C33.5 63 35.5 51 36 38ZM30 17H37.5C38.6 17 39.5 17.9 39.5 19V23H45V19C45 17.9 45.9 17 47 17H53C54.1 17 55 17.9 55 19V23H60.5V19C60.5 17.9 61.4 17 62.5 17H70C71.1 17 72 17.9 72 19V31C72 33.5 71 35.5 69 37L65.5 40H34.5L31 37C29 35.5 28 33.5 28 31V19C28 17.9 28.9 17 30 17ZM31 72H69C71 75 77 78 77 84V86C77 88 75.5 89.5 73.5 89.5H26.5C24.5 89.5 23 88 23 86V84C23 78 29 75 31 72Z'/><clipPath id='c'><use href='#a'/></clipPath></defs><use href='#a' fill='none' stroke='#4d4a47' stroke-width='6' stroke-linejoin='round'/><use href='#a' fill='#d3d1cd'/><g clip-path='url(#c)'><use href='#a' x='-7' y='-1.5' fill='#f9f9f9'/><g fill='none' stroke='#4d4a47' stroke-width='2.6' stroke-linecap='round'><path d='M35.5 41.5H64.5'/><path d='M33 74H67'/></g></g></svg>","white.bishop":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><path id='a' d='M42 60H58C58.5 66 63 70 69 74H31C37 70 41.5 66 42 60ZM50 17C61 25 69.5 35.5 69.5 46.5C69.5 55 64 61.5 57 64H43C36 61.5 30.5 55 30.5 46.5C30.5 35.5 39 25 50 17ZM44.4 14.5a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM31 72H69C71 75 77 78 77 84V86C77 88 75.5 89.5 73.5 89.5H26.5C24.5 89.5 23 88 23 86V84C23 78 29 75 31 72Z'/><clipPath id='c'><use href='#a'/></clipPath></defs><use href='#a' fill='none' stroke='#4d4a47' stroke-width='6' stroke-linejoin='round'/><use href='#a' fill='#d3d1cd'/><g clip-path='url(#c)'><use href='#a' x='-7' y='-1.5' fill='#f9f9f9'/><g fill='none' stroke='#4d4a47' stroke-width='2.6' stroke-linecap='round'><path d='M58.5 26L50 43' stroke-width='5'/><path d='M33 74H67'/></g></g></svg>","white.knight":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><path id='a' d='M38 12.5C39 11.5 40.5 11.7 41.3 12.8L45.5 18.5C64 18 77.5 31 78 52C78.2 62 76 69 73 75H31C31 65 37.5 60 43.5 54.5C46 52 47.5 49.5 48 46.5C44.5 48.5 41 49 37.5 51C34 53 32.5 57.5 28 58.5C21.5 59.5 16 54 17.5 48C18.5 44 22.5 41 24.5 36C26.5 30 30 25.5 36.5 21.5ZM31 72H69C71 75 77 78 77 84V86C77 88 75.5 89.5 73.5 89.5H26.5C24.5 89.5 23 88 23 86V84C23 78 29 75 31 72Z'/><clipPath id='c'><use href='#a'/></clipPath></defs><use href='#a' fill='none' stroke='#4d4a47' stroke-width='6' stroke-linejoin='round'/><use href='#a' fill='#d3d1cd'/><g clip-path='url(#c)'><use href='#a' x='-7' y='-1.5' fill='#f9f9f9'/><g fill='none' stroke='#4d4a47' stroke-width='2.6' stroke-linecap='round'><path d='M57 28C65 33 69 42 69 53'/><path d='M33 74H67'/></g></g><path d='M34.2 33.5a3.3 3.3 0 1 0 6.6 0a3.3 3.3 0 1 0 -6.6 0Z' fill='#4d4a47'/></svg>","white.pawn":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><path id='a' d='M43 48H57C57 62 63 69 70 75C73.5 78 75 81 75 84.5V86C75 88 73.5 89.5 71.5 89.5H28.5C26.5 89.5 25 88 25 86V84.5C25 81 26.5 78 30 75C37 69 43 62 43 48ZM37 44H63C65 44 66.5 45.6 66.5 47.5C66.5 49.4 65 51 63 51H37C35 51 33.5 49.4 33.5 47.5C33.5 45.6 35 44 37 44ZM35.5 32a14.5 14.5 0 1 0 29 0a14.5 14.5 0 1 0 -29 0Z'/><clipPath id='c'><use href='#a'/></clipPath></defs><use href='#a' fill='none' stroke='#4d4a47' stroke-width='6' stroke-linejoin='round'/><use href='#a' fill='#d3d1cd'/><g clip-path='url(#c)'><use href='#a' x='-7' y='-1.5' fill='#f9f9f9'/><g fill='none' stroke='#4d4a47' stroke-width='2.6' stroke-linecap='round'><path d='M40 52H60'/></g></g></svg>","black.king":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><path id='a' d='M47 9.5H53C54 9.5 54.5 10 54.5 11V15H59C60 15 60.5 15.5 60.5 16.5V21.5C60.5 22.5 60 23 59 23H54.5V38H45.5V23H41C40 23 39.5 22.5 39.5 21.5V16.5C39.5 15.5 40 15 41 15H45.5V11C45.5 10 46 9.5 47 9.5ZM50 37C55 28.5 63 25.5 71 27.5C81 30 86 39 83.5 48C81.5 55.5 75 60 71 65C69 68 69.5 71.5 70.5 75H29.5C30.5 71.5 31 68 29 65C25 60 18.5 55.5 16.5 48C14 39 19 30 29 27.5C37 25.5 45 28.5 50 37ZM31 72H69C71 75 77 78 77 84V86C77 88 75.5 89.5 73.5 89.5H26.5C24.5 89.5 23 88 23 86V84C23 78 29 75 31 72Z'/><clipPath id='c'><use href='#a'/></clipPath></defs><use href='#a' fill='none' stroke='#2f2d2a' stroke-width='6' stroke-linejoin='round'/><use href='#a' fill='#4a4744'/><g clip-path='url(#c)'><use href='#a' x='-7' y='-1.5' fill='#5f5c58'/><g fill='none' stroke='#2f2d2a' stroke-width='2.6' stroke-linecap='round'><path d='M29 65C42 61.5 58 61.5 71 65'/><path d='M50 39V54'/><path d='M27.5 50C24 45 25.5 37.5 32 36.5'/><path d='M72.5 50C76 45 74.5 37.5 68 36.5'/><path d='M33 74H67'/></g></g></svg>","black.queen":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><path id='a' d='M13.5 32L29.5 64C31 67.5 31 71 30 75H70C69 71 69 67.5 70.5 64L86.5 32L70.5 47L68.5 21L57.5 43L50 16L42.5 43L31.5 21L29.5 47ZM8.6 31a4.9 4.9 0 1 0 9.8 0a4.9 4.9 0 1 0 -9.8 0ZM26.6 20.5a4.9 4.9 0 1 0 9.8 0a4.9 4.9 0 1 0 -9.8 0ZM45.1 15.5a4.9 4.9 0 1 0 9.8 0a4.9 4.9 0 1 0 -9.8 0ZM63.6 20.5a4.9 4.9 0 1 0 9.8 0a4.9 4.9 0 1 0 -9.8 0ZM81.6 31a4.9 4.9 0 1 0 9.8 0a4.9 4.9 0 1 0 -9.8 0ZM31 72H69C71 75 77 78 77 84V86C77 88 75.5 89.5 73.5 89.5H26.5C24.5 89.5 23 88 23 86V84C23 78 29 75 31 72Z'/><clipPath id='c'><use href='#a'/></clipPath></defs><use href='#a' fill='none' stroke='#2f2d2a' stroke-width='6' stroke-linejoin='round'/><use href='#a' fill='#4a4744'/><g clip-path='url(#c)'><use href='#a' x='-7' y='-1.5' fill='#5f5c58'/><g fill='none' stroke='#2f2d2a' stroke-width='2.6' stroke-linecap='round'><path d='M30 64.5C42 61.5 58 61.5 70 64.5'/><path d='M33 74H67'/></g></g></svg>","black.rook":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><path id='a' d='M36 38H64C64.5 51 66.5 63 70 74H30C33.5 63 35.5 51 36 38ZM30 17H37.5C38.6 17 39.5 17.9 39.5 19V23H45V19C45 17.9 45.9 17 47 17H53C54.1 17 55 17.9 55 19V23H60.5V19C60.5 17.9 61.4 17 62.5 17H70C71.1 17 72 17.9 72 19V31C72 33.5 71 35.5 69 37L65.5 40H34.5L31 37C29 35.5 28 33.5 28 31V19C28 17.9 28.9 17 30 17ZM31 72H69C71 75 77 78 77 84V86C77 88 75.5 89.5 73.5 89.5H26.5C24.5 89.5 23 88 23 86V84C23 78 29 75 31 72Z'/><clipPath id='c'><use href='#a'/></clipPath></defs><use href='#a' fill='none' stroke='#2f2d2a' stroke-width='6' stroke-linejoin='round'/><use href='#a' fill='#4a4744'/><g clip-path='url(#c)'><use href='#a' x='-7' y='-1.5' fill='#5f5c58'/><g fill='none' stroke='#2f2d2a' stroke-width='2.6' stroke-linecap='round'><path d='M35.5 41.5H64.5'/><path d='M33 74H67'/></g></g></svg>","black.bishop":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><path id='a' d='M42 60H58C58.5 66 63 70 69 74H31C37 70 41.5 66 42 60ZM50 17C61 25 69.5 35.5 69.5 46.5C69.5 55 64 61.5 57 64H43C36 61.5 30.5 55 30.5 46.5C30.5 35.5 39 25 50 17ZM44.4 14.5a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM31 72H69C71 75 77 78 77 84V86C77 88 75.5 89.5 73.5 89.5H26.5C24.5 89.5 23 88 23 86V84C23 78 29 75 31 72Z'/><clipPath id='c'><use href='#a'/></clipPath></defs><use href='#a' fill='none' stroke='#2f2d2a' stroke-width='6' stroke-linejoin='round'/><use href='#a' fill='#4a4744'/><g clip-path='url(#c)'><use href='#a' x='-7' y='-1.5' fill='#5f5c58'/><g fill='none' stroke='#2f2d2a' stroke-width='2.6' stroke-linecap='round'><path d='M58.5 26L50 43' stroke-width='5'/><path d='M33 74H67'/></g></g></svg>","black.knight":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><path id='a' d='M38 12.5C39 11.5 40.5 11.7 41.3 12.8L45.5 18.5C64 18 77.5 31 78 52C78.2 62 76 69 73 75H31C31 65 37.5 60 43.5 54.5C46 52 47.5 49.5 48 46.5C44.5 48.5 41 49 37.5 51C34 53 32.5 57.5 28 58.5C21.5 59.5 16 54 17.5 48C18.5 44 22.5 41 24.5 36C26.5 30 30 25.5 36.5 21.5ZM31 72H69C71 75 77 78 77 84V86C77 88 75.5 89.5 73.5 89.5H26.5C24.5 89.5 23 88 23 86V84C23 78 29 75 31 72Z'/><clipPath id='c'><use href='#a'/></clipPath></defs><use href='#a' fill='none' stroke='#2f2d2a' stroke-width='6' stroke-linejoin='round'/><use href='#a' fill='#4a4744'/><g clip-path='url(#c)'><use href='#a' x='-7' y='-1.5' fill='#5f5c58'/><g fill='none' stroke='#2f2d2a' stroke-width='2.6' stroke-linecap='round'><path d='M57 28C65 33 69 42 69 53'/><path d='M33 74H67'/></g></g><path d='M34.2 33.5a3.3 3.3 0 1 0 6.6 0a3.3 3.3 0 1 0 -6.6 0Z' fill='#dedbd6'/></svg>","black.pawn":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><path id='a' d='M43 48H57C57 62 63 69 70 75C73.5 78 75 81 75 84.5V86C75 88 73.5 89.5 71.5 89.5H28.5C26.5 89.5 25 88 25 86V84.5C25 81 26.5 78 30 75C37 69 43 62 43 48ZM37 44H63C65 44 66.5 45.6 66.5 47.5C66.5 49.4 65 51 63 51H37C35 51 33.5 49.4 33.5 47.5C33.5 45.6 35 44 37 44ZM35.5 32a14.5 14.5 0 1 0 29 0a14.5 14.5 0 1 0 -29 0Z'/><clipPath id='c'><use href='#a'/></clipPath></defs><use href='#a' fill='none' stroke='#2f2d2a' stroke-width='6' stroke-linejoin='round'/><use href='#a' fill='#4a4744'/><g clip-path='url(#c)'><use href='#a' x='-7' y='-1.5' fill='#5f5c58'/><g fill='none' stroke='#2f2d2a' stroke-width='2.6' stroke-linecap='round'><path d='M40 52H60'/></g></g></svg>"},"classic":{"white.king":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' gradientUnits='userSpaceOnUse' x1='18' y1='40' x2='82' y2='52'><stop offset='0' stop-color='#FFFFFF'/><stop offset='0.38' stop-color='#FAF6EC'/><stop offset='0.75' stop-color='#E0D9CB'/><stop offset='1' stop-color='#C6BDAC'/></linearGradient><linearGradient id='b' x2='1' y2='.35'><stop offset='0' stop-color='#FFFFFF'/><stop offset='0.38' stop-color='#FAF6EC'/><stop offset='0.75' stop-color='#E0D9CB'/><stop offset='1' stop-color='#C6BDAC'/></linearGradient></defs><g stroke='#1C1A18' stroke-linejoin='round' stroke-linecap='round'><path d='M50 8L52.7 8L52.7 13L58.4 13L58.4 18.4L52.7 18.4L52.7 40L50 40L47.3 40L47.3 18.4L41.6 18.4L41.6 13L47.3 13L47.3 8L50 8Z' fill='url(#g)' stroke-width='3'/><path d='M50 37.5C54 28.6 62.5 25.4 70.5 26C83.5 27 90 38.5 87 49.5C85 57 78.5 60.5 76.5 65C69 68 60 69.5 50 69.5C40 69.5 31 68 23.5 65C21.5 60.5 15 57 13 49.5C10 38.5 16.5 27 29.5 26C37.5 25.4 46 28.6 50 37.5Z' fill='url(#g)' stroke-width='3'/><path d='M50 37.5V69.5' fill='none' stroke-width='2.6'/><path d='M50 69.5C60 69.5 69 68 76.5 65L74 73.6C67 76.4 59 77.8 50 77.8C41 77.8 33 76.4 26 73.6L23.5 65C31 68 40 69.5 50 69.5Z' fill='url(#g)' stroke-width='3'/><path d='M50 77.8C59 77.8 67 76.4 74 73.6L75 80.6C68 83.6 59.5 85 50 85C40.5 85 32 83.6 25 80.6L26 73.6C33 76.4 41 77.8 50 77.8Z' fill='url(#g)' stroke-width='3'/><path d='M50 85C59.5 85 68 83.6 75 80.6L77 87.4C69.5 90.7 60 92 50 92C40 92 30.5 90.7 23 87.4L25 80.6C32 83.6 40.5 85 50 85Z' fill='url(#g)' stroke-width='3'/></g></svg>","white.queen":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' gradientUnits='userSpaceOnUse' x1='18' y1='40' x2='82' y2='52'><stop offset='0' stop-color='#FFFFFF'/><stop offset='0.38' stop-color='#FAF6EC'/><stop offset='0.75' stop-color='#E0D9CB'/><stop offset='1' stop-color='#C6BDAC'/></linearGradient><linearGradient id='b' x2='1' y2='.35'><stop offset='0' stop-color='#FFFFFF'/><stop offset='0.38' stop-color='#FAF6EC'/><stop offset='0.75' stop-color='#E0D9CB'/><stop offset='1' stop-color='#C6BDAC'/></linearGradient></defs><g stroke='#1C1A18' stroke-linejoin='round' stroke-linecap='round'><path d='M50 19L57 48.5L69.6 23.5L71 50.5L87.6 33L76.5 65C69 68 60 69.5 50 69.5C40 69.5 31 68 23.5 65L12.4 33L29 50.5L30.4 23.5L43 48.5L50 19Z' fill='url(#g)' stroke-width='3'/><path d='M50 69.5C60 69.5 69 68 76.5 65L74 73.6C67 76.4 59 77.8 50 77.8C41 77.8 33 76.4 26 73.6L23.5 65C31 68 40 69.5 50 69.5Z' fill='url(#g)' stroke-width='3'/><path d='M50 77.8C59 77.8 67 76.4 74 73.6L75 80.6C68 83.6 59.5 85 50 85C40.5 85 32 83.6 25 80.6L26 73.6C33 76.4 41 77.8 50 77.8Z' fill='url(#g)' stroke-width='3'/><path d='M50 85C59.5 85 68 83.6 75 80.6L77 87.4C69.5 90.7 60 92 50 92C40 92 30.5 90.7 23 87.4L25 80.6C32 83.6 40.5 85 50 85Z' fill='url(#g)' stroke-width='3'/><path d='M7.5 30a4.3 4.3 0 1 0 8.6 0a4.3 4.3 0 1 0 -8.6 0Z' fill='url(#b)' stroke-width='3'/><path d='M25.9 20.6a4.3 4.3 0 1 0 8.6 0a4.3 4.3 0 1 0 -8.6 0Z' fill='url(#b)' stroke-width='3'/><path d='M45.7 16.3a4.3 4.3 0 1 0 8.6 0a4.3 4.3 0 1 0 -8.6 0Z' fill='url(#b)' stroke-width='3'/><path d='M65.5 20.6a4.3 4.3 0 1 0 8.6 0a4.3 4.3 0 1 0 -8.6 0Z' fill='url(#b)' stroke-width='3'/><path d='M83.9 30a4.3 4.3 0 1 0 8.6 0a4.3 4.3 0 1 0 -8.6 0Z' fill='url(#b)' stroke-width='3'/></g></svg>","white.rook":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' gradientUnits='userSpaceOnUse' x1='18' y1='40' x2='82' y2='52'><stop offset='0' stop-color='#FFFFFF'/><stop offset='0.38' stop-color='#FAF6EC'/><stop offset='0.75' stop-color='#E0D9CB'/><stop offset='1' stop-color='#C6BDAC'/></linearGradient><linearGradient id='b' x2='1' y2='.35'><stop offset='0' stop-color='#FFFFFF'/><stop offset='0.38' stop-color='#FAF6EC'/><stop offset='0.75' stop-color='#E0D9CB'/><stop offset='1' stop-color='#C6BDAC'/></linearGradient></defs><g stroke='#1C1A18' stroke-linejoin='round' stroke-linecap='round'><path d='M50 41L64 41C64.6 54 65.8 65 68.5 75.5L50 75.5L31.5 75.5C34.2 65 35.4 54 36 41L50 41Z' fill='url(#g)' stroke-width='3'/><path d='M50 32.5L74.5 32.5L64.5 41.5L50 41.5L35.5 41.5L25.5 32.5L50 32.5Z' fill='url(#g)' stroke-width='3'/><path d='M50 16L56.2 16L56.2 22.4L63.6 22.4L63.6 16L74.5 16L74.5 32.5L50 32.5L25.5 32.5L25.5 16L36.4 16L36.4 22.4L43.8 22.4L43.8 16L50 16Z' fill='url(#g)' stroke-width='3'/><path d='M50 75L72.5 75L72.5 83L50 83L27.5 83L27.5 75L50 75Z' fill='url(#g)' stroke-width='3'/><path d='M50 83L79.5 83L79.5 92L50 92L20.5 92L20.5 83L50 83Z' fill='url(#g)' stroke-width='3'/></g></svg>","white.bishop":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' gradientUnits='userSpaceOnUse' x1='18' y1='40' x2='82' y2='52'><stop offset='0' stop-color='#FFFFFF'/><stop offset='0.38' stop-color='#FAF6EC'/><stop offset='0.75' stop-color='#E0D9CB'/><stop offset='1' stop-color='#C6BDAC'/></linearGradient><linearGradient id='b' x2='1' y2='.35'><stop offset='0' stop-color='#FFFFFF'/><stop offset='0.38' stop-color='#FAF6EC'/><stop offset='0.75' stop-color='#E0D9CB'/><stop offset='1' stop-color='#C6BDAC'/></linearGradient></defs><g stroke='#1C1A18' stroke-linejoin='round' stroke-linecap='round'><path d='M50 71C57 71 62 71.6 66 72.6L63.5 86L50 86L36.5 86L34 72.6C38 71.6 43 71 50 71Z' fill='url(#g)' stroke-width='3'/><path d='M50 21C58.5 26.5 72 37.5 72 50.5C72 58 67.5 62.5 64 67L50 67L36 67C32.5 62.5 28 58 28 50.5C28 37.5 41.5 26.5 50 21Z' fill='url(#g)' stroke-width='3'/><path d='M50 36.5V53.5M41.5 45H58.5' fill='none' stroke-width='3.4'/><path d='M50 64.4C57 64.4 62 65 65.8 66.2L67.2 73C62.5 71.8 57 71.2 50 71.2C43 71.2 37.5 71.8 32.8 73L34.2 66.2C38 65 43 64.4 50 64.4Z' fill='url(#g)' stroke-width='3'/><path d='M50 78C53.5 82.8 59 83.4 66 82.8C73.5 82.1 80.5 82.5 87 86.4L83.4 92C78 89.4 73 89.6 67 90.8C59 92.4 53.5 91.6 50 88.4C46.5 91.6 41 92.4 33 90.8C27 89.6 22 89.4 16.6 92L13 86.4C19.5 82.5 26.5 82.1 34 82.8C41 83.4 46.5 82.8 50 78Z' fill='url(#g)' stroke-width='3'/><path d='M44.8 16.2a5.2 5.2 0 1 0 10.4 0a5.2 5.2 0 1 0 -10.4 0Z' fill='url(#b)' stroke-width='3'/></g></svg>","white.knight":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' gradientUnits='userSpaceOnUse' x1='18' y1='40' x2='82' y2='52'><stop offset='0' stop-color='#FFFFFF'/><stop offset='0.38' stop-color='#FAF6EC'/><stop offset='0.75' stop-color='#E0D9CB'/><stop offset='1' stop-color='#C6BDAC'/></linearGradient><linearGradient id='b' x2='1' y2='.35'><stop offset='0' stop-color='#FFFFFF'/><stop offset='0.38' stop-color='#FAF6EC'/><stop offset='0.75' stop-color='#E0D9CB'/><stop offset='1' stop-color='#C6BDAC'/></linearGradient></defs><g stroke='#1C1A18' stroke-linejoin='round' stroke-linecap='round'><path d='M38.2 12.5L44.6 20.2L50.8 13L54 21.8C73.5 26.5 84.5 47 83 92H29C29 78 40.5 71.5 47.4 63.8C51.5 59.2 52.6 55 52 50C46.5 54.8 41 56 36.6 59.3C32 62.8 29.8 68.5 24.8 68.2C22.4 67.9 21.3 66.4 21.6 64.6C19 64.9 16.4 63.6 15.6 61C14 55.5 19 50.2 22 44.6C24.6 39.7 25 33.2 29.4 28.7C31.8 26.2 34.4 24.8 35.8 22.7C35.7 19 36.5 15.5 38.2 12.5Z' fill='url(#g)' stroke-width='3'/><path d='M21.6 64.6C24.2 64.2 26 62.8 27.2 60.8M52 50C54.6 47.2 55.6 44 54.8 40.4M44.6 20.2C43.6 21.6 43.2 23 43.2 24.6' fill='none' stroke-width='2.6'/><circle cx='34.4' cy='35.6' r='2.3' fill='#1C1A18' stroke='none'/><circle cx='20.6' cy='57.6' r='1.3' fill='#1C1A18' stroke='none'/></g></svg>","white.pawn":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' gradientUnits='userSpaceOnUse' x1='18' y1='40' x2='82' y2='52'><stop offset='0' stop-color='#FFFFFF'/><stop offset='0.38' stop-color='#FAF6EC'/><stop offset='0.75' stop-color='#E0D9CB'/><stop offset='1' stop-color='#C6BDAC'/></linearGradient><linearGradient id='b' x2='1' y2='.35'><stop offset='0' stop-color='#FFFFFF'/><stop offset='0.38' stop-color='#FAF6EC'/><stop offset='0.75' stop-color='#E0D9CB'/><stop offset='1' stop-color='#C6BDAC'/></linearGradient></defs><g stroke='#1C1A18' stroke-linejoin='round' stroke-linecap='round'><path d='M50 52L57.5 52C59.5 64 75.5 68 76 87L76 92L50 92L24 92L24 87C24.5 68 40.5 64 42.5 52L50 52Z' fill='url(#g)' stroke-width='3'/><path d='M37.2 34.8a12.8 12.8 0 1 0 25.6 0a12.8 12.8 0 1 0 -25.6 0Z' fill='url(#b)' stroke-width='3'/><path d='M50 46.2L61.6 46.2C64.2 46.2 65.8 47.8 65.8 49.9C65.8 52 64.2 53.6 61.6 53.6L50 53.6L38.4 53.6C35.8 53.6 34.2 52 34.2 49.9C34.2 47.8 35.8 46.2 38.4 46.2L50 46.2Z' fill='url(#g)' stroke-width='3'/></g></svg>","black.king":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' gradientUnits='userSpaceOnUse' x1='18' y1='40' x2='82' y2='52'><stop offset='0' stop-color='#94908B'/><stop offset='0.3' stop-color='#6A6762'/><stop offset='0.7' stop-color='#4B4945'/><stop offset='1' stop-color='#393734'/></linearGradient><linearGradient id='b' x2='1' y2='.35'><stop offset='0' stop-color='#94908B'/><stop offset='0.3' stop-color='#6A6762'/><stop offset='0.7' stop-color='#4B4945'/><stop offset='1' stop-color='#393734'/></linearGradient></defs><g stroke='#060606' stroke-linejoin='round' stroke-linecap='round'><path d='M50 8L52.7 8L52.7 13L58.4 13L58.4 18.4L52.7 18.4L52.7 40L50 40L47.3 40L47.3 18.4L41.6 18.4L41.6 13L47.3 13L47.3 8L50 8Z' fill='url(#g)' stroke-width='3'/><path d='M50 37.5C54 28.6 62.5 25.4 70.5 26C83.5 27 90 38.5 87 49.5C85 57 78.5 60.5 76.5 65C69 68 60 69.5 50 69.5C40 69.5 31 68 23.5 65C21.5 60.5 15 57 13 49.5C10 38.5 16.5 27 29.5 26C37.5 25.4 46 28.6 50 37.5Z' fill='url(#g)' stroke-width='3'/><path d='M50 37.5V69.5' fill='none' stroke-width='2.6'/><path d='M50 69.5C60 69.5 69 68 76.5 65L74 73.6C67 76.4 59 77.8 50 77.8C41 77.8 33 76.4 26 73.6L23.5 65C31 68 40 69.5 50 69.5Z' fill='url(#g)' stroke-width='3'/><path d='M50 77.8C59 77.8 67 76.4 74 73.6L75 80.6C68 83.6 59.5 85 50 85C40.5 85 32 83.6 25 80.6L26 73.6C33 76.4 41 77.8 50 77.8Z' fill='url(#g)' stroke-width='3'/><path d='M50 85C59.5 85 68 83.6 75 80.6L77 87.4C69.5 90.7 60 92 50 92C40 92 30.5 90.7 23 87.4L25 80.6C32 83.6 40.5 85 50 85Z' fill='url(#g)' stroke-width='3'/></g></svg>","black.queen":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' gradientUnits='userSpaceOnUse' x1='18' y1='40' x2='82' y2='52'><stop offset='0' stop-color='#94908B'/><stop offset='0.3' stop-color='#6A6762'/><stop offset='0.7' stop-color='#4B4945'/><stop offset='1' stop-color='#393734'/></linearGradient><linearGradient id='b' x2='1' y2='.35'><stop offset='0' stop-color='#94908B'/><stop offset='0.3' stop-color='#6A6762'/><stop offset='0.7' stop-color='#4B4945'/><stop offset='1' stop-color='#393734'/></linearGradient></defs><g stroke='#060606' stroke-linejoin='round' stroke-linecap='round'><path d='M50 19L57 48.5L69.6 23.5L71 50.5L87.6 33L76.5 65C69 68 60 69.5 50 69.5C40 69.5 31 68 23.5 65L12.4 33L29 50.5L30.4 23.5L43 48.5L50 19Z' fill='url(#g)' stroke-width='3'/><path d='M50 69.5C60 69.5 69 68 76.5 65L74 73.6C67 76.4 59 77.8 50 77.8C41 77.8 33 76.4 26 73.6L23.5 65C31 68 40 69.5 50 69.5Z' fill='url(#g)' stroke-width='3'/><path d='M50 77.8C59 77.8 67 76.4 74 73.6L75 80.6C68 83.6 59.5 85 50 85C40.5 85 32 83.6 25 80.6L26 73.6C33 76.4 41 77.8 50 77.8Z' fill='url(#g)' stroke-width='3'/><path d='M50 85C59.5 85 68 83.6 75 80.6L77 87.4C69.5 90.7 60 92 50 92C40 92 30.5 90.7 23 87.4L25 80.6C32 83.6 40.5 85 50 85Z' fill='url(#g)' stroke-width='3'/><path d='M7.5 30a4.3 4.3 0 1 0 8.6 0a4.3 4.3 0 1 0 -8.6 0Z' fill='url(#b)' stroke-width='3'/><path d='M25.9 20.6a4.3 4.3 0 1 0 8.6 0a4.3 4.3 0 1 0 -8.6 0Z' fill='url(#b)' stroke-width='3'/><path d='M45.7 16.3a4.3 4.3 0 1 0 8.6 0a4.3 4.3 0 1 0 -8.6 0Z' fill='url(#b)' stroke-width='3'/><path d='M65.5 20.6a4.3 4.3 0 1 0 8.6 0a4.3 4.3 0 1 0 -8.6 0Z' fill='url(#b)' stroke-width='3'/><path d='M83.9 30a4.3 4.3 0 1 0 8.6 0a4.3 4.3 0 1 0 -8.6 0Z' fill='url(#b)' stroke-width='3'/></g></svg>","black.rook":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' gradientUnits='userSpaceOnUse' x1='18' y1='40' x2='82' y2='52'><stop offset='0' stop-color='#94908B'/><stop offset='0.3' stop-color='#6A6762'/><stop offset='0.7' stop-color='#4B4945'/><stop offset='1' stop-color='#393734'/></linearGradient><linearGradient id='b' x2='1' y2='.35'><stop offset='0' stop-color='#94908B'/><stop offset='0.3' stop-color='#6A6762'/><stop offset='0.7' stop-color='#4B4945'/><stop offset='1' stop-color='#393734'/></linearGradient></defs><g stroke='#060606' stroke-linejoin='round' stroke-linecap='round'><path d='M50 41L64 41C64.6 54 65.8 65 68.5 75.5L50 75.5L31.5 75.5C34.2 65 35.4 54 36 41L50 41Z' fill='url(#g)' stroke-width='3'/><path d='M50 32.5L74.5 32.5L64.5 41.5L50 41.5L35.5 41.5L25.5 32.5L50 32.5Z' fill='url(#g)' stroke-width='3'/><path d='M50 16L56.2 16L56.2 22.4L63.6 22.4L63.6 16L74.5 16L74.5 32.5L50 32.5L25.5 32.5L25.5 16L36.4 16L36.4 22.4L43.8 22.4L43.8 16L50 16Z' fill='url(#g)' stroke-width='3'/><path d='M50 75L72.5 75L72.5 83L50 83L27.5 83L27.5 75L50 75Z' fill='url(#g)' stroke-width='3'/><path d='M50 83L79.5 83L79.5 92L50 92L20.5 92L20.5 83L50 83Z' fill='url(#g)' stroke-width='3'/></g></svg>","black.bishop":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' gradientUnits='userSpaceOnUse' x1='18' y1='40' x2='82' y2='52'><stop offset='0' stop-color='#94908B'/><stop offset='0.3' stop-color='#6A6762'/><stop offset='0.7' stop-color='#4B4945'/><stop offset='1' stop-color='#393734'/></linearGradient><linearGradient id='b' x2='1' y2='.35'><stop offset='0' stop-color='#94908B'/><stop offset='0.3' stop-color='#6A6762'/><stop offset='0.7' stop-color='#4B4945'/><stop offset='1' stop-color='#393734'/></linearGradient></defs><g stroke='#060606' stroke-linejoin='round' stroke-linecap='round'><path d='M50 71C57 71 62 71.6 66 72.6L63.5 86L50 86L36.5 86L34 72.6C38 71.6 43 71 50 71Z' fill='url(#g)' stroke-width='3'/><path d='M50 21C58.5 26.5 72 37.5 72 50.5C72 58 67.5 62.5 64 67L50 67L36 67C32.5 62.5 28 58 28 50.5C28 37.5 41.5 26.5 50 21Z' fill='url(#g)' stroke-width='3'/><path d='M50 36.5V53.5M41.5 45H58.5' fill='none' stroke-width='3.4'/><path d='M50 64.4C57 64.4 62 65 65.8 66.2L67.2 73C62.5 71.8 57 71.2 50 71.2C43 71.2 37.5 71.8 32.8 73L34.2 66.2C38 65 43 64.4 50 64.4Z' fill='url(#g)' stroke-width='3'/><path d='M50 78C53.5 82.8 59 83.4 66 82.8C73.5 82.1 80.5 82.5 87 86.4L83.4 92C78 89.4 73 89.6 67 90.8C59 92.4 53.5 91.6 50 88.4C46.5 91.6 41 92.4 33 90.8C27 89.6 22 89.4 16.6 92L13 86.4C19.5 82.5 26.5 82.1 34 82.8C41 83.4 46.5 82.8 50 78Z' fill='url(#g)' stroke-width='3'/><path d='M44.8 16.2a5.2 5.2 0 1 0 10.4 0a5.2 5.2 0 1 0 -10.4 0Z' fill='url(#b)' stroke-width='3'/></g></svg>","black.knight":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' gradientUnits='userSpaceOnUse' x1='18' y1='40' x2='82' y2='52'><stop offset='0' stop-color='#94908B'/><stop offset='0.3' stop-color='#6A6762'/><stop offset='0.7' stop-color='#4B4945'/><stop offset='1' stop-color='#393734'/></linearGradient><linearGradient id='b' x2='1' y2='.35'><stop offset='0' stop-color='#94908B'/><stop offset='0.3' stop-color='#6A6762'/><stop offset='0.7' stop-color='#4B4945'/><stop offset='1' stop-color='#393734'/></linearGradient></defs><g stroke='#060606' stroke-linejoin='round' stroke-linecap='round'><path d='M38.2 12.5L44.6 20.2L50.8 13L54 21.8C73.5 26.5 84.5 47 83 92H29C29 78 40.5 71.5 47.4 63.8C51.5 59.2 52.6 55 52 50C46.5 54.8 41 56 36.6 59.3C32 62.8 29.8 68.5 24.8 68.2C22.4 67.9 21.3 66.4 21.6 64.6C19 64.9 16.4 63.6 15.6 61C14 55.5 19 50.2 22 44.6C24.6 39.7 25 33.2 29.4 28.7C31.8 26.2 34.4 24.8 35.8 22.7C35.7 19 36.5 15.5 38.2 12.5Z' fill='url(#g)' stroke-width='3'/><path d='M21.6 64.6C24.2 64.2 26 62.8 27.2 60.8M52 50C54.6 47.2 55.6 44 54.8 40.4M44.6 20.2C43.6 21.6 43.2 23 43.2 24.6' fill='none' stroke-width='2.6'/><circle cx='34.4' cy='35.6' r='2.3' fill='#060606' stroke='none'/><circle cx='20.6' cy='57.6' r='1.3' fill='#060606' stroke='none'/></g></svg>","black.pawn":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' gradientUnits='userSpaceOnUse' x1='18' y1='40' x2='82' y2='52'><stop offset='0' stop-color='#94908B'/><stop offset='0.3' stop-color='#6A6762'/><stop offset='0.7' stop-color='#4B4945'/><stop offset='1' stop-color='#393734'/></linearGradient><linearGradient id='b' x2='1' y2='.35'><stop offset='0' stop-color='#94908B'/><stop offset='0.3' stop-color='#6A6762'/><stop offset='0.7' stop-color='#4B4945'/><stop offset='1' stop-color='#393734'/></linearGradient></defs><g stroke='#060606' stroke-linejoin='round' stroke-linecap='round'><path d='M50 52L57.5 52C59.5 64 75.5 68 76 87L76 92L50 92L24 92L24 87C24.5 68 40.5 64 42.5 52L50 52Z' fill='url(#g)' stroke-width='3'/><path d='M37.2 34.8a12.8 12.8 0 1 0 25.6 0a12.8 12.8 0 1 0 -25.6 0Z' fill='url(#b)' stroke-width='3'/><path d='M50 46.2L61.6 46.2C64.2 46.2 65.8 47.8 65.8 49.9C65.8 52 64.2 53.6 61.6 53.6L50 53.6L38.4 53.6C35.8 53.6 34.2 52 34.2 49.9C34.2 47.8 35.8 46.2 38.4 46.2L50 46.2Z' fill='url(#g)' stroke-width='3'/></g></svg>"}};
+const pcMade = {};
+function brushUrl(k) {
+  for (const S of document.styleSheets) { let rs; try { rs = S.cssRules; } catch (e) { continue; } for (const r of rs) if (r.selectorText === 'piece.' + k) return r.style.backgroundImage.replace(/^url\(["']?|["']?\)$/g, ''); }
+  return '';
+}
+const imgOf = u => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = u; });
+const carveWood = {};
+function pcUrl(set, k) {
+  const id = set + k;
+  return pcMade[id] = pcMade[id] || (async () => {
+    if (set === 'brush') return brushUrl(k);
+    if (set !== 'carved') return 'data:image/svg+xml,' + encodeURIComponent(PCSVG[set][k]);
+    const im = await imgOf(brushUrl(k)), n = 256, c = canvasOf(n, n), x = c.getContext('2d'), wh = k.startsWith('white');
+    const w = carveWood[wh] = carveWood[wh] || woodCanvas(wh ? '#f3cf98' : '#b98a63', n, wh ? 11 : 12, 1.5);
+    x.drawImage(im, 0, 0, n, n);
+    if (!wh) { x.globalCompositeOperation = 'color-dodge'; x.fillStyle = '#7a6656'; x.fillRect(0, 0, n, n); x.globalCompositeOperation = 'screen'; x.fillStyle = '#4a2c1a'; x.fillRect(0, 0, n, n); }
+    x.globalCompositeOperation = 'multiply'; x.drawImage(w, 0, 0);
+    x.globalCompositeOperation = 'destination-in'; x.drawImage(im, 0, 0, n, n);
+    return blobUrl(c, 'image/webp', 0.92);
+  })();
+}
+let pcSet = 'brush';
+async function setPieces(v) {
+  if (!PCSETS.includes(v)) v = 'brush';
+  pcSet = v; pickOne('cPcs', v);
+  const R = document.documentElement, st = $('pcSt') || document.head.appendChild(Object.assign(document.createElement('style'), {id: 'pcSt'}));
+  if (v === 'brush') { st.textContent = ''; return; }
+  if (v === 'carved' && !pcMade['carvedwhite.king'] && !st.textContent) R.dataset.pcwait = '1';   // not the other set first, on opening
+  try {
+    const u = await Promise.all(PCK.map(k => pcUrl(v, k)));
+    if (pcSet === v) st.textContent = PCK.map((k, i) => `:root piece.${k}{background-image:url("${u[i]}")}`).join('\n');
+  } catch (e) { if (pcSet === v) st.textContent = ''; }
+  delete R.dataset.pcwait;
+}
+// How a piece goes from one square to the other. Three are only quicker or slower; the others have a movement of their own.
+const PANS = ['off', 'slow', 'normal', 'fast', 'natural', 'arcade', 'dynamic', 'fun'], PLAIN = {slow: 460, normal: 200, fast: 100};
+const PLAND = {slow: 0.26, natural: 0.16, arcade: 0.09, dynamic: 0.24, fun: 0.33};   // when it is put down, for the sound
+let pan = 'normal', panSet = false;
+function setPan(v, own) {
+  pan = PANS.includes(v) ? v : RM.matches ? 'off' : 'normal'; panSet = !!own || PANS.includes(v);
+  pickOne('cAni', pan);
+  document.documentElement.style.setProperty('--pt', (PLAIN[pan] || 200) + 'ms');
+}
+// a, z: from and to, in squares. Transforms only, so that it runs off the main thread.
+function slidePiece(el, a, z) {
+  if (pan === 'off') return;
+  const dx = z.x - a.x, dy = z.y - a.y, d = Math.hypot(dx, dy), lean = Math.sign(dx) || 1;
+  const P = (t, more = '', up = 0) => `translate(${((a.x + dx * t) * 100).toFixed(1)}%,${((a.y + dy * t - up) * 100).toFixed(1)}%) ${more}`;
+  let K, T;
+  if (pan === 'natural') { T = 230 + 26 * d; K = [{transform: P(0, 'scale(1)'), easing: 'cubic-bezier(.45,.05,.5,.95)'}, {transform: P(0.62, 'scale(1.07)'), offset: 0.5, easing: 'cubic-bezier(.3,.4,.3,1)'}, {transform: P(1, 'scale(1)')}]; }
+  else if (pan === 'arcade') { T = 230; const o = 1 + 0.14 / d; K = [{transform: P(0, 'scale(1)'), easing: 'cubic-bezier(.4,0,.9,.7)'}, {transform: P(o, 'scale(1.05)'), offset: 0.52, easing: 'ease-out'}, {transform: P(1 - 0.05 / d, 'scale(1.1,.9)'), offset: 0.76}, {transform: P(1, 'scale(1)')}]; }
+  else if (pan === 'dynamic') { T = 310 + 14 * d; K = [{transform: P(0, 'scale(1) rotate(0deg)'), easing: 'cubic-bezier(.3,0,.6,1)'}, {transform: P(0.45, `scale(1.3) rotate(${5 * lean}deg)`, 0.12), offset: 0.42, easing: 'cubic-bezier(.4,0,.8,.6)'}, {transform: P(1, 'scale(.93) rotate(0deg)'), offset: 0.8, easing: 'ease-out'}, {transform: P(1, 'scale(1) rotate(0deg)')}]; }
+  else if (pan === 'fun') {
+    T = 520;
+    K = [{transform: P(0, 'scale(1.12,.84) rotate(0deg)', -0.05), easing: 'ease-out'}, {transform: P(0.45, `scale(.94,1.1) rotate(${15 * lean}deg)`, 0.75), offset: 0.36, easing: 'ease-in'}, {transform: P(1, 'scale(1.24,.72) rotate(0deg)', -0.12), offset: 0.66, easing: 'ease-out'},
+      {transform: P(1, `scale(.94,1.08) rotate(${-5 * lean}deg)`, 0.14), offset: 0.82, easing: 'ease-in'}, {transform: P(1, 'scale(1) rotate(0deg)')}];
+  }
+  if (!K) {
+    el.style.transform = P(0);
+    void getComputedStyle(el).opacity;   // the starting place, taken in without a layout
+    el.classList.add('anim');
+    el.style.transform = P(1);
+    return;
+  }
+  el._pa = el.animate(K.map(k => Object.assign({zIndex: 5}, k)), {duration: T});
+}
+const paStop = el => { if (el._pa) { el._pa.cancel(); el._pa = null; } };
+// The small board in the settings: a rook goes to and fro on it in the way chosen, in the pieces and colours chosen.
+const LKP = [['black bishop', 0, 0], ['black queen', 1, 0], ['black pawn', 0, 1], ['white knight', 0, 2], ['white king', 1, 2], ['white rook', 2, 2]];
+let lkT = 0, lkUp = false;
+function lookShow(on) {
+  clearTimeout(lkT); lkT = 0;
+  if (!on) return;
+  const B = $('lkB');
+  if (!B.children.length) {
+    B.innerHTML = Array.from({length: 9}, (_, i) => `<div class="sq${i % 2 ? ' d' : ''}"></div>`).join('') + LKP.map(p => `<piece class="${p[0]}" style="transform:translate(${p[1] * 100}%,${p[2] * 100}%)"></piece>`).join('');
+    lkUp = false;
+    for (const b of $('cPcs').children) pcUrl(b.dataset.v, 'white.knight').then(u => { b.firstElementChild.style.backgroundImage = `url("${u}")`; }).catch(() => {});
+  }
+  lookStep(true);
+}
+function lookStep(wait) {
+  clearTimeout(lkT);
+  if ($('cfg').hidden) return;
+  if (!wait && !document.hidden) {
+    const el = $('lkB').querySelector('.rook'), a = {x: 2, y: lkUp ? 0 : 2}, z = {x: 2, y: lkUp ? 2 : 0};
+    lkUp = !lkUp;
+    paStop(el); el.classList.remove('anim');
+    el.style.transform = `translate(200%,${z.y * 100}%)`;
+    slidePiece(el, a, z);
+  }
+  lkT = setTimeout(lookStep, wait ? 500 : 1500);
+}
+$('cPcs').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { setPieces(b.dataset.v); store.set('ca.pcs', b.dataset.v); } };
+$('cAni').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { setPan(b.dataset.v, true); store.set('ca.pan', b.dataset.v); lookStep(); } };
 $('cBoard').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { setBoard(b.dataset.v); store.set('ca.board', b.dataset.v); } };
 // The page's language: everything is written again in it. A ?lang= in the address would win over the
 // choice on the next visit, so it is taken out.
@@ -8633,8 +8831,8 @@ function cfgTab(t) {
   $('cpSet').hidden = t !== 'cpSet'; $('cpHelp').hidden = t !== 'cpHelp';
   $('cfg').firstElementChild.scrollTop = 0;
 }
-function openCfg() { peekHide(); stopAuto(); cineStop(); cfgTab('cpSet'); $('cfg').hidden = false; setTimeout(() => $('cfgX').focus({preventScroll: true}), 0); }
-function closeCfg() { $('cfg').hidden = true; setTimeout(() => $('bCfg').focus({preventScroll: true}), 0); }
+function openCfg() { peekHide(); stopAuto(); cineStop(); cfgTab('cpSet'); $('cfg').hidden = false; lookShow(true); setTimeout(() => $('cfgX').focus({preventScroll: true}), 0); }
+function closeCfg() { $('cfg').hidden = true; lookShow(false); setTimeout(() => $('bCfg').focus({preventScroll: true}), 0); }
 $('bCfg2').onclick = () => $('bCfg').click();
 $('bCfg').onclick = openCfg;
 $('cfgX').onclick = closeCfg;
@@ -9134,7 +9332,7 @@ function boot() {
   $('depth').value = String(rev.depth);
   lich.on = !LINK && store.get('ca.lich') !== '0';   // the link cannot ask Lichess
   setOn('liData', lich.on);
-  setBoard(store.get('ca.board'));
+  setBoard(store.get('ca.board')); setPieces(store.get('ca.pcs')); setPan(store.get('ca.pan'));
   setSnd(store.get('ca.snd') !== '0');
   setCine(store.get('ca.edit') ? store.get('ca.edit') === '1' : !RM.matches);
   setArr(store.get('ca.arr'));
