@@ -1585,6 +1585,16 @@ button.srw{cursor:pointer}
 .boom i:last-child{background:radial-gradient(circle,transparent 38%,rgba(255,71,20,.75) 52%,rgba(255,110,66,.55) 60%,rgba(255,71,20,.85) 70%);animation:boom .24s ease-out calc(var(--bw) + 40ms) both}
 @keyframes boomin{to{opacity:.25}}
 @keyframes boom{from{transform:scale(.55)}to{transform:scale(1.08)}}
+/* arcade, by hand: light round the piece that is held, a frame on the square it is over, light filling the square it is put on */
+.hdl{position:absolute;left:0;top:0;z-index:1;width:17.75%;height:17.75%;pointer-events:none;will-change:transform}
+.hdl i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--hnd) 46%,transparent) 0 58%,color-mix(in srgb,color-mix(in srgb,var(--hnd) 82%,#fff) 58%,transparent) 66%,transparent 71%)}
+.sqgl{position:absolute;overflow:hidden;pointer-events:none;width:12.5%;height:12.5%;opacity:0}
+.sqgl i{position:absolute;inset:-24%;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,color-mix(in srgb,var(--hnd) 66%,#fff) 78%,transparent) 0 40%,color-mix(in srgb,var(--hnd) 58%,transparent) 66%,transparent 71%)}
+:root[data-pan=arcade] .sq.hv::after{background:none;box-shadow:inset 0 0 0 calc(var(--sqpx,60px)*.048) var(--hnd,#38dcff);z-index:1}
+:root[data-pan=arcade] .sq.tg::after{inset:10%;background:radial-gradient(circle closest-side,rgba(255,255,255,.86) 0 28%,rgba(255,255,255,.2) 32%,transparent 85%);animation:lmin .14s ease-out}
+:root[data-pan=arcade] .sq.tc::after{box-shadow:inset 0 0 0 calc(var(--sqpx,60px)*.075) rgba(255,255,255,.6),inset 0 0 calc(var(--sqpx,60px)*.2) rgba(255,255,255,.35);animation:lmin .14s ease-out}
+:root[data-pan=arcade] .sq:is(.tg,.tc).hv::after{inset:0;border-radius:0;animation:none;background:radial-gradient(circle closest-side,rgba(255,255,255,.86) 0 22%,rgba(255,255,255,.2) 26%,transparent 68%);box-shadow:inset 0 0 0 calc(var(--sqpx,60px)*.048) var(--hnd,#38dcff)}
+:root[data-pan=arcade] .sq.tc.hv::after{background:none}
 </style>
 </head>
 <body>
@@ -7039,7 +7049,7 @@ function drawBoard(anim) {
       const a = sq2xy(anim.from), z = sq2xy(anim.to);
       if (cineNext && cineNext.slid && cineNext.mv === anim) cineNext.an = flyPiece(el, a, z, CINE[cineNext.kind], anim);   // a cut's flight
       else {
-        if (!laid) { slidePiece(el, a, z); underWay(PDUR[pan]); } else if (pan === 'fun') landPop(el, z, 0);
+        if (!laid) { slidePiece(el, a, z); underWay(PDUR[pan]); } else if (pan === 'fun') landPop(el, z, 0); else if (!anim.captured) glow(anim.to, anim.color);
         // castling: the rook goes with its king
         const rk = /^O-O/.test(anim.san || '') ? (anim.san.startsWith('O-O-O') ? ['a', 'd'] : ['h', 'f']).map(x => x + anim.to[1]) : null, re = rk && $('pcs').querySelector(`piece[data-sq="${rk[1]}"]`);
         if (re) slidePiece(re, sq2xy(rk[0]), sq2xy(rk[1]));
@@ -7254,13 +7264,19 @@ board.addEventListener('pointerdown', e => {
     targets = new Set(c.moves({square: s, verbose: true}).map(m => m.to));
     drawBoard();
     const el = $('pcs').querySelector(`piece[data-sq="${s}"]`);
-    if (el) { drag = {s, el, id: e.pointerId, moved: false, x0: e.clientX, y0: e.clientY, touch: e.pointerType !== 'mouse', hv: null}; try { board.setPointerCapture(e.pointerId); } catch (err) {} }
+    if (el) { drag = {s, el, id: e.pointerId, moved: false, x0: e.clientX, y0: e.clientY, touch: e.pointerType !== 'mouse', hv: null, col: p.color}; board.style.setProperty('--hnd', SIDEC[p.color]); try { board.setPointerCapture(e.pointerId); } catch (err) {}
+      if (!drag.touch) { holdAt(e); haloOn(p.color); holdAt(e); } }   // under the mouse it comes to the pointer as it is pressed
   } else if (sel) { clearSel(); drawBoard(); }
 });
 board.addEventListener('pointermove', e => {
   if (!drag || e.pointerId !== drag.id) return;
   if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 5) return;
-  if (!drag.moved) { drag.moved = true; paStop(drag.el); drag.el.classList.add('drag'); board.classList.add('dragging'); }
+  if (!drag.moved) { drag.moved = true; board.classList.add('dragging'); if (drag.touch) haloOn(drag.col); }
+  holdAt(e);
+});
+// The piece in hand, drawn at the pointer.
+function holdAt(e) {
+  paStop(drag.el); drag.el.classList.add('drag');
   const r = board.getBoundingClientRect(), sz = r.width / 8;
   // The piece is centred on the pointer, above the arrows. Its lift (the scale) is part of the same
   // transform, after the move, so it grows about the piece's own middle; the scale property would grow
@@ -7269,8 +7285,9 @@ board.addEventListener('pointermove', e => {
   // the finger, and the square under the finger, where it will land, is ringed.
   const lift = drag.touch ? 1.6 : 1.1, up = drag.touch ? sz * 0.55 : 0;
   drag.el.style.transform = `translate(${e.clientX - r.left - sz / 2}px,${e.clientY - r.top - sz / 2 - up}px) scale(${lift})`;
-  if (drag.touch) { const s = evSq(e); if (s !== drag.hv) { ringSq(drag.hv, false); ringSq(s, true); drag.hv = s; } }
-});
+  haloAt(e.clientX - r.left, e.clientY - r.top - up, sz);
+  const s = evSq(e); if (s !== drag.hv) { ringSq(drag.hv, false); ringSq(s, true); drag.hv = s; }
+}
 function ringSq(s, on) {
   if (!s) return;
   const xy = sq2xy(s), el = $('sqs').children[xy.y * 8 + xy.x];
@@ -7281,12 +7298,12 @@ board.addEventListener('pointerup', e => {
   const d = drag;
   drag = null;
   board.classList.remove('dragging');
-  ringSq(d.hv, false);
-  if (!d.moved) return;
+  ringSq(d.hv, false); haloOff();
+  if (!d.moved) { d.el.classList.remove('drag'); if (d.el._s) d.el.setAttribute('style', d.el._s); glow(d.s, d.col); return; }
   const s = evSq(e);
   if (s && targets.has(s)) tryMove(d.s, s, true); else drawBoard();
 });
-board.addEventListener('pointercancel', () => { if (drag) { ringSq(drag.hv, false); drag = null; board.classList.remove('dragging'); drawBoard(); } });
+board.addEventListener('pointercancel', () => { if (drag) { ringSq(drag.hv, false); haloOff(true); drag = null; board.classList.remove('dragging'); drawBoard(); } });
 let wheelT = 0;
 board.addEventListener('wheel', e => {
   e.preventDefault();
@@ -8804,6 +8821,32 @@ let uwT = 0;
 function underWay(ms) {
   clearTimeout(uwT); if (!ms) return;
   board.classList.add('mvg'); uwT = setTimeout(() => board.classList.remove('mvg'), ms - 20);
+}
+const SIDEC = {w: '#38dcff', b: '#ff5252'};
+let haloEl = null;
+function haloOn(col) {
+  haloOff(true);
+  if (pan !== 'arcade' || RM.matches && !panSet) return;
+  const h = haloEl = document.createElement('div');
+  h.className = 'hdl'; h.style.setProperty('--hnd', SIDEC[col]); h.innerHTML = '<i></i>';
+  $('pcg').parentNode.insertBefore(h, $('pcg'));
+  h.firstChild.animate([{transform: 'scale(.6)', opacity: 0.4}, {transform: 'scale(1)', opacity: 1}], {duration: 150, easing: 'cubic-bezier(.2,.8,.4,1)'});
+}
+const haloAt = (x, y, sz) => { if (haloEl) haloEl.style.transform = `translate(${x - sz * 0.71}px,${y - sz * 0.71}px)`; };
+function haloOff(now) {
+  const h = haloEl; haloEl = null;
+  if (!h) return;
+  if (now) { h.remove(); return; }
+  h.firstChild.animate([{transform: 'scale(1)', opacity: 1}, {transform: 'scale(.6)', opacity: 0}], {duration: 110, easing: 'ease-in', fill: 'forwards'}).onfinish = () => h.remove();
+}
+// Light filling a square from its middle and dying away: a piece put down on it by hand, or picked with a click.
+function glow(sq, col) {
+  if (pan !== 'arcade' || RM.matches && !panSet) return;
+  const g = sq2xy(sq), q = document.createElement('i');
+  q.className = 'sqgl'; q.style.cssText = `left:${g.x * 12.5}%;top:${g.y * 12.5}%;--hnd:${SIDEC[col]}`; q.innerHTML = '<i></i>';
+  $('pcg').appendChild(q);
+  q.firstChild.animate([{transform: 'scale(.35)'}, {transform: 'scale(1.1)'}], {duration: 130, easing: 'ease-out', fill: 'forwards'});
+  q.animate([{opacity: 0.6}, {opacity: 1, offset: 0.12}, {opacity: 1, offset: 0.3}, {opacity: 0}], {duration: 430}).onfinish = () => q.remove();
 }
 // Where a piece is taken in the arcade way: a glowing disc bursts over the square, hollows out and fades.
 function burst(host, g, wait) {
