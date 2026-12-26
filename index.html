@@ -335,7 +335,7 @@ piece.black.pawn{background-image:url("data:image/webp;base64,UklGRigUAABXRUJQVl
 .hitflash{position:absolute;left:0;top:0;width:100%;height:100%;z-index:8;pointer-events:none;opacity:0}
 .board.cine .hitflash{will-change:opacity}
 .board.hit .hitflash{animation:bflash .4s ease-out both}
-@keyframes bflash{0%,15%{opacity:.95}100%{opacity:0}}
+@keyframes bflash{0%,15%{opacity:var(--bf,.95)}100%{opacity:0}}
 .ttl{position:absolute;inset:0;z-index:10;pointer-events:none;overflow:hidden}
 .hed{position:absolute;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:calc(var(--hs,60px)*.1);rotate:-5deg;transform:scale(var(--sl));opacity:.004;will-change:transform,opacity}
 .hed.dn{bottom:12%}
@@ -1597,8 +1597,11 @@ button.srw{cursor:pointer}
 :root[data-pan=arcade] .sq.tc::after{box-shadow:inset 0 0 0 calc(var(--sqpx,60px)*.075) rgba(255,255,255,.6),inset 0 0 calc(var(--sqpx,60px)*.2) rgba(255,255,255,.35);animation:lmin .14s ease-out}
 :root[data-pan=arcade] .sq:is(.tg,.tc).hv::after{inset:0;border-radius:0;background:var(--dotp) center/80% 80% no-repeat;box-shadow:inset 0 0 0 calc(var(--sqpx,60px)*.048) var(--hnd,#38dcff)}
 :root[data-pan=arcade] .sq.tc.hv::after{background:none}
-.board.gfxon :is(.burst,.tgt),.board.gfxon.lit .nq:not(.red,.grn){display:none}
-.board.gfxon.hit .hitflash{animation-duration:.27s}
+.board.gfxon :is(.burst,.tgt,.tint,.heat),.board.gfxon.lit .nq:not(.red,.grn){display:none}
+.board.gfxon .glo{opacity:.6}
+.board.gfxon.lit .hero .gpc{opacity:0;transition:opacity .25s}
+.board.gfxon .hed b{text-shadow:0 .035em 0 #000,0 .06em .1em rgba(0,0,0,.6),0 .12em .5em rgba(0,0,0,.6)}
+.board.gfxon.hit .hitflash{--bf:.4;animation-duration:.22s}
 /* dialogs go as softly as they come */
 @supports (transition-behavior:allow-discrete){.ovl{transition:opacity .16s ease,display .16s allow-discrete}.ovl .dlg{transition:translate .16s ease,scale .16s ease}.ovl[hidden]{opacity:0;pointer-events:none}.ovl[hidden] .dlg{translate:0 8px;scale:.985}}
 </style>
@@ -5910,53 +5913,45 @@ vec4 glass(vec2 p,float r){
 #endif
 void main(){
   vec2 p=(gl_FragCoord.xy-C)/Z;float r=length(p);vec2 w=p/max(r,.001);
-  float env=smoothstep(0.,.03,T)*(1.-smoothstep(L*.5,L,T));
+  float env=smoothstep(0.,.03,T)*(1.-smoothstep(L*mix(.78,.45,NB),L,T));
   vec3 c=vec3(0.);float al=0.;
-  // a lamp where the piece stands. X holds the board as it sees it: r the shadows thrown, g the pieces, b the piece in it
+  // a lamp where the piece stands. X holds the board as it sees it: r the shadows thrown, g the pieces, b the piece in it.
+  // The board keeps its own colours: what the light does not reach is darkened, with a breath of the verdict's colour in it
   if(RAY>0.){
-    float ca=cos(BD.z),sa=sin(BD.z);vec2 e=vec2(p.x,-p.y),b=vec2(ca*e.x+sa*e.y,ca*e.y-sa*e.x),n=b/max(r,.001),q=b+BD.xy;
-    vec2 w2=vec2(-n.y,n.x)*r*.022;vec3 m=texture2D(X,q/8.).rgb;m.r=(m.r*2.+texture2D(X,(q+w2)/8.).r+texture2D(X,(q-w2)/8.).r)*.25;float on=step(0.,min(q.x,q.y))*step(max(q.x,q.y),8.);m*=on;
-    float near=texture2D(X,(q-n*.03)/8.).g*on,far=texture2D(X,(q-n*.1)/8.).g*on;
-    float hit=exp(-T*7.),E=(1.+2.4*hit)*(.94+.06*sin(T*5.+S)),open=1.-smoothstep(T*26.-2.,T*26.,r);
-    float chk=mod(floor(q.x)+floor(q.y),2.),smo=fbm(b*.75-n*T*.55+S),alb=mix(.9,.34,chk)*(.97+.06*vn(q*23.));
-    float D=1./(1.+r*r*.62),sh=m.r*(1.-m.g);
-    float floor_=alb*pow(D,1.1)*(1.-.95*sh)*(1.-m.g*.86);
-    float beam=.55+.9*vn(n*2.3+S)*vn(n*4.1-S-T*.12),air=exp(-r*.55)*(.18+1.15*smo*smo)*beam*(1.-.8*m.r);
-    float rim=m.g*m.g*((1.-near)*.9+(1.-far)*.28)*pow(D,.5);
-    float v=(floor_*1.15+air*.34+rim*.8)*E*open*RAY*(1.-.93*m.b);
-    c+=mix(A*A*.8,A,clamp(v*1.4,0.,1.))*v+H*(pow(max(v-.42,0.),1.4)*.9+rim*.3*open*RAY);
-    al=max(al,(1.-NB)*min(1.,RAY)*smoothstep(.02,.22,T)*(.84-.34*pow(D,.8)+.3*sh-.22*m.g*pow(D,.4))*(1.-m.b));
-    al=max(al,NB*sh*.42*exp(-r*.35)*RAY*open);
+    float ca=cos(BD.z),sa=sin(BD.z);vec2 e=vec2(p.x,-p.y),b=vec2(ca*e.x+sa*e.y,ca*e.y-sa*e.x),n=b/max(r,.001),q=b+BD.xy,w2=vec2(-n.y,n.x)*r*.026;
+    vec3 m=texture2D(X,q/8.).rgb;float sh=(m.r*2.+texture2D(X,(q+w2)/8.).r+texture2D(X,(q-w2)/8.).r)*.25*(1.-m.g);
+    float rim=m.g*m.g*(1.-texture2D(X,(q-n*.045)/8.).g),D=1./(1.+r*r*.26+r*r*r*r*.014),on=smoothstep(0.,.1,T),hit=exp(-T*6.);
+    float lit=min(1.,D*1.12+hit*.5)*(1.-sh*(.9-.25*smoothstep(1.,6.,r)))*(1.-m.g*.25*smoothstep(.6,2.5,r));
+    float k=mix(.97,.34,NB)*RAY*on*(1.-m.b);
+    al=k*(1.-lit);
+    c+=A*A*k*(1.-lit)*.07+mix(H,A,.25)*(rim*D*.75*RAY*on+exp(-r*r*.55)*(.045+.5*hit)*RAY*(1.-.85*m.b)*(1.-sh));
   }
   // cracks: they run out from the middle, white hot for a moment; then dark, one lip catching the light
 #ifdef CRACKS
   {
-    vec4 g=glass(p,r);float reach=RR*.95*(1.-exp(-T*15.)),in_=(1.-smoothstep(reach*.8,reach,r))*smoothstep(.36,.5,r);
+    float CK=CRK*mix(1.,smoothstep(BP.z,BP.z*1.12,distance(p,BP.xy)),smoothstep(.08,.16,T));vec4 g=glass(p,r);float reach=RR*.95*(1.-exp(-T*15.)),in_=(1.-smoothstep(reach*.8,reach,r))*smoothstep(.36,.5,r);
     float px=1.1/Z,q=r/RR,wd=.03*exp(-q*7.)*(.35+1.1*vn(p*5.+S))*g.z,ln=(1.-smoothstep(wd,wd+px,g.x))*in_*(.25+.75*g.z)*step(.001,g.z),lip=(1.-smoothstep(px*.5,px*1.5,abs(g.x-wd-px*1.4)))*in_*g.z*smoothstep(px*.3,px*1.2,wd)*step(0.,g.w),hot=exp(-T*7.);
-    float fac=(g.y-.5)*in_*g.z*exp(-q*3.2)*(.34+.3*hot)*CRK,gw=exp(-g.x*20.)*in_*g.z*hot;
-    al=max(al,max(max(-fac,0.)*1.2,ln*.88*CRK));vec3 lit=(A*.9*gw+mix(A,H,.7)*ln*hot*1.4)*CRK+(max(fac,0.)*.7+lip*mix(.3,.8,NB)*CRK);
+    float fac=(g.y-.5)*in_*g.z*exp(-q*3.2)*(.34+.3*hot)*CK,gw=exp(-g.x*20.)*in_*g.z*hot;
+    al=max(al,max(max(-fac,0.)*1.2,ln*.88*CK));vec3 lit=(A*.9*gw+mix(A,H,.7)*ln*hot*1.4)*CK+(max(fac,0.)*.7+lip*mix(.3,.8,NB)*CK);
     al=max(al,NB*clamp(max(fac,0.)*.7+lip*.5+gw*.6,0.,.9));c+=lit;
   }
 #endif
   // the shock wave, its colours a little apart, dark behind it so that it shows on a light board too
   float R=.3+RR*(1.-exp(-T*3.7*(1.+(7.6-RR)*.1))),wv=.05+.13*exp(-T*5.),k=exp(-T*2.7)*(.93+.14*vn(w*6.+T*3.));
-  vec3 rg=vec3(r-R*(1.+.001*RR),r-R,r-R*(1.-.001*RR))/wv;c+=mix(A,vec3(1.),.45)*exp(-rg*rg)*k*(1.-.35*NB);
-  c+=A*A*smoothstep(R-1.4,R,r)*step(r,R)*k*.2;al=max(al,exp(-pow((r-R+.22)/.2,2.))*k*.45*smoothstep(4.,7.,RR));
+  vec3 rg=vec3(r-R*(1.+.001*RR),r-R,r-R*(1.-.001*RR))/wv;c+=mix(A,vec3(1.),.45)*exp(-rg*rg)*k*NB*.4;
+  
   // the hit itself, and a streak of light through it
-  c+=mix(A,H,.8)*exp(-r*r*6./RR)*exp(-T*12.)*(1.4-.5*NB)+A*exp(-r*7.2/RR)*exp(-T*4.2)*(.3-.1*NB);
-  float fl=exp(-T*2.3)*(1.-exp(-T*40.))*RAY;
-  c+=(A*exp(-abs(p.y)*7.)*.12+H*exp(-abs(p.y)*70.)*.3)*exp(-abs(p.x)*(.26+.5*T))*fl*(.25+.75*smoothstep(.3,1.1,abs(p.x)));
-  c=mix(c,1.-exp(-c*1.35),step(.001,RAY));c*=env*I;al*=env*I;c+=(h1(gl_FragCoord.xy+T)-.5)/160.*step(.004,c.g+c.r+c.b);
+  c+=mix(A,H,.8)*exp(-r*r*6./RR)*exp(-T*14.)*.55;
+  c*=env*I;al*=env*I;c+=(h1(gl_FragCoord.xy+T)-.5)/160.*step(.004,c.g+c.r+c.b);
   // light is added (no alpha); on a light board it is painted on
   al=max(al,NB*clamp(max(c.r,max(c.g,c.b))*.75,0.,.92));
-  float bp=mix(1.,smoothstep(BP.z,BP.z*1.12,distance(p,BP.xy)),smoothstep(.08,.16,T));c*=bp;al*=bp;   // the badge stays clear
   gl_FragColor=vec4(min(max(c,0.),vec3(1.)),clamp(al,0.,1.));
 }`],
     spark: [`
-attribute vec2 a;attribute vec4 n;uniform vec2 C,V;uniform float Z,T,SP,GR,GA,CNT,LF;varying vec2 u;varying float k,s;
+attribute vec2 a;attribute vec4 n;uniform vec2 C,V;uniform float Z,T,SP,GR,GA,CNT,LF,DU;varying vec2 u;varying float k,s;
 void main(){
   float dust=step(.64,n.w),life=mix(.45+.75*n.z,.9+1.1*n.z,dust)*LF,t=T-n.z*.05,sd=n.w*43.;s=n.w;k=t/life;u=a;
-  if(t<0.||k>=1.||n.x*1.>1.||fract(n.w*97.)>CNT){gl_Position=vec4(9.);return;}
+  if(t<0.||k>=1.||n.x*1.>1.||fract(n.w*97.)>CNT||DU>dust){gl_Position=vec4(9.);return;}
   float an=n.x*6.28318,v=mix(3.+13.*n.y*n.y,.8+2.6*n.y,dust)*SP,dr=mix(3.4,1.7,dust),f=exp(-dr*t);vec2 e=vec2(cos(an),sin(an));
   vec2 p=e*(.38+v*(1.-f)/dr),w=e*v*f;
   if(GA>0.){float o=1.-k;p=e*(.35+3.6*(.4+n.y)*o*o);w=-e*8.*o*(.3+n.y);}
@@ -6040,7 +6035,8 @@ void main(){
     if (it.lamp) follow(it);
     const p = P[it.k], s = d * q, o = Object.assign({}, it.o, {T: it.t, Z: it.z * s, C: [it.x * s, cv.height - it.y * s], V: [cv.width, cv.height]});
     if (it.k === 'crack' || it.k === 'scene') {
-      if (it.life && it.t > 0.04 && (it.t < 0.7 || !it.bp)) { const b = $('bdg').getBoundingClientRect(), c = cv.getBoundingClientRect(), m = cv.clientWidth / (c.width || 1); it.bp = b.width ? [((b.left + b.width / 2 - c.left) * m - it.x) / it.z, (it.y - (b.top + b.height / 2 - c.top) * m) / it.z, Math.max(0.2, b.width * m / it.z * 0.53)] : [99, 99, 0.2]; }
+      if (it.life && it.k === 'crack' && (!it.bp && it.t > 0.04 || !it.bp2 && it.t > 0.78)) {
+        if (it.bp) it.bp2 = true; const b = $('bdg').getBoundingClientRect(), c = cv.getBoundingClientRect(), m = cv.clientWidth / (c.width || 1); it.bp = b.width ? [((b.left + b.width / 2 - c.left) * m - it.x) / it.z, (it.y - (b.top + b.height / 2 - c.top) * m) / it.z, Math.max(0.2, b.width * m / it.z * 0.53)] : [99, 99, 0.2]; }
       o.BP = it.bp || [99, 99, 0.2]; o.BD = it.lamp ? [...it.lamp.L, it.a || 0] : [99, 99, 0];
       if (!dark || dark.gl !== gl) { dark = {gl, t: gl.createTexture()}; skin(dark.t, cineArt.canvas(1)[0]); }
       gl.bindTexture(gl.TEXTURE_2D, it.lamp ? it.lamp.t : dark.t);
@@ -6058,7 +6054,7 @@ void main(){
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
   }
   function fit() {
-    d = Math.min(1.5, window.devicePixelRatio || 1);
+    d = Math.min(1.1, window.devicePixelRatio || 1);
     const W = Math.max(1, Math.round(cv.clientWidth * d * q)), H = Math.max(1, Math.round(cv.clientHeight * d * q));
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
     gl.viewport(0, 0, W, H);
@@ -6081,8 +6077,8 @@ void main(){
   let lampC = null, lampT = null;
   function lamp(sq) {
     if (!init()) return null;
-    const N = 512, u = N / 8, L = sq2xy(sq), cx = (L.x + 0.5) * u, cy = (L.y + 0.5) * u;
-    if (!lampC) lampC = [0, 1, 2, 3].map(() => cineArt.canvas(N));
+    const N = 384, u = N / 8, L = sq2xy(sq), cx = (L.x + 0.5) * u, cy = (L.y + 0.5) * u;
+    if (!lampC) lampC = [0, 1, 2, 3].map(() => { const k = cineArt.canvas(N)[0]; return [k, k.getContext('2d', {willReadFrequently: true})]; });
     const [[mk, m], [a0, a], [b0, b], [out, o]] = lampC;
     for (const x of [m, a, b, o]) { x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, N, N); }
     let hero = null;
@@ -6115,10 +6111,9 @@ void main(){
   }
   // where the lamp is right now: the camera goes on drifting, and light and cracks stay on the board with it
   function follow(it) {
-    const c = cv.getBoundingClientRect(), b = $('sqs').getBoundingClientRect(), m = cv.clientWidth / (c.width || 1), a = (parseFloat($('cam').style.rotate) || 0) * Math.PI / 180, co = Math.cos(a), si = Math.sin(a);
-    if (!b.width) return;
-    const z = b.width * m / (Math.abs(co) + Math.abs(si)) / 8, dx = (it.lamp.L[0] - 4) * z, dy = (it.lamp.L[1] - 4) * z;
-    it.x = (b.left + b.width / 2 - c.left) * m + dx * co - dy * si; it.y = (b.top + b.height / 2 - c.top) * m + dx * si + dy * co; it.z = z; it.a = a;
+    if (!it.lamp.at) return;
+    const v = it.lamp.at(performance.now()), p = camSee(v, [it.lamp.L[0] / 8, it.lamp.L[1] / 8]), W = it.W = it.W || cv.clientWidth;
+    it.x = p[0] * W; it.y = p[1] * W; it.z = W / 8 * v.z; it.a = v.a * D2R;
   }
   function add(k, at, life, o, x) {
     if (!init()) return false;
@@ -6148,7 +6143,7 @@ void main(){
     scene(P, o) { return add(o.crk ? 'crack' : 'scene', P, o.life || 1.6, {L: o.life || 1.6, S: Math.random() * 40, I: o.i || 1, NB: o.nb ? 1 : 0, RR: o.reach || 7.6, RAY: o.ray || 0, CRK: o.crk || 0, A: rgb(o.c), H: rgb(o.hot || '#ffffff')}, {dl: o.dl || 0, lamp: o.lamp || null}); },
     lamp,
     // n: how many of them (a part of all); gather: they come in to P instead
-    sparks(P, o) { return add('spark', P, o.gather ? o.life : 2.1 * (o.life || 1), {SP: o.sp || 1, GR: o.g == null ? 1.1 : o.g, GA: o.gather ? 1 : 0, CNT: o.n || 1, LF: o.gather ? o.life : o.life || 1, A: rgb(o.c), A2: rgb(o.c2 || o.c), H: rgb(o.hot || '#ffffff'), NB: o.nb ? 1 : 0, I: o.i || 1}, {dl: o.dl || 0}); },
+    sparks(P, o) { return add('spark', P, o.gather ? o.life : 2.1 * (o.life || 1), {SP: o.sp || 1, GR: o.g == null ? 1.1 : o.g, GA: o.gather ? 1 : 0, CNT: o.n || 1, DU: o.dust ? 0.5 : 0, LF: o.gather ? o.life : o.life || 1, A: rgb(o.c), A2: rgb(o.c2 || o.c), H: rgb(o.hot || '#ffffff'), NB: o.nb ? 1 : 0, I: o.i || 1}, {dl: o.dl || 0}); },
     // the piece el breaks up at P, thrown on in the direction dir (on the screen), turned by rot (degrees)
     shatter(P, el, dir, rot, o = {}) {
       if (!init()) return false;
@@ -6478,7 +6473,7 @@ function cinePlay(kind, mv, r, slid, fly) {
   const pz0 = $('pcs').querySelector(`piece[data-sq="${mv.to}"]`), glow = pz0 && !slid ? glowPic(pz0, K.neon, K.z) : null;   // a piece that flies has its own already (flyPiece)
   if (slid) $('bdg').classList.add('wait');
   board.classList.toggle('gfxon', gpu.ok());
-  const lamp = gpu.lamp(ks || mv.to);
+  let lamp = null;
   board.classList.add('cine', K.tone === 'l' ? 'mono-l' : 'mono-d');
   // the badge on the square's top corner would be under the top bar: on its bottom corner instead
   if (SB[1] - VB.z / 16 < CAM_LB + 0.08) board.classList.add('blo');
@@ -6498,6 +6493,7 @@ function cinePlay(kind, mv, r, slid, fly) {
   let wait = 4, prime = null;
   const begin = () => {
     if (--wait) {
+      if (wait === 2) lamp = gpu.lamp(ks || mv.to);
       if (!prime) cine.an.push(prime = $('cam').animate([{scale: 1}, {scale: 1, offset: 0.999}, {scale: (Math.max(VA.z, VB.z, VH.z) * (slid ? 1.06 : 1)).toFixed(3)}], {duration: 30000}));
       cine.raf = requestAnimationFrame(begin);
       return;
@@ -6508,14 +6504,15 @@ function cinePlay(kind, mv, r, slid, fly) {
     snd.play('whip');
     for (const f of cine.start.splice(0)) f();
     const cp0 = $('pcs').querySelector('piece.gone'); gpu.ready(cp0);
-    if (slid && gpu.ok()) gpu.sparks({x: SB[0] * $('gfx').clientWidth, y: SB[1] * $('gfx').clientHeight, z: board.clientWidth / 8 * VB.z}, {gather: true, life: 0.8, dl: Math.max(0, (pre + T) / 1000 - 0.78), n: 0.4, c: K.neon, nb: K.tone === 'l', i: 0.8});
+    if (slid && !gpu.ok()) gpu.sparks({x: SB[0] * $('gfx').clientWidth, y: SB[1] * $('gfx').clientHeight, z: board.clientWidth / 8 * VB.z}, {gather: true, life: 0.8, dl: Math.max(0, (pre + T) / 1000 - 0.78), n: 0.4, c: K.neon, nb: K.tone === 'l', i: 0.8});
     if (slid) { camFly(VA, VB, pre, T, fly || []); } else camTo(VA, I, CAM_E.whipIn);
     cine.t.push(setTimeout(() => {   // the landing
       const b = $('bdg');
       b.classList.remove('wait', 'pop', 'hop', 'big'); void b.offsetWidth; b.classList.add('big');
       board.classList.add('lit', 'hit');
-      cineShade($('lum').firstChild, K, true);
-      if (K.imp) board.classList.add('imp-' + K.imp);
+      if (gpu.ok()) board.classList.remove('mono-d', 'mono-l');
+      if (!gpu.ok()) cineShade($('lum').firstChild, K, true);
+      if (K.imp && !gpu.ok()) board.classList.add('imp-' + K.imp);
       const pz = $('pcs').querySelector(`piece[data-sq="${mv.to}"]`);
       if (pz) {
         tpPiece(pz); pz.classList.remove('fly'); pz.classList.add('hero');
@@ -6527,6 +6524,7 @@ function cinePlay(kind, mv, r, slid, fly) {
       const broke = !!sh && SHAT.push([sh, cp, dv.map(v => v / dn), VB.a, {c: K.neon, life: 1.35, sc: 1.1}]) > 0;
       if (broke) cp.style.opacity = 0;
       else if (cp) cp.animate([{transform: 'none', opacity: 1}, {transform: 'scale(1.9) rotate(28deg)', opacity: 0}], {duration: 280, delay: wait, easing: 'ease-out', fill: 'both'});
+      if (lamp) { const d1 = re ? 430 : 90; lamp.at = camPath(VH, camDrift(VH, focus), performance.now() + d1, K.hold - d1); }
       fx.clear();
       for (const a of SHAT.splice(0)) gpu.shatter(...a);
       cineHit(K, pfx.frame(SB, VB.z), KP && pfx.frame(SH, VH.z), (strike - I) / 1000, re, lamp);
@@ -6558,10 +6556,10 @@ function cinePlay(kind, mv, r, slid, fly) {
 function cineHit(K, P, PK, sd, re, lamp) {
   const nb = K.tone === 'l';
   if (gpu.ok()) {
-    const life = K.hold / 1000 + 0.05, hot = nb ? '#ffc08a' : PK ? '#fff3d0' : '#ffffff', M = PK || P, dl = PK ? sd : 0;
-    if (PK) { gpu.scene(P, {c: K.neon, hot, nb, ray: 0.35, crk: 0, i: 0.7, life: sd + 0.25}); gpu.sparks(P, {c: K.neon, hot, n: 0.35, sp: 0.7, life: 0.6}); }
-    gpu.scene(M, {c: K.neon, hot, nb: false, dl, life: life - dl, lamp, ray: nb ? 0.8 : K.reel ? 0.8 : 1, crk: nb ? K.reel ? 0.6 : 1 : PK ? 0.8 : 0});
-    gpu.sparks(M, {c: K.neon, c2: nb ? '#3a0508' : K.neon, hot, nb, dl, sp: PK ? 1.25 : 1, n: K.reel ? 0.3 : 0.5, life: 1.15, g: nb ? 1.6 : 0.7});
+    const life = K.hold / 1000 + 0.05, hot = '#fff1dc', M = PK || P, dl = PK ? sd : 0;
+    if (PK) { gpu.scene(P, {c: K.neon, hot, nb, ray: 0.35, crk: 0, i: 0.7, life: sd + 0.25}); }
+    gpu.scene(M, {c: K.neon, hot, nb: false, dl, life: life - dl, lamp, ray: 1, crk: nb ? K.reel ? 0.6 : 1 : PK ? 0.8 : 0});
+    gpu.sparks(M, {c: K.neon, c2: nb ? '#3a0508' : K.neon, hot, nb, dl, dust: true, sp: 0.7, n: K.reel ? 0.25 : 0.4, life: 1.3, g: nb ? 1.6 : 0.7});
     if (PK) for (let i = 0; i < (K.bolts || 0); i++) pfx.bolt([PK.x / PK.W, PK.y / PK.H], K.neon, sd + i * 0.15);
     return;
   }
@@ -6653,6 +6651,10 @@ function camPlan(z0, a0, sets) {
 // The hold's slow push in: closer about the same point, as long as the board still fills the frame and
 // q stays in it. Not rolled further: with the roll the same, the translate goes in step with the zoom
 // (both ease alike), so the camera keeps that point in the middle all the way and no edge shows.
+function camPath(v0, v1, t0, dur) {
+  const ease = x => { let lo = 0, hi = 1; for (let i = 0; i < 14; i++) { const s = (lo + hi) / 2; if (3 * (1 - s) * s * ((1 - s) * 0.35 + s * 0.65) + s * s * s < x) lo = s; else hi = s; } return lo * lo * (3 - 2 * lo); };   // CAM_E.drift
+  return now => { const k = ease(Math.min(1, Math.max(0, (now - t0) / dur))); return camView(v0.V, v0.z + (v1.z - v0.z) * k, v0.a); };
+}
 function camDrift(v, q) {
   for (const k of [1.055, 1.025]) {
     const z = v.z * k, e = camExt(z, v.a);
