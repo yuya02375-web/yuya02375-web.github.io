@@ -20,6 +20,6 @@
 - 相手を試す手には「トリッキー」（紫の !?）が付きます。駒を差し出したり、両取り・メイトの狙いなどをかけたりする良い手・不正確な手のうち、相手の正しい応手が1つしかない手と、差し出した駒を取るのが相手の失敗になる手です。
 - 盤面のルール処理は chess.js（BSD-2-Clause）を使っています。駒の絵はこのアプリのために描いたものです。
 - 効果音（`snd/`）は、CC0 で公開されている録音を切り出して加工したものです。
-  - ティンパニ・ハープ・鉄琴・ビブラフォン・ホルンなどの楽器の音: [VSCO 2 Community Edition](https://versilian-studios.com/vsco-community/)（Versilian Studios の Sam Gossner、Ivy Audio の Simon Dalzell）
-  - 駒の音: Freesound の el_boss「[Piece Placement](https://freesound.org/s/546119/)」「[Piece Capture](https://freesound.org/s/546120/)」「[Piece Slide](https://freesound.org/s/546118/)」、simone_ds「[chess pieces](https://freesound.org/s/366065/)」
-  - 風を切る音: Freesound の qubodup「[Whoosh](https://freesound.org/s/60013/)」「[SWOSH-01](https://freesound.org/s/59988/)」
+  - ピアノ・ハープ・鉄琴・大太鼓の音: [VSCO 2 Community Edition](https://versilian-studios.com/vsco-community/)（Versilian Studios の Sam Gossner、Ivy Audio の Simon Dalzell）
+  - 駒の音: Freesound の el_boss「[Piece Capture](https://freesound.org/s/546120/)」、simone_ds「[chess pieces](https://freesound.org/s/366065/)」
+  - 風を切る音: Freesound の qubodup「[Whoosh](https://freesound.org/s/60013/)」
