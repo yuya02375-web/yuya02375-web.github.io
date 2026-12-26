@@ -2239,12 +2239,23 @@ const live = {w: null, next: null, small: false, on: true, ready: false, want: n
 // The review runs several single-threaded engines side by side, one position each. Once every
 // position has been read to rev.depth, the same engines go on reading them deeper (R.deep).
 // extra: positions off the game a verdict waits on (trickAsk), read once at review depth
-const rev = {side: new Set(), look: [], hold: false, ws: [], q: [], token: 0, depth: 16, total: 0, done: 0, extra: []};
+const rev = {side: new Set(), look: [], hold: false, ws: [], q: [], token: 0, depth: 16, total: 0, done: 0, extra: [], chk: new Set()};
 // A review has two rounds. First every position gets a quick look, LOOK plies deep, so that the graph, the
 // verdicts and the score are on the screen within seconds. Then each is read to the review's depth, and
 // whatever that changes is put right.
-const LOOK = 10;
-const unseen = f => { const e = cache.get(key(f)); return !(e && e.lines[0] && e.lines[0].d >= LOOK); };
+// At 10 plies a winning combination can still look like a blunder, at SURE they no longer do: with several
+// engines the whole look goes that deep (about four seconds), with one or two (a phone) only the positions around
+// a strong verdict do, right after the look (lookAgain), and that verdict waits for it (unsure).
+const SURE = 13;
+const lookD = f => rev.ws.length > 2 || rev.chk.has(f) ? SURE : 10;
+const unseen = f => { const e = cache.get(key(f)); return !(e && e.lines[0] && e.lines[0].d >= Math.min(lookD(f), rev.depth)); };
+const STRONG = ['brilliant', 'great', 'miss', 'blunder', 'mistake'];
+const shallow = f => { const e = terminal(f) ? null : cache.get(key(f)), l = e && e.lines[0]; return !!l && l.s.mate == null && l.d < Math.min(SURE, rev.depth); };
+const unsure = (mv, r) => !!r && STRONG.includes(r.cls) && rev.ws.length > 0 && (shallow(mv.before) || shallow(mv.after)) && revBusy() && game.fens.includes(mv.after);
+function lookAgain() {
+  for (const mv of game.moves) if (mv._res && STRONG.includes(mv._res.cls)) for (const f of [mv.before, mv.after]) if (shallow(f) && !rev.chk.has(f)) { rev.chk.add(f); rev.look.push(f); }
+  return rev.look.length > 0;
+}
 // how deep a side position must be read before a verdict leans on it
 const subDepth = () => Math.min(rev.depth, Math.max(14, rev.depth - 4));
 const revLooking = () => rev.look.length > 0 || rev.ws.some(R => R.busy && R.look);
@@ -2674,7 +2685,7 @@ function resultOf(mv, prev) {
   const tk = mv._tkF ? cache.get(key(mv._tkF)) : null;
   const sig = (eb ? eb.lines.map(ln).join(',') : '') + '|' + (ea ? ea.lines.map(ln).join(',') : '') + '|' + (tk ? ln(tk.lines[0]) : '') + '|' + (prev ? prev.uci : '') + (mv.book ? '|bk' : '') + (prev && cache.get(key(prev.before)) ? ln(cache.get(key(prev.before)).lines[0]) : '');
   if (mv._sig !== sig) { mv._sig = sig; mv._res = classify(mv, prev); }
-  return mv._res;
+  return unsure(mv, mv._res) ? null : mv._res;   // null: still being read
 }
 // The engine's own first choice loses nothing: a gap between the two evaluations then only means
 // the position after the move was read by another search (deeper, or a cloud evaluation).
@@ -4758,7 +4769,7 @@ function revSort() {
 }
 function revNext() {
   if (reel.play) return;   // the edit has the computer to itself
-  if (!rev.hot && rev.q.length && !revLooking()) { rev.hot = true; tally(); revSort(); rev.extra = []; }   // the first round has just found where the game turned (what its verdicts wait on is asked again after the second)
+  if (!rev.hot && rev.q.length && !revLooking() && (tally(), !lookAgain())) { rev.hot = true; tally(); revSort(); rev.extra = []; }   // the first round has just found where the game turned (what its verdicts wait on is asked again after the second)
   for (const R of rev.ws) {
     if (!R.ready || R.busy) continue;
     if (document.hidden && rev.ws.some(o => o.busy)) break;   // another tab is on the screen: one engine goes on with the review, the rest leave the computer alone
@@ -4767,7 +4778,7 @@ function revNext() {
       if (!unseen(f) || rev.ws.some(o => o.busy && o.tok === rev.token && o.fen === f)) continue;
       R.fen = f; R.busy = true; R.look = true; R.tok = rev.token;
       R.w.postMessage('position fen ' + f);
-      R.w.postMessage('go depth ' + Math.min(LOOK, rev.depth));
+      R.w.postMessage('go depth ' + Math.min(lookD(f), rev.depth));
     }
     if (R.busy || (R.small && rev.hold && !rev.side.has(rev.q[0]))) continue;   // the full engine is starting: it reads the second round
     while (rev.q.length) {
