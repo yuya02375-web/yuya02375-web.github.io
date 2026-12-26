@@ -1568,16 +1568,23 @@ button.srw{cursor:pointer}
 #pcg{z-index:1}
 .rpl{position:absolute;z-index:1;width:12.5%;height:12.5%;border-radius:50%;box-shadow:inset 0 0 0 calc(var(--sqpx,60px)*.07) rgba(255,255,255,.75);pointer-events:none;opacity:0}
 /* arcade: the two squares are framed in the mover's colour, light runs behind the piece, and what is taken goes up in a burst */
-#sqs,.lkb{--arc:#38d6f2}
-#sqs.blkmv{--arc:#ff5c50}
-:root[data-pan=arcade] .board:not(.cine) .sq.lm::before{box-shadow:inset 0 0 0 calc(var(--sqpx,60px)*.06) var(--arc)}
+#sqs,.lkb{--arc:#38dcff}
+#sqs.blkmv{--arc:#ff5252}
+:root[data-pan=arcade] .board:not(.cine) .sq.lm::before{box-shadow:inset 0 0 0 calc(var(--sqpx,60px)*.048) var(--arc)}
 :root[data-pan=arcade] .board:not(.cine):not([style*="--lmc"]) .sq.lm::before{background:none}
 :root[data-pan=arcade] .board:not(.cine):not([style*="--lmc"]) .sq.lm .cr{color:var(--dk)}
 :root[data-pan=arcade] .board:not(.cine):not([style*="--lmc"]) .sq.d.lm .cr{color:var(--lt)}
-.trl{position:absolute;pointer-events:none;transform-origin:0 50%;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--tc) 35%,transparent) 35%,var(--tc))}
-.boom{position:absolute;overflow:hidden;pointer-events:none;opacity:0}
-.boom::before{content:"";position:absolute;inset:-22%;border-radius:50%;background:radial-gradient(circle,#ff8a5c 0 16%,#ff5a2c 17% 34%,#ff7a48 35% 42%,#ff3c10 43% 60%,#ff5324 61%);animation:boom .2s ease-out .12s both}
-@keyframes boom{from{transform:scale(.3)}to{transform:scale(1.15)}}
+.trl{position:absolute;pointer-events:none;transform-origin:0 50%;background:linear-gradient(90deg,transparent,var(--tc))}
+:root[data-pan=arcade] .trl{background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--tc) 74%,transparent) 62%,color-mix(in srgb,color-mix(in srgb,var(--tc) 66%,#fff) 92%,transparent))}
+.board.mvg :is(.bdg,#arrows){visibility:hidden;animation:none}
+:root:is([data-pan=arcade],[data-pan=natural]) .board:not(.cine) .sq.lm::before{animation:lmin .14s ease-out}
+@keyframes lmin{from{opacity:0}}
+.boom{position:absolute;overflow:hidden;pointer-events:none;opacity:0;background:rgba(255,70,18,.36)}
+.boom i{position:absolute;inset:-24%;border-radius:50%}
+.boom i:first-child{background:radial-gradient(circle,#fd6a35 0 14%,#ff4714 26% 44%,#ff5a2a 50%,#ff4714 56%);animation:boom .13s ease-out var(--bw) both,boomin .22s ease-in calc(var(--bw) + 130ms) forwards}
+.boom i:last-child{background:radial-gradient(circle,transparent 38%,rgba(255,71,20,.75) 52%,rgba(255,110,66,.55) 60%,rgba(255,71,20,.85) 70%);animation:boom .24s ease-out calc(var(--bw) + 40ms) both}
+@keyframes boomin{to{opacity:.25}}
+@keyframes boom{from{transform:scale(.55)}to{transform:scale(1.08)}}
 </style>
 </head>
 <body>
@@ -5264,7 +5271,7 @@ function go(anim) {
   // slowly, and its sound waits for the landing.
   const rv = mv && !quiz && performance.now() - fxArm < 1500 ? resultOf(mv, prevOf()) : null, k0 = rv || mv && !quiz && terminal(mv.after) === 'mate' ? cineKind(mv, rv) : null;
   const ck = k0 && cineSure(mv, rv, 0) ? k0 : null;   // not sure yet: it may come a moment later (cineLate)
-  const slid = !!ck && !!anim && anim === mv;
+  const slid = !!ck && !!anim && anim === mv && !laid;
   cineNext = ck ? {mv, kind: ck, slid, at: performance.now()} : null;
   if (ui.tab === 'rev' && ui.view !== 'move' && !(ui.view === 'home' && blank())) setView('move', true);
   if (document.hidden) renderAll(anim); else {
@@ -5273,7 +5280,7 @@ function go(anim) {
     if (cine.kind) { cancelAnimationFrame(restF); clearTimeout(restT); restF = restT = 0; cine.rest = true; } else restSoon();
   }
   if (anim) {
-    const knock = () => moveSound(anim, slid ? (CINE[ck].pre + CINE[ck].T) / 1000 : PLAND[pan] || 0, !!ck);
+    const knock = () => moveSound(anim, slid ? (CINE[ck].pre + CINE[ck].T) / 1000 : laid ? 0 : PLAND[pan] || 0, !!ck);
     if (slid && cine.raf) cine.start.push(knock); else knock();
   }
   liveGo(curNode().fen);
@@ -5408,7 +5415,7 @@ function freeAgain() {
   newFree(); setView('move');
   if (o) { game.past = [o]; said(() => L('新しい盤にしました', 'A new board'), false, () => L('前の盤に戻す', 'Back to the last one')); }
 }
-function play(from, to, promo) {
+function play(from, to, promo, drop) {
   stopAuto();
   const node = curNode(), c = new Chess(node.fen), lc = c.moves().length, before = c.fen();
   const m = c.move({from, to, promotion: promo});
@@ -5435,7 +5442,8 @@ function play(from, to, promo) {
   // A practice try is judged at full review depth, even with the live engine off.
   if (quiz && key(mv.before) === key(quiz.fen) && needsReview(mv.after)) { reviewAdd(mv.after); prioritize(mv.after); }
   armFx();
-  go(br ? br.moves[br.idx - 1] : game.moves[cur - 1]);
+  laid = !!drop;
+  try { go(br ? br.moves[br.idx - 1] : game.moves[cur - 1]); } finally { laid = false; }
   if (was) { const a = mvName(was), b = figSan(mv.san); said(() => L(`${a} を ${b} に変えました`, `Changed ${a} to ${b}`)); }
 }
 
@@ -6194,7 +6202,7 @@ function cinePlay(kind, mv, r, slid, fly) {
         pz.animate([{transform: 'scale(1.32,.74)'}, {transform: 'scale(1.32,.74)', offset: 0.22}, {transform: 'scale(.9,1.12)', offset: 0.55}, {transform: 'none'}], {duration: 340, easing: 'cubic-bezier(.2,.8,.3,1)'});
       }
       const cp = $('pcs').querySelector('piece.gone');   // the piece taken is blown away
-      if (cp) cp.animate([{transform: 'none', opacity: 1}, {transform: 'scale(1.9) rotate(28deg)', opacity: 0}], {duration: 280, delay: 80, easing: 'ease-out', fill: 'both'});
+      if (cp) cp.animate([{transform: 'none', opacity: 1}, {transform: 'scale(1.9) rotate(28deg)', opacity: 0}], {duration: 280, delay: wait, easing: 'ease-out', fill: 'both'});
       fx.clear();
       cineHit(K, pfx.frame(SB, VB.z), KP && pfx.frame(SH, VH.z), (strike - I) / 1000, re);
       snd.play('impact', 0, K.boom);
@@ -6992,20 +7000,15 @@ function drawBoard(anim) {
     p += `<piece class="${cn}" data-sq="${s}" data-g="${GL[pc.type]}" style="transform:translate(${xy.x * 100}%,${xy.y * 100}%)"></piece>`;
   }
   // what is taken stays until the piece that takes it is nearly there, and fades
-  const gone = $('pcg'), dur = anim && anim.captured && !reel.on && !cineNext && PDUR[pan];
+  const gone = $('pcg'), dur = anim && anim.captured && !reel.on && !cineNext && PDUR[pan], hand = laid;
   if (gone.firstChild) gone.textContent = '';
   for (const e of have.values()) {
-    if (dur && (!RM.matches || panSet) && e.classList.contains(anim.color === 'w' ? 'black' : 'white') && !e.classList.contains('trp')) {
+    if (dur && !hand && (!RM.matches || panSet) && e.classList.contains(anim.color === 'w' ? 'black' : 'white') && !e.classList.contains('trp')) {
       paStop(e); e.classList.remove('anim', 'drag'); e.setAttribute('style', e._s); gone.appendChild(e);
-      e.animate(pan === 'natural' || pan === 'arcade' ? [{transform: e.style.transform + ' scale(1)', opacity: 1}, {transform: e.style.transform + ' scale(.35)', opacity: 0.5}] : [{opacity: 1}, {opacity: 0}], {duration: dur * (pan === 'arcade' ? 0.45 : 0.3), delay: dur * (pan === 'arcade' ? 0.55 : 0.68), fill: 'forwards'}).onfinish = () => { if (e.parentNode === gone) e.remove(); };
+      e.animate(pan === 'natural' || pan === 'arcade' ? [{transform: e.style.transform + ' scale(1)', opacity: 1}, {transform: e.style.transform + ' scale(.35)', opacity: pan === 'arcade' ? 0.6 : 0.4}] : [{opacity: 1}, {opacity: 0}], {duration: dur * (pan === 'arcade' ? 0.45 : 0.3), delay: dur * (pan === 'arcade' ? 0.55 : 0.68), fill: 'forwards'}).onfinish = () => { if (e.parentNode === gone) e.remove(); };
     } else e.remove();
   }
-  if (dur && pan === 'arcade' && gone.firstChild) {
-    const q = document.createElement('i'), g = sq2xy(gone.firstChild.dataset.sq);
-    q.className = 'boom'; q.style.cssText = `left:${g.x * 12.5}%;top:${g.y * 12.5}%;width:12.5%;height:12.5%`;
-    gone.prepend(q);
-    q.animate([{opacity: 0}, {opacity: 1, offset: 0.08}, {opacity: 1, offset: 0.34}, {opacity: 0}], {duration: 490, delay: 120}).onfinish = () => q.remove();
-  }
+  if (dur && pan === 'arcade' && (gone.firstChild || hand) && (!RM.matches || panSet)) burst(gone, sq2xy(gone.firstChild ? gone.firstChild.dataset.sq : anim.to), hand ? 0 : 145);
   const np = $('pcs').children.length;
   $('pcs').insertAdjacentHTML('beforeend', p);
   for (const e of [...$('pcs').children].slice(np)) { e._k = e.className + e.dataset.sq + flipped; e._s = e.getAttribute('style'); }
@@ -7015,7 +7018,7 @@ function drawBoard(anim) {
       const a = sq2xy(anim.from), z = sq2xy(anim.to);
       if (cineNext && cineNext.slid && cineNext.mv === anim) cineNext.an = flyPiece(el, a, z, CINE[cineNext.kind], anim);   // a cut's flight
       else {
-        slidePiece(el, a, z);
+        if (!laid) { slidePiece(el, a, z); underWay(PDUR[pan]); } else if (pan === 'fun') landPop(el, z, 0);
         // castling: the rook goes with its king
         const rk = /^O-O/.test(anim.san || '') ? (anim.san.startsWith('O-O-O') ? ['a', 'd'] : ['h', 'f']).map(x => x + anim.to[1]) : null, re = rk && $('pcs').querySelector(`piece[data-sq="${rk[1]}"]`);
         if (re) slidePiece(re, sq2xy(rk[0]), sq2xy(rk[1]));
@@ -7140,20 +7143,21 @@ function evSq(e) {
   const x = Math.floor((e.clientX - r.left) / r.width * 8), y = Math.floor((e.clientY - r.top) / r.height * 8);
   return x < 0 || x > 7 || y < 0 || y > 7 ? null : xy2sq(x, y);
 }
-function tryMove(from, to) {
+let laid = false;   // the move on its way to the board was made by dragging the piece there
+function tryMove(from, to, drop) {
   const c = new Chess(curNode().fen);
   const cands = c.moves({square: from, verbose: true}).filter(m => m.to === to);
   if (!cands.length) { clearSel(); drawBoard(); return; }
-  if (cands[0].flags.includes('p')) { askPromo(from, to, cands[0].color); return; }
-  play(from, to);
+  if (cands[0].flags.includes('p')) { askPromo(from, to, cands[0].color, drop); return; }
+  play(from, to, undefined, drop);
 }
-function askPromo(from, to, color) {
+function askPromo(from, to, color, drop) {
   const box = $('promo'), xy = sq2xy(to);
   box.innerHTML = ['q', 'r', 'b', 'n'].map(p => `<button type="button" data-p="${p}" aria-label="${PN[p]}"><piece class="${PN[p]} ${color === 'w' ? 'white' : 'black'}" data-g="${GL[p]}"></piece></button>`).join('');
   box.style.left = xy.x * 12.5 + '%';
   box.style.top = xy.y < 4 ? '0' : '50%';
   box.hidden = false;
-  box.onclick = e => { const b = e.target.closest('button'); if (!b) return; box.hidden = true; play(from, to, b.dataset.p); };
+  box.onclick = e => { const b = e.target.closest('button'); if (!b) return; box.hidden = true; play(from, to, b.dataset.p, drop); };
 }
 // What the player draws on the board, as chess sites have it: with the right button (or the left one,
 // a finger on a phone, while 描く is on) a click marks a square and a drag draws an arrow; the same mark
@@ -7259,7 +7263,7 @@ board.addEventListener('pointerup', e => {
   ringSq(d.hv, false);
   if (!d.moved) return;
   const s = evSq(e);
-  if (s && targets.has(s)) tryMove(d.s, s); else drawBoard();
+  if (s && targets.has(s)) tryMove(d.s, s, true); else drawBoard();
 });
 board.addEventListener('pointercancel', () => { if (drag) { ringSq(drag.hv, false); drag = null; board.classList.remove('dragging'); drawBoard(); } });
 let wheelT = 0;
@@ -8750,7 +8754,7 @@ function slidePiece(el, a, z) {
   if (pan === 'natural' || pan === 'arcade') {   // at one steady speed, with something running after it: a shadow, or light
     T = PDUR[pan]; K = [{transform: P(0)}, {transform: P(1)}];
     const bl = el.classList.contains('black');
-    if (pan === 'natural') trail(el, a, z, d, T, 85, 0.5, 'rgba(0,0,0,.42)'); else trail(el, a, z, d, T, 125, 0.52, bl ? 'rgba(255,116,108,.92)' : 'rgba(70,214,242,.92)');
+    if (pan === 'natural') trail(el, a, z, d, T, 85, 0.5, 'rgba(0,0,0,.42)'); else trail(el, a, z, d, T, 125, 0.44, bl ? '#ff5252' : '#38dcff');
   }
   else if (pan === 'dynamic') {
     // It leans into its way sideways, the more the farther it goes, swings back past upright as it stops, and settles.
@@ -8773,8 +8777,22 @@ function slidePiece(el, a, z) {
   }
   el._pa = el.animate(K.map(k => Object.assign({zIndex: 5}, k)), {duration: T});
 }
+// The verdict's mark and the arrows come when the piece has arrived, not before it.
+let uwT = 0;
+function underWay(ms) {
+  clearTimeout(uwT); if (!ms) return;
+  board.classList.add('mvg'); uwT = setTimeout(() => board.classList.remove('mvg'), ms - 20);
+}
+// Where a piece is taken in the arcade way: a glowing disc bursts over the square, hollows out and fades.
+function burst(host, g, wait) {
+  const q = document.createElement('i');
+  q.className = 'boom'; q.style.cssText = `left:${g.x * 12.5}%;top:${g.y * 12.5}%;width:12.5%;height:12.5%;--bw:${wait}ms`;
+  q.innerHTML = '<i></i><i></i>';
+  host.prepend(q);
+  q.animate([{opacity: 0}, {opacity: 1, offset: 0.03}, {opacity: 1, offset: 0.4, easing: 'ease-in-out'}, {opacity: 0}], {duration: 480, delay: wait}).onfinish = () => q.remove();
+}
 // What runs after a moving piece: a band from where the piece was `lag` ms ago to where it is, so it catches up after the piece has stopped.
-function trail(el, a, z, d, T, lag, wide, colour) {
+function trail(el, a, z, d, T, lag, wide, colour) {   // faint at its end, full two thirds along, paler under the piece
   const big = el.parentElement.id === 'pcs', host = big ? $('pcg') : el.parentElement, u = big ? 12.5 : 100 / 3, r = document.createElement('i'), all = T + lag, k = lag / T;
   r.className = 'trl';
   r.style.cssText = `--tc:${colour};left:${(a.x + 0.5) * u}%;top:${(a.y + 0.5 - wide / 2) * u}%;width:${d * u}%;height:${wide * u}%;opacity:0`;
@@ -8784,16 +8802,16 @@ function trail(el, a, z, d, T, lag, wide, colour) {
   an.onfinish = an.oncancel = () => r.remove();
 }
 // The square under a landing piece swells for a moment, and a ring runs out from it.
-function landPop(el, z) {
+function landPop(el, z, wait = 80) {
   const S = el.parentElement.id === 'pcs' ? $('sqs').children[z.y * 8 + z.x] : el.parentElement.querySelectorAll('.sq')[z.y * 3 + z.x], big = el.parentElement.id === 'pcs', host = big ? board : el.parentElement;
   if (!S) return;
-  const o = {duration: 350, delay: 80}, k = v => [{scale: 1, zIndex: 1, easing: 'cubic-bezier(.22,1,.36,1)'}, {scale: v, zIndex: 1, offset: 0.29}, {scale: v, zIndex: 1, offset: 0.43, easing: 'cubic-bezier(0,.55,.45,1)'}, {scale: 1, zIndex: 1}];
+  const o = {duration: 350, delay: wait}, k = v => [{scale: 1, zIndex: 1, easing: 'cubic-bezier(.22,1,.36,1)'}, {scale: v, zIndex: 1, offset: 0.29}, {scale: v, zIndex: 1, offset: 0.43, easing: 'cubic-bezier(0,.55,.45,1)'}, {scale: 1, zIndex: 1}];
   S.animate(k(1.1), o);
   const w = big ? 12.5 : 100 / 3;
   const r = document.createElement('i');
   r.className = 'rpl'; r.style.cssText = `left:${z.x * w}%;top:${z.y * w}%;width:${w}%;height:${w}%`;
   host.appendChild(r);
-  const an = r.animate([{scale: 0.5, opacity: 0.9}, {scale: 1.9, opacity: 0}], {duration: 420, delay: 80, easing: 'cubic-bezier(.2,.7,.4,1)'});
+  const an = r.animate([{scale: 0.5, opacity: 0.9}, {scale: 1.9, opacity: 0}], {duration: 420, delay: wait, easing: 'cubic-bezier(.2,.7,.4,1)'});
   an.onfinish = an.oncancel = () => r.remove();
 }
 const paStop = el => { if (el._pa) { el._pa.cancel(); el._pa = null; } };
